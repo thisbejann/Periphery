@@ -57,13 +57,21 @@ public sealed partial class KeyboardViewModel(EvisionKeyboard keyboard) : Device
         Badge = null;
     }
 
+    /// <summary>
+    /// Each write sends the whole config block, so a debounced write snapshots the config when it
+    /// fires, not when it was scheduled; otherwise it would undo changes made in between.
+    /// </summary>
     void Update(Action<EvisionConfig> change, string what, bool debounce = false)
     {
         if (Loading || _config is null) return;
         change(_config);
-        var snapshot = _config.Clone();
-        if (debounce) ApplyDebounced(what, () => keyboard.WriteConfigAsync(snapshot), what);
-        else Apply(() => keyboard.WriteConfigAsync(snapshot), what);
+        var config = _config;
+        if (debounce) ApplyDebounced(what, () => keyboard.WriteConfigAsync(config.Clone()), what);
+        else
+        {
+            var snapshot = config.Clone();
+            Apply(() => keyboard.WriteConfigAsync(snapshot), what);
+        }
     }
 
     partial void OnEffectChanged(Option<int>? value)

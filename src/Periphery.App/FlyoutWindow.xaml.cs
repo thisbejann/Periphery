@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -40,6 +41,15 @@ public partial class FlyoutWindow : Window
     {
         _hiddenAt = Environment.TickCount64;
         Hide();
+    }
+
+    /// <summary>Alt+F4 would close the window for good; the tray reuses it, so hide instead.</summary>
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        if (Application.Current?.Dispatcher.HasShutdownStarted == true) return;
+        e.Cancel = true;
+        HideFlyout();
     }
 
     void OnDeactivated(object? sender, EventArgs e) => HideFlyout();
