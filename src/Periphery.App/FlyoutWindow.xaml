@@ -1,0 +1,342 @@
+<Window x:Class="Periphery.App.FlyoutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Periphery.App.ViewModels"
+        Title="Periphery" Width="420" Height="700"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
+        Deactivated="OnDeactivated" KeyDown="OnKeyDown">
+
+    <Window.Resources>
+        <!-- ===================== Mouse ===================== -->
+        <DataTemplate DataType="{x:Type vm:MouseViewModel}">
+            <StackPanel>
+                <Border Style="{StaticResource Card}" Visibility="{Binding IsOnline, Converter={StaticResource InverseBoolToVisibility}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Retry" Command="{Binding LoadCommand}" VerticalAlignment="Center" />
+                        <TextBlock Style="{StaticResource Subtle}" VerticalAlignment="Center" Margin="0,0,12,0"
+                                   Text="The mouse is asleep or out of range. Move it to wake it up, then retry." />
+                    </DockPanel>
+                </Border>
+
+                <StackPanel Visibility="{Binding IsOnline, Converter={StaticResource BoolToVisibility}}">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Performance" />
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Style="{StaticResource RowLabel}" Text="Polling rate" />
+                                <ComboBox DockPanel.Dock="Right" Width="140" ItemsSource="{Binding PollingOptions}" SelectedItem="{Binding PollingHz}"
+                                          ItemStringFormat="{}{0} Hz" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Style="{StaticResource RowLabel}" Text="DPI stages" />
+                                <ComboBox DockPanel.Dock="Right" Width="140" ItemsSource="{Binding StageCountOptions}" SelectedItem="{Binding StageCount}" />
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding Stages}" Margin="0,4,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,3">
+                                            <RadioButton DockPanel.Dock="Left" GroupName="ActiveDpi" IsChecked="{Binding IsActive}" VerticalAlignment="Center"
+                                                         MinWidth="0" Content="{Binding Label}" ToolTip="Make this the active stage" />
+                                            <TextBlock DockPanel.Dock="Right" Text="DPI" Style="{StaticResource Subtle}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                            <TextBox Text="{Binding Dpi, UpdateSourceTrigger=LostFocus}" HorizontalAlignment="Right" Width="110"
+                                                     IsEnabled="{Binding DataContext.CanEditDpi, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                     KeyDown="OnCommitOnEnter" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Style="{StaticResource Subtle}" Text="{Binding DpiHint}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Sensor" />
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Style="{StaticResource RowLabel}" Text="Lift-off distance" />
+                                <ComboBox DockPanel.Dock="Right" Width="140" ItemsSource="{Binding LiftOffOptions}" SelectedItem="{Binding LiftOff}" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Style="{StaticResource RowLabel}" Text="Button debounce" />
+                                <ComboBox DockPanel.Dock="Right" Width="140" ItemsSource="{Binding DebounceOptions}" SelectedItem="{Binding DebounceMs}"
+                                          ItemStringFormat="{}{0} ms" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Style="{StaticResource RowLabel}" Text="Motion sync" />
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding MotionSync}" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Style="{StaticResource RowLabel}" Text="Angle snapping" />
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AngleSnapping}" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Style="{StaticResource RowLabel}" Text="Ripple control" />
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding RippleControl}" />
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Style="{StaticResource RowLabel}" Text="Long-distance mode" />
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding LongDistance}" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Power" />
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Style="{StaticResource RowLabel}" Text="Sleep after" />
+                                <ComboBox DockPanel.Dock="Right" Width="140" ItemsSource="{Binding SleepOptions}" SelectedItem="{Binding Sleep}" />
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource Subtle}" Margin="0,6,0,0">
+                                <Run Text="{Binding BatteryText, Mode=OneWay}" />
+                                <LineBreak /><Run Text="{Binding SensorName, Mode=OneWay}" /><Run Text=" · firmware " /><Run Text="{Binding Firmware}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ===================== Keyboard ===================== -->
+        <DataTemplate DataType="{x:Type vm:KeyboardViewModel}">
+            <StackPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="Lighting" />
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Effect" />
+                            <ComboBox DockPanel.Dock="Right" Width="190" ItemsSource="{Binding EffectOptions}" SelectedItem="{Binding Effect}"
+                                      MaxDropDownHeight="320" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Brightness" />
+                            <Slider DockPanel.Dock="Right" Width="190" Minimum="0" Maximum="4" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    TickPlacement="BottomRight" Value="{Binding Brightness}" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Speed" />
+                            <Slider DockPanel.Dock="Right" Width="190" Minimum="0" Maximum="4" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    TickPlacement="BottomRight" Value="{Binding Speed}" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Rainbow colors" />
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Rainbow}" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Reverse direction" />
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ReverseDirection}" />
+                        </DockPanel>
+
+                        <TextBlock Text="Color" Margin="0,8,0,6" />
+                        <ItemsControl ItemsSource="{Binding Swatches}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Width="28" Height="28" Margin="0,0,6,6" Padding="0" Cursor="Hand" ToolTip="{Binding}"
+                                            Command="{Binding DataContext.PickSwatchCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}">
+                                        <Border Width="20" Height="20" CornerRadius="10" Background="{Binding}" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Hex" />
+                            <TextBox DockPanel.Dock="Right" Width="110" Text="{Binding ColorHex, UpdateSourceTrigger=LostFocus}" KeyDown="OnCommitOnEnter" />
+                            <Border DockPanel.Dock="Right" Width="24" Height="24" CornerRadius="4" Margin="0,0,8,0"
+                                    Background="{Binding ColorBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="Keyboard" />
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Polling rate" />
+                            <ComboBox DockPanel.Dock="Right" Width="140" ItemsSource="{Binding PollingOptions}" SelectedItem="{Binding Polling}" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Lock Windows key" />
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding WinLock}" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Swap WASD and arrows" />
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding WasdSwap}" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ===================== Headset ===================== -->
+        <DataTemplate DataType="{x:Type vm:HeadsetViewModel}">
+            <StackPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="Sound" />
+                        <DockPanel Style="{StaticResource Row}" Visibility="{Binding HasSpeaker, Converter={StaticResource BoolToVisibility}}">
+                            <ToggleButton DockPanel.Dock="Left" Width="34" Height="32" Padding="0" IsChecked="{Binding Muted}" ToolTip="Mute headphones"
+                                          FontFamily="{StaticResource IconFont}" Content="&#xE7F6;" />
+                            <TextBlock DockPanel.Dock="Right" Width="40" TextAlignment="Right" VerticalAlignment="Center"
+                                       Text="{Binding Volume, StringFormat={}{0}%}" />
+                            <Slider Width="270" Margin="10,0,0,0" Minimum="0" Maximum="100" Value="{Binding Volume}" VerticalAlignment="Center"
+                                    IsMoveToPointEnabled="True" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}" Visibility="{Binding HasMic, Converter={StaticResource BoolToVisibility}}">
+                            <ToggleButton DockPanel.Dock="Left" Width="34" Height="32" Padding="0" IsChecked="{Binding MicMuted}" ToolTip="Mute microphone"
+                                          FontFamily="{StaticResource IconFont}" Content="&#xE720;" />
+                            <TextBlock DockPanel.Dock="Right" Width="40" TextAlignment="Right" VerticalAlignment="Center"
+                                       Text="{Binding MicVolume, StringFormat={}{0}%}" />
+                            <Slider Width="270" Margin="10,0,0,0" Minimum="0" Maximum="100" Value="{Binding MicVolume}" VerticalAlignment="Center"
+                                    IsMoveToPointEnabled="True" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Visibility="{Binding HasDsp, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,6" LastChildFill="False">
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Equalizer" Margin="0" VerticalAlignment="Center" DockPanel.Dock="Left" />
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding EqEnabled}" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource Row}">
+                            <TextBlock Style="{StaticResource RowLabel}" Text="Preset" />
+                            <ComboBox DockPanel.Dock="Right" Width="170" ItemsSource="{Binding EqPresets}" SelectedItem="{Binding EqPreset}" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Bands}" Margin="0,8,0,0" IsEnabled="{Binding EqEnabled}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding Gain}" HorizontalAlignment="Center" FontSize="11" />
+                                        <Slider Orientation="Vertical" Height="130" HorizontalAlignment="Center" Margin="0,4"
+                                                Minimum="{Binding DataContext.EqMin, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                Maximum="{Binding DataContext.EqMax, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Gain}" />
+                                        <TextBlock Text="{Binding Label}" HorizontalAlignment="Center" FontSize="11"
+                                                   Foreground="{StaticResource SubtleTextBrush}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Subtle}" Text="Band gains in dB (±12)." Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Visibility="{Binding HasDsp, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="Effects" />
+                        <ItemsControl ItemsSource="{Binding SoundEffects}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <TextBlock Style="{StaticResource RowLabel}" Text="{Binding Label}" />
+                                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IsOn}" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="Microphone" Margin="0,10,0,4" />
+                        <ItemsControl ItemsSource="{Binding MicEffects}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Style="{StaticResource Row}">
+                                        <TextBlock Style="{StaticResource RowLabel}" Text="{Binding Label}" />
+                                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IsOn}" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ===================== Unsupported ===================== -->
+        <DataTemplate DataType="{x:Type vm:UnsupportedViewModel}">
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardTitle}" Text="Detected" />
+                    <TextBlock Style="{StaticResource Subtle}"
+                               Text="Periphery can see this device but doesn't know its vendor protocol, so there are no settings to show." />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Border Background="{StaticResource WindowBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" CornerRadius="8">
+        <Grid Margin="16,12,16,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="Close" Click="OnClose" Margin="4,0,0,0" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE72C;" ToolTip="Rescan devices and reload"
+                        Command="{Binding RefreshCommand}" />
+                <TextBlock Text="Periphery" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <!-- Device tabs -->
+            <ListBox Grid.Row="1" Margin="0,12,0,0" ItemsSource="{Binding Devices}" SelectedItem="{Binding Selected}"
+                     Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource DeviceTab}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" ToolTip="{Binding Name}">
+                            <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" />
+                            <TextBlock Text="{Binding Badge}" Margin="6,0,0,0" FontSize="12" VerticalAlignment="Center"
+                                       Visibility="{Binding Badge, Converter={StaticResource NullToVisibility}}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Selected device header -->
+            <StackPanel Grid.Row="2" Margin="0,12,0,10" DataContext="{Binding Selected}"
+                        Visibility="{Binding Converter={StaticResource NullToVisibility}}">
+                <DockPanel>
+                    <ProgressBar DockPanel.Dock="Right" Width="60" Height="4" IsIndeterminate="True" VerticalAlignment="Center"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+                    <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+                <TextBlock Style="{StaticResource Subtle}" Text="{Binding Detail}" />
+                <TextBlock Foreground="{StaticResource WarningBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                           Text="{Binding Status}" Visibility="{Binding Status, Converter={StaticResource NullToVisibility}}" />
+            </StackPanel>
+
+            <!-- Device settings -->
+            <ScrollViewer x:Name="Scroller" Grid.Row="3" VerticalScrollBarVisibility="Auto">
+                <ContentControl Content="{Binding Selected}" />
+            </ScrollViewer>
+
+            <TextBlock Grid.Row="3" Style="{StaticResource Subtle}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                       Visibility="{Binding HasDevices, Converter={StaticResource InverseBoolToVisibility}}"
+                       Text="No mice, keyboards or headsets found yet.&#10;Plug one in or press refresh." />
+
+            <TextBlock Grid.Row="4" Style="{StaticResource Subtle}" FontSize="11" Margin="0,8,0,0"
+                       Text="Changes are written to the device as you make them." />
+        </Grid>
+    </Border>
+</Window>

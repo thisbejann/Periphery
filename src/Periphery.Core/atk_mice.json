@@ -1,0 +1,414 @@
+{
+ "2,63": {
+  "name": "VXE R1S+",
+  "sensor": "PAW3311"
+ },
+ "2,72": {
+  "name": "VXE V3 NK",
+  "sensor": "XHeroAI3311"
+ },
+ "2,88": {
+  "name": "ATK A9 SE Nearlink",
+  "sensor": "XHeroAI3311"
+ },
+ "2,92": {
+  "name": "ATK U2 SE Nearlink",
+  "sensor": "XHeroAI3311"
+ },
+ "2,98": {
+  "name": "ATK Y9 SE Nearlink",
+  "sensor": "XHeroAI3311"
+ },
+ "2,95": {
+  "name": "DRAGONFLY F1 V2 SE Nearlink",
+  "sensor": "XHeroAI3311"
+ },
+ "2,117": {
+  "name": "VXE R1 S NearLink",
+  "sensor": "XHeroAI3311"
+ },
+ "2,1": {
+  "name": "ATK Dragonfly F1 PRO",
+  "sensor": "PAW3395"
+ },
+ "2,2": {
+  "name": "ATK Dragonfly F1 PRO",
+  "sensor": "PAW3395"
+ },
+ "2,104": {
+  "name": "ATK Dragonfly F1 PRO",
+  "sensor": "PAW3395"
+ },
+ "2,3": {
+  "name": "ATK Dragonfly F1 PRO MAX",
+  "sensor": "PAW3395"
+ },
+ "2,4": {
+  "name": "ATK Dragonfly F1 PRO MAX",
+  "sensor": "PAW3395"
+ },
+ "2,105": {
+  "name": "ATK Dragonfly F1 PRO MAX",
+  "sensor": "PAW3395"
+ },
+ "2,5": {
+  "name": "ATK Dragonfly F1 MOBA",
+  "sensor": "PAW3395"
+ },
+ "2,6": {
+  "name": "ATK Dragonfly F1 MOBA",
+  "sensor": "PAW3395"
+ },
+ "2,33": {
+  "name": "ATK Dragonfly F1 MOBA",
+  "sensor": "PAW3395"
+ },
+ "2,106": {
+  "name": "ATK Dragonfly F1 MOBA",
+  "sensor": "PAW3395"
+ },
+ "2,48": {
+  "name": "ATK Dragonfly F1 PRO MAX Elden",
+  "sensor": "PAW3395"
+ },
+ "2,52": {
+  "name": "ATK Dragonfly F1 PRO MAX JOJO",
+  "sensor": "PAW3395"
+ },
+ "2,19": {
+  "name": "ATK Dragonfly F1S",
+  "sensor": "PAW3395"
+ },
+ "2,20": {
+  "name": "ATK Dragonfly Dragonfly F1S",
+  "sensor": "PAW3395"
+ },
+ "2,7": {
+  "name": "VXE R1 PRO",
+  "sensor": "PAW3395"
+ },
+ "2,8": {
+  "name": "VXE R1 PRO",
+  "sensor": "PAW3395"
+ },
+ "2,27": {
+  "name": "VXE R1 PRO MAX",
+  "sensor": "PAW3395"
+ },
+ "2,28": {
+  "name": "VXE R1 PRO MAX",
+  "sensor": "PAW3395"
+ },
+ "2,34": {
+  "name": "VXE R1 PRO MAX",
+  "sensor": "PAW3395"
+ },
+ "2,11": {
+  "name": "VXE R1",
+  "sensor": "PAW3395"
+ },
+ "2,12": {
+  "name": "VXE R1",
+  "sensor": "PAW3395"
+ },
+ "2,49": {
+  "name": "MAD R",
+  "sensor": "PAW3395"
+ },
+ "2,54": {
+  "name": "MAD R +",
+  "sensor": "PAW3395"
+ },
+ "2,89": {
+  "name": "ATK X1 Lite",
+  "sensor": "PAW3395"
+ },
+ "2,76": {
+  "name": "ATK X1 S Nearlink",
+  "sensor": "PAW3395"
+ },
+ "2,83": {
+  "name": "ATK A9 Plus Nearlink",
+  "sensor": "PAW3395"
+ },
+ "2,78": {
+  "name": "ATK U2 Plus Nearlink",
+  "sensor": "PAW3395"
+ },
+ "2,96": {
+  "name": "ATK Y9 Plus Nearlink",
+  "sensor": "PAW3395"
+ },
+ "2,93": {
+  "name": "DRAGONFLY F1 V2 Plus Nearlink",
+  "sensor": "PAW3395"
+ },
+ "2,114": {
+  "name": "VXE R1 UlTRA",
+  "sensor": "PAW3395"
+ },
+ "2,29": {
+  "name": "VXE R1SE",
+  "sensor": "PAW3395SE"
+ },
+ "2,30": {
+  "name": "VXE R1SE",
+  "sensor": "PAW3395SE"
+ },
+ "2,31": {
+  "name": "VXE R1SE+",
+  "sensor": "PAW3395SE"
+ },
+ "2,32": {
+  "name": "VXE R1SE+",
+  "sensor": "PAW3395SE"
+ },
+ "2,116": {
+  "name": "VXE R1SE+",
+  "sensor": "PAW3395SE"
+ },
+ "2,84": {
+  "name": "ATK A9 Nearlink",
+  "sensor": "PAW3395SE"
+ },
+ "2,90": {
+  "name": "ATK X1E",
+  "sensor": "PAW3395SE"
+ },
+ "2,99": {
+  "name": "ATK A9",
+  "sensor": "PAW3395SE"
+ },
+ "2,109": {
+  "name": "ATK U2",
+  "sensor": "PAW3395SE"
+ },
+ "2,73": {
+  "name": "VXE V3 PRO NK",
+  "sensor": "PAW3395SE"
+ },
+ "2,79": {
+  "name": "ATK U2 Nearlink",
+  "sensor": "PAW3395SE"
+ },
+ "2,97": {
+  "name": "ATK Y9 Nearlink",
+  "sensor": "PAW3395SE"
+ },
+ "2,94": {
+  "name": "DRAGONFLY F1 V2 Nearlink",
+  "sensor": "PAW3395SE"
+ },
+ "2,107": {
+  "name": "ATK A9 X",
+  "sensor": "PAW3395SE"
+ },
+ "2,85": {
+  "name": "ATK A9 Pro Max",
+  "sensor": "PAW3395Ultra"
+ },
+ "2,100": {
+  "name": "ATK U2 Pro Max",
+  "sensor": "PAW3395Ultra"
+ },
+ "2,110": {
+  "name": "DRAGONFLY F1 V2 PRO MAX",
+  "sensor": "PAW3395Ultra"
+ },
+ "1,6": {
+  "name": "ATK A9 Ultra Max 2.0",
+  "sensor": "PAW3395Ultra"
+ },
+ "1,15": {
+  "name": "ATK A9 Ultra Max 2.0 Tri-Mode",
+  "sensor": "PAW3395Ultra"
+ },
+ "1,12": {
+  "name": "ATK F1 Ultra Max 2.0",
+  "sensor": "PAW3395Ultra"
+ },
+ "1,11": {
+  "name": "ATK X1 Ultra Max 2.0",
+  "sensor": "PAW3395Ultra"
+ },
+ "1,18": {
+  "name": "ATK U2 Ultra Max 2.0",
+  "sensor": "PAW3395Ultra"
+ },
+ "1,20": {
+  "name": "VXE R1 Ultra",
+  "sensor": "PAW3395Ultra"
+ },
+ "2,71": {
+  "name": "VXE V3 Plus NK",
+  "sensor": "PAW3395Ultra"
+ },
+ "2,36": {
+  "name": "ATK F1 PRO",
+  "sensor": "PAW3950"
+ },
+ "2,37": {
+  "name": "ATK F1 PRO MAX",
+  "sensor": "PAW3950"
+ },
+ "2,38": {
+  "name": "ATK X1 PRO",
+  "sensor": "PAW3950"
+ },
+ "2,39": {
+  "name": "ATK X1 PRO MAX",
+  "sensor": "PAW3950"
+ },
+ "2,40": {
+  "name": "ATK Z1 PRO",
+  "sensor": "PAW3950"
+ },
+ "2,41": {
+  "name": "ATK Z1 PRO MAX",
+  "sensor": "PAW3950"
+ },
+ "2,62": {
+  "name": "ATK V1 PRO MAX",
+  "sensor": "PAW3950"
+ },
+ "2,64": {
+  "name": "ATK U2 MINI",
+  "sensor": "PAW3950"
+ },
+ "2,66": {
+  "name": "ATK U2 Ultra",
+  "sensor": "PAW3950"
+ },
+ "2,108": {
+  "name": "ATK Y9 PRO MAX",
+  "sensor": "PAW3950"
+ },
+ "2,47": {
+  "name": "MAD R MAJOR",
+  "sensor": "PAW3950"
+ },
+ "2,55": {
+  "name": "MAD R MAJOR+",
+  "sensor": "PAW3950"
+ },
+ "2,42": {
+  "name": "ATK F1 Ultimate",
+  "sensor": "PAW3950Ultra"
+ },
+ "2,43": {
+  "name": "ATK X1 Ultra",
+  "sensor": "PAW3950Ultra"
+ },
+ "2,44": {
+  "name": "ATK FIERCE X",
+  "sensor": "PAW3950Ultra"
+ },
+ "2,45": {
+  "name": "ATK F1 Ultra",
+  "sensor": "PAW3950Ultra"
+ },
+ "2,46": {
+  "name": "ATK X1 Ultimate",
+  "sensor": "PAW3950Ultra"
+ },
+ "2,50": {
+  "name": "ATK F1 EXTREME",
+  "sensor": "PAW3950Ultra"
+ },
+ "2,53": {
+  "name": "ATK Z1 Ultra",
+  "sensor": "PAW3950Ultra"
+ },
+ "2,56": {
+  "name": "ATK F1 LEVIATAN",
+  "sensor": "PAW3950Ultra"
+ },
+ "2,61": {
+  "name": "ATK V1 Ultimate",
+  "sensor": "PAW3950Ultra"
+ },
+ "2,65": {
+  "name": "ATK U2 Ultimate",
+  "sensor": "PAW3950Ultra"
+ },
+ "2,70": {
+  "name": "ATK X1 EXTREME",
+  "sensor": "PAW3950Ultra"
+ },
+ "2,87": {
+  "name": "ATK A9 Ultra",
+  "sensor": "PAW3950Ultra"
+ },
+ "2,115": {
+  "name": "ATK A9 NB ULTRA",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,3": {
+  "name": "ATK A9 Ultimate",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,21": {
+  "name": "ATK A9 Air",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,5": {
+  "name": "ATK Y9 Ultimate",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,8": {
+  "name": "ATK F1 Ultimate 2.0",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,10": {
+  "name": "ATK X1 Ultimate 2.0",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,2": {
+  "name": "ATK Duckbill Ultra",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,25": {
+  "name": "ATK Duckbill EXTREME",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,4": {
+  "name": "ATK ZERO EX",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,9": {
+  "name": "ATK X1 EXTREME 2.0",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,22": {
+  "name": "ATK X1 EXTREME GT",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,7": {
+  "name": "ATK F1 EXTREME 2.0",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,13": {
+  "name": "ATK F1 LEVIATAN 2.0",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,17": {
+  "name": "ATK U2 Mini 2.0",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,19": {
+  "name": "ATK Z1 Ultimate 2.0",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,16": {
+  "name": "ATK U2 Ultimate 2.0",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,23": {
+  "name": "ATK Ghost EXTREME",
+  "sensor": "PAW3950Ultra"
+ },
+ "1,24": {
+  "name": "ATK Ghost Ultimate",
+  "sensor": "PAW3950Ultra"
+ }
+}
