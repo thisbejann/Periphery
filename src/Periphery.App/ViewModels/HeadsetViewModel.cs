@@ -56,6 +56,7 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
         }
     }
 
+    public bool HasBattery => _headset.HasBattery;
     public bool HasDsp => _cmedia is not null;
     public bool HasSpeaker => _headset.Speaker is not null;
     public bool HasMic => _headset.Mic is not null;
@@ -74,10 +75,25 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
     [ObservableProperty] public partial bool EqEnabled { get; set; }
     [ObservableProperty] public partial Option<int[]>? EqPreset { get; set; }
 
+    /// <summary>False when the dongle says the headset is off or out of range. Headsets without a dongle count as on.</summary>
+    [ObservableProperty] public partial bool IsOn { get; set; } = true;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(BatteryText), nameof(Charging))] public partial HeadsetPower Power { get; set; }
+    [ObservableProperty] public partial int? BatteryPercent { get; set; }
+
+    public bool Charging => Power == HeadsetPower.Charging;
+
+    public string BatteryText => Power switch
+    {
+        HeadsetPower.Charging => "Charging",
+        HeadsetPower.Charged => "Fully charged",
+        _ => "On battery",
+    };
+
     protected override async Task LoadCoreAsync()
     {
         // Re-read on every load so a colour picked in MCHOSE HUB shows up the next time the flyout opens.
         if (McHoseHeadsetSkins.Find(Name) is { } skin) ShowSkin(skin.Name, skin.Swatch, "Headsets", skin.Image);
+        await RefreshBatteryAsync();
 
         if (_headset.Speaker is { } s && await EndpointAudio.GetAsync(s.Id) is { } sl)
         {
@@ -89,7 +105,7 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
             MicVolume = ml.VolumePercent;
             MicMuted = ml.Muted;
         }
-        Badge = Muted ? "muted" : $"{Volume}%";
+        UpdateBadge();
 
         if (_cmedia is null) return;
         EqEnabled = await _cmedia.GetToggleAsync(CMediaHeadset.EqEnabled, CMediaTarget.Speaker) ?? false;
@@ -100,15 +116,31 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
             effect.IsOn = await _cmedia.GetToggleAsync(effect.Toggle.Property, effect.Toggle.Target) ?? false;
     }
 
+    /// <summary>Reads battery and on/off state from the dongle; also run by the periodic battery refresh.</summary>
+    public async Task RefreshBatteryAsync()
+    {
+        if (_headset.ReadBatteryAsync() is not { } read) return;
+        var battery = await read;
+        IsOn = battery.IsOn;
+        Power = battery.Power;
+        BatteryPercent = battery.Percent;
+        UpdateBadge();
+    }
+
+    /// <summary>Battery level when the dongle reports one, otherwise the volume.</summary>
+    void UpdateBadge() => Badge = !IsOn ? "off"
+        : BatteryPercent is { } battery ? $"{battery}%"
+        : Muted ? "muted" : $"{Volume}%";
+
     partial void OnVolumeChanged(int value)
     {
-        Badge = Muted ? "muted" : $"{value}%";
+        UpdateBadge();
         if (_headset.Speaker is { } s) ApplyDebounced("volume", () => EndpointAudio.SetVolumeAsync(s.Id, value), "volume", 60);
     }
 
     partial void OnMutedChanged(bool value)
     {
-        Badge = value ? "muted" : $"{Volume}%";
+        UpdateBadge();
         if (_headset.Speaker is { } s) Apply(() => EndpointAudio.SetMuteAsync(s.Id, value), "mute");
     }
 

@@ -38,6 +38,7 @@ foreach (var device in manager.Devices)
 
             case CMediaHeadset cmedia:
                 await DumpEndpoints(cmedia);
+                if (cmedia.ReadBatteryAsync() is { } read) Console.WriteLine($"   {await read}");
                 Console.WriteLine($"   eqEnabled={await cmedia.GetToggleAsync(CMediaHeadset.EqEnabled, CMediaTarget.Speaker)} eq=[{string.Join(", ", await cmedia.GetEqAsync())}]");
                 foreach (var t in CMediaHeadset.Toggles)
                     Console.WriteLine($"   {t.Label}: {await cmedia.GetToggleAsync(t.Property, t.Target)}");
@@ -45,6 +46,7 @@ foreach (var device in manager.Devices)
 
             case AudioHeadset headset:
                 await DumpEndpoints(headset);
+                if (headset.ReadBatteryAsync() is { } battery) Console.WriteLine($"   {await battery}");
                 break;
         }
     }
