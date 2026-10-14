@@ -78,6 +78,7 @@ public sealed partial class MouseViewModel : DeviceViewModel
 
     protected override async Task LoadCoreAsync()
     {
+        ApplySkin();
         var status = await _mouse.ReadStatusAsync();
         IsOnline = status.Online;
         if (!status.Online || status.Settings is not { } s)
@@ -113,6 +114,17 @@ public sealed partial class MouseViewModel : DeviceViewModel
         ActiveStage = Math.Clamp(s.ActiveStage, 0, s.StageCount - 1);
         RebuildStages();
     }
+
+    /// <summary>
+    /// Shows the colourway picked in ATK HUB (it isn't stored on the mouse). Re-read on every load,
+    /// so a change made there shows up the next time the flyout opens.
+    /// </summary>
+    void ApplySkin()
+    {
+        if (AtkMouseSkins.Find(_mouse.Name) is { } skin) ShowSkin(skin.Name, skin.Swatch, "Mice", skin.Image);
+    }
+
+    public override double PictureAngle => -12;
 
     void RebuildStages()
     {

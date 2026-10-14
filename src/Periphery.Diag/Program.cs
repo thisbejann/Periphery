@@ -18,6 +18,7 @@ foreach (var device in manager.Devices)
             case CompxMouse mouse:
                 var status = await mouse.ReadStatusAsync();
                 Console.WriteLine($"   sensor={mouse.Sensor} online={status.Online} firmware={status.FirmwareVersion}");
+                if (AtkMouseSkins.Find(mouse.Name) is { } skin) Console.WriteLine($"   skin={skin.Name} ({skin.Swatch}, from ATK HUB)");
                 if (status.Battery is { } b) Console.WriteLine($"   battery={b.Percent}% charging={b.Charging}");
                 if (status.Settings is { } s)
                 {

@@ -76,6 +76,9 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
 
     protected override async Task LoadCoreAsync()
     {
+        // Re-read on every load so a colour picked in MCHOSE HUB shows up the next time the flyout opens.
+        if (McHoseHeadsetSkins.Find(Name) is { } skin) ShowSkin(skin.Name, skin.Swatch, "Headsets", skin.Image);
+
         if (_headset.Speaker is { } s && await EndpointAudio.GetAsync(s.Id) is { } sl)
         {
             Volume = sl.VolumePercent;

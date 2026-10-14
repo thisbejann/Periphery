@@ -42,6 +42,16 @@ DPI packing depends on the sensor (ATK `Rmn`/`Umn`). PAW3950 Ultra: ≤10 000 in
 of the step count live in `ex` bits 2–3 (x) / 6–7 (y). Commands that reach the mouse time out
 while it sleeps; only dongle-local commands (1, 3, 29) answer then.
 
+**Colourway (skin).** Not stored on the mouse. ATK HUB keeps the colourway picked on its device page
+in its renderer's `localStorage` (`%APPDATA%\ATK-HUB\Local Storage\leveldb`), keyed by model name:
+`"ATK A9 Air" → "Phantom Orange"`. With no saved value it shows the first skin in the model's list.
+The lists live in the device definitions in `main/app.asar` (`custom.skin`: label, value, swatch
+`icon`, image). For the A9 Air (VID 14139, PID 4618, cid/mid 1,21) they are Black `#000000`, White
+`#ffffff`, Night White and Phantom Orange `#f68641`. The images load from
+`https://cdn.atk.pro/device/ossAssets/a9/<name>.webp`. Periphery reads the value with
+`ChromiumLocalStorage` (LevelDB tables + log, Snappy) and ships PNGs of the two shots ATK HUB had
+cached: `a9/black`, `a9/phantom-orange`. Other skins fall back to the generic tile.
+
 ## Keyboard — EVision protocol (ATK HUB controller `_it`)
 
 Report id 4, 63-byte payload on the 0xFF1C/0x92 collection:
@@ -74,6 +84,14 @@ its first code unit, e.g. "0" → 48). Property names: `Enable_EQ_GFX`, `EQ_Slid
 `Enable_CONLAB_HPSPK_LFX` (surround), `Enable_VIRTUALBASS_LFX`, `Enable_VOICECLARITY_LFX`,
 `Enable_AUDIOBRILLIANT_LFX`, `Enable_ADAPTIVEVOLUME_GFX`, and on the mic `AI_NR_Enable`, `NR_Enable`.
 The driver does not clamp values, so Periphery limits EQ gains to ±12.
+
+**Colourway.** Not stored on the headset either. MCHOSE HUB saves its device list in
+`%APPDATA%\MCHOSEHUB\files\config\mc_main_store_key.json` (plain JSON): each `webIndexList` entry
+has `productName` (`"MCHOSE V9 PRO"`), a `colorList` of `{color, pic}` (colour id + CDN image under
+`cdn.mchose.com.cn/configCenter/assets/img/headset/`) and `checkIndex`, the entry it shows.
+`McHoseHeadsetSkins` maps the colour ids to cropped copies of the six V9 shots taken from MCHOSE
+HUB's HTTP cache. That `checkIndex` is the picked colour is inferred from the store layout (the
+renderer is remote); not yet confirmed by changing the colour in MCHOSE HUB.
 
 ## Not verified
 

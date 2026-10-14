@@ -506,10 +506,10 @@
             <StackPanel x:Name="DeviceHeader" Grid.Row="2" Margin="0,8,0,12" DataContext="{Binding Selected}"
                         Visibility="{Binding Converter={StaticResource NullToVisibility}}">
                 <Grid Height="124" IsHitTestVisible="False">
-                    <!-- A pool of light in the accent colour. -->
+                    <!-- The light takes the device's own colour (its shell, for a mouse with a known colourway). -->
                     <Ellipse Width="260" Height="104" Opacity="0.4">
                         <Ellipse.Fill>
-                            <SolidColorBrush Color="{StaticResource AccentColor}" />
+                            <SolidColorBrush Color="{Binding Tint}" />
                         </Ellipse.Fill>
                         <Ellipse.OpacityMask>
                             <RadialGradientBrush>
@@ -527,8 +527,41 @@
                         </Ellipse.RenderTransform>
                     </Ellipse>
 
-                    <!-- A glossy generic tile with the device's icon. -->
+                    <!-- The real product shot, when we have one for this model and colourway. -->
+                    <Grid Visibility="{Binding Picture, Converter={StaticResource NullToVisibility}}">
+                        <Image Source="{Binding Picture}" Height="108" RenderOptions.BitmapScalingMode="HighQuality"
+                               AutomationProperties.Name="{Binding Finish, StringFormat={}{0} shell}" RenderTransformOrigin="0.5,0.5">
+                            <Image.RenderTransform>
+                                <RotateTransform Angle="{Binding PictureAngle}" />
+                            </Image.RenderTransform>
+                            <Image.Effect>
+                                <DropShadowEffect BlurRadius="20" ShadowDepth="9" Direction="270" Opacity="0.6" />
+                            </Image.Effect>
+                        </Image>
+                        <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,44,12"
+                                Background="{StaticResource PopupBrush}">
+                            <StackPanel Orientation="Horizontal">
+                                <Grid Width="7" Height="7" VerticalAlignment="Center">
+                                    <Ellipse Fill="{StaticResource GoodBrush}" />
+                                    <Ellipse Fill="{StaticResource WarningBrush}" Visibility="{Binding Status, Converter={StaticResource NullToVisibility}}" />
+                                </Grid>
+                                <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center"
+                                           Visibility="{Binding Badge, Converter={StaticResource NullToVisibility}}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Otherwise a glossy generic tile with the device's icon. -->
                     <Grid Width="136" Height="62">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Picture, Converter={StaticResource NullToVisibility}}" Value="Visible">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
                         <Border CornerRadius="18" Background="#000000" Opacity="0.45" Margin="10,14,10,-8">
                             <Border.Effect>
                                 <BlurEffect Radius="18" />
@@ -573,6 +606,15 @@
                                FontFamily="{StaticResource DisplayFont}" />
                 </DockPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,1,0,0">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,8,0" ToolTip="Colourway picked in ATK HUB"
+                                Visibility="{Binding Finish, Converter={StaticResource NullToVisibility}}">
+                        <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,1,5,0" Stroke="#40FFFFFF" StrokeThickness="1">
+                            <Ellipse.Fill>
+                                <SolidColorBrush Color="{Binding Tint}" />
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <TextBlock Text="{Binding Finish}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
                     <TextBlock Style="{StaticResource Subtle}" Text="{Binding Detail}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <Border Margin="0,12,0,0" CornerRadius="14" Padding="12,9" Background="{StaticResource WarningFillBrush}"
