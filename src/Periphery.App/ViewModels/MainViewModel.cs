@@ -29,9 +29,13 @@ public sealed partial class MainViewModel : ObservableObject
     public ObservableCollection<DeviceViewModel> Devices { get; } = [];
 
     [ObservableProperty] public partial DeviceViewModel? Selected { get; set; }
-    [ObservableProperty] public partial bool IsScanning { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Summary))] public partial bool IsScanning { get; set; }
 
     public bool HasDevices => Devices.Count > 0;
+
+    /// <summary>Line under the app name, e.g. "3 devices connected".</summary>
+    public string Summary => IsScanning && Devices.Count == 0 ? "Looking for devices…"
+        : Devices.Count switch { 0 => "No devices", 1 => "1 device connected", var n => $"{n} devices connected" };
 
     /// <summary>Raised with the text the tray tooltip should show.</summary>
     public event Action<string>? TrayTextChanged;
@@ -96,6 +100,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (Selected is null || !Devices.Contains(Selected)) Selected = Devices.FirstOrDefault();
         OnPropertyChanged(nameof(HasDevices));
+        OnPropertyChanged(nameof(Summary));
         UpdateTrayText();
     }
 
