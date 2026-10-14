@@ -78,6 +78,7 @@ The driver does not clamp values, so Periphery limits EQ gains to ±12.
 ## Not verified
 
 - EQ gain units and band centre frequencies (labels assume the usual C-Media 31 Hz–16 kHz set).
-- Keyboard effect numbering: names come from ATK's list for EVision boards; this keyboard reports
-  effect 21, which is outside that list, so effects are shown by number.
+- Keyboard effect numbering: names come from ATK's list for EVision boards (1–20 and 29 in ATK HUB's
+  `main/app.asar`). This keyboard reports effect 21, which ATK never offers and names nowhere, so it is
+  shown as "Unlisted" and only kept in the list while it's the current effect.
 - Lift-off value 4 on the A9 Air is outside ATK's documented options (1 mm, 2 mm, 0.7 mm).
