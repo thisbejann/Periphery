@@ -9,6 +9,7 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Periphery.ico</ApplicationIcon>
     <AssemblyName>Periphery</AssemblyName>
     <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
     <LangVersion>preview</LangVersion>
@@ -17,6 +18,10 @@
 
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Periphery.ico" />
   </ItemGroup>
 
   <ItemGroup>
