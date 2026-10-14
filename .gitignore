@@ -3,3 +3,4 @@ obj/
 .vs/
 *.user
 artifacts/
+__pycache__/
