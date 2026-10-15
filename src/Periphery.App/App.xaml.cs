@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Threading;
 using Periphery.App.ViewModels;
@@ -5,6 +6,7 @@ using Periphery.Core;
 
 namespace Periphery.App;
 
+[SuppressMessage("Design", "CA1001", Justification = "WPF never disposes Application; ExitApp and OnExit release the owned handles.")]
 public partial class App : Application
 {
     const string InstanceName = "Periphery.SingleInstance";

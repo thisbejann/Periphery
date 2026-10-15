@@ -1,4 +1,3 @@
-using System.Drawing;
 using Periphery.App.ViewModels;
 using Forms = System.Windows.Forms;
 
@@ -9,11 +8,9 @@ sealed class TrayIcon : IDisposable
 {
     readonly Forms.NotifyIcon _icon;
     readonly Icon _image;
-    readonly MainViewModel _main;
 
     public TrayIcon(MainViewModel main, Action toggleFlyout, Action exit)
     {
-        _main = main;
         _image = CreateIcon();
         var startup = new Forms.ToolStripMenuItem("Start with Windows") { Checked = StartupRegistration.IsEnabled, CheckOnClick = true };
         startup.CheckedChanged += (_, _) => StartupRegistration.SetEnabled(startup.Checked);

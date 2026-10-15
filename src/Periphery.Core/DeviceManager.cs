@@ -83,7 +83,7 @@ public sealed class DeviceManager : IDisposable
         }
     }
 
-    void CollectHid(Dictionary<string, Func<Task<Peripheral?>>> found)
+    static void CollectHid(Dictionary<string, Func<Task<Peripheral?>>> found)
     {
         var hid = DeviceList.Local.GetHidDevices().ToList();
         var claimed = new HashSet<(int, int)>();
