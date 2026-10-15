@@ -122,6 +122,7 @@ public sealed partial class MouseViewModel : DeviceViewModel
     void ApplySkin()
     {
         if (AtkMouseSkins.Find(_mouse.Name) is { } skin) ShowSkin(skin.Name, skin.Swatch, "Mice", skin.Image);
+        else ClearSkin();
     }
 
     public override double PictureAngle => -12;
