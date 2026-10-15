@@ -1,6 +1,7 @@
 <#
 Drives the Periphery flyout through UI Automation, plus real mouse input for the tray icon.
 
+  ui.ps1 show                         show the flyout (the app's own ShowFlyout signal) and wait until visible
   ui.ps1 dump                         list every element in the flyout (index, type, name, state)
   ui.ps1 tab <n|name>                 select device tab n (0-based) or the tab whose tooltip/name matches
   ui.ps1 select <label> <item>        pick <item> in the ComboBox that follows the row label <label>
@@ -130,6 +131,18 @@ function Find-TrayButton {
 }
 
 switch ($Command) {
+    'show' {
+        # The flyout hides whenever another window takes focus. This is the signal a second launch sends.
+        $signal = $null
+        if (-not [System.Threading.EventWaitHandle]::TryOpenExisting('Periphery.ShowFlyout', [ref]$signal)) { throw 'Periphery is not running' }
+        [void]$signal.Set()
+        for ($i = 0; $i -lt 20; $i++) {
+            Start-Sleep -Milliseconds 150
+            $w = Get-Flyout
+            if ($w -and -not $w.Current.IsOffscreen) { 'visible'; return }
+        }
+        throw 'flyout did not become visible'
+    }
     'dump' {
         $all = Get-All (Get-Flyout)
         for ($i = 0; $i -lt $all.Count; $i++) { '{0,3} {1}' -f $i, (Describe $all[$i]) }
