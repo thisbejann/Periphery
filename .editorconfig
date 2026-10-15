@@ -1,0 +1,68 @@
+root = true
+
+[*]
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{csproj,props,targets,xml,json,yml,yaml}]
+indent_size = 2
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_style_require_accessibility_modifiers = omit_if_default:warning
+csharp_prefer_braces = false
+csharp_style_var_for_built_in_types = true
+csharp_style_var_when_type_is_apparent = true
+csharp_style_var_elsewhere = true
+
+dotnet_diagnostic.IDE0005.severity = warning
+dotnet_diagnostic.IDE0040.severity = warning
+dotnet_diagnostic.IDE0044.severity = warning
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning
+dotnet_diagnostic.IDE0059.severity = warning
+dotnet_diagnostic.IDE0060.severity = warning
+dotnet_diagnostic.IDE0161.severity = warning
+dotnet_diagnostic.IDE1006.severity = warning
+
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel
+dotnet_naming_rule.private_fields_underscore.severity = warning
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel.required_prefix = _
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+
+dotnet_naming_rule.constants_pascal.symbols = constants
+dotnet_naming_rule.constants_pascal.style = pascal
+dotnet_naming_rule.constants_pascal.severity = warning
+dotnet_naming_symbols.constants.applicable_kinds = field, local
+dotnet_naming_symbols.constants.required_modifiers = const
+dotnet_naming_style.pascal.capitalization = pascal_case
+
+dotnet_naming_rule.static_readonly_pascal.symbols = static_readonly_fields
+dotnet_naming_rule.static_readonly_pascal.style = pascal
+dotnet_naming_rule.static_readonly_pascal.severity = warning
+dotnet_naming_symbols.static_readonly_fields.applicable_kinds = field
+dotnet_naming_symbols.static_readonly_fields.required_modifiers = static, readonly
+
+# No type in this codebase has a finalizer, so GC.SuppressFinalize would be ceremony.
+dotnet_diagnostic.CA1816.severity = none
+# Interface return types are deliberate; the concrete-type speedup is negligible here.
+dotnet_diagnostic.CA1859.severity = none
+# Keyword clashes only matter to VB consumers, and this app has none.
+dotnet_diagnostic.CA1716.severity = none
+# Parameter names only matter to named-argument callers across overrides; there are none.
+dotnet_diagnostic.CA1725.severity = none
+# RawDpi.Ex is the vendor protocol's name for the extension byte.
+dotnet_diagnostic.CA1711.severity = none
+
+[src/Periphery.App/ViewModels/**.cs]
+# XAML bindings resolve instance properties only, so bound members stay non-static.
+dotnet_diagnostic.CA1822.severity = none
+
+[tests/**.cs]
+# xUnit test names use Method_Condition_Result underscores.
+dotnet_diagnostic.CA1707.severity = none
