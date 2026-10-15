@@ -1,0 +1,68 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <LinearGradientBrush x:Key="WindowBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#1D2D4B" Offset="0" />
+        <GradientStop Color="#131E33" Offset="0.45" />
+        <GradientStop Color="#0C1322" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="PanelStrokeBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#38FFFFFF" Offset="0" />
+        <GradientStop Color="#0AFFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="TopGlowBrush" Center="50%,20%" GradientOrigin="50%,20%" RadiusX="75%" RadiusY="32%">
+        <GradientStop Color="#403B82F6" Offset="0" />
+        <GradientStop Color="#003B82F6" Offset="1" />
+    </RadialGradientBrush>
+
+    <SolidColorBrush x:Key="AccentBrush" Color="#3B82F6" />
+    <SolidColorBrush x:Key="AccentLightBrush" Color="#7DB2FF" />
+    <SolidColorBrush x:Key="AccentFillBrush" Color="#2E3B82F6" />
+    <SolidColorBrush x:Key="WarmBrush" Color="#F59E5B" />
+    <LinearGradientBrush x:Key="HeatGradient" StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Color="#3D78E3" Offset="0" />
+        <GradientStop Color="#A9B7D6" Offset="0.55" />
+        <GradientStop Color="#EE8C42" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="MeterGradient" StartPoint="0,0" EndPoint="372,0">
+        <GradientStop Color="#EE8C42" Offset="0" />
+        <GradientStop Color="#A9B7D6" Offset="0.45" />
+        <GradientStop Color="#3D78E3" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GlassBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#17FFFFFF" Offset="0" />
+        <GradientStop Color="#08FFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GlassStrokeBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#2EFFFFFF" Offset="0" />
+        <GradientStop Color="#0DFFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SheenBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#33FFFFFF" Offset="0" />
+        <GradientStop Color="#00FFFFFF" Offset="0.5" />
+        <GradientStop Color="#14000000" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BrandGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#5AD1FF" Offset="0" />
+        <GradientStop Color="#4F7BFF" Offset="0.55" />
+        <GradientStop Color="#8A5CFF" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="StrokeBrush" Color="#24FFFFFF" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="PopupBrush" Color="#F5142038" />
+    <SolidColorBrush x:Key="TrackBrush" Color="#D9182339" />
+    <SolidColorBrush x:Key="TextBrush" Color="#F4F7FC" />
+    <SolidColorBrush x:Key="SubtleTextBrush" Color="#8C99B3" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFC266" />
+    <SolidColorBrush x:Key="WarningFillBrush" Color="#1FFFB454" />
+    <SolidColorBrush x:Key="GoodBrush" Color="#4ADE80" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#FF7A7A" />
+    <SolidColorBrush x:Key="DangerFillBrush" Color="#33FF5A5A" />
+    <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
+
+    <!-- Fluent theme overrides so popups and stock controls sit on the navy panel. -->
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#F5142038" />
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="TextControlBackground" Color="#14FFFFFF" />
+    <Color x:Key="SystemAccentColor">#3B82F6</Color>
+</ResourceDictionary>

@@ -1,0 +1,423 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Periphery.Avalonia/Palette.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <Style Selector="Window">
+        <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+
+    <!-- Layout -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{StaticResource GlassBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource GlassStrokeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="Margin" Value="0,0,0,10" />
+    </Style>
+    <Style Selector="Border.hero">
+        <Setter Property="Margin" Value="0,0,0,14" />
+    </Style>
+    <Style Selector="Border.tile">
+        <Setter Property="Background" Value="{StaticResource GlassBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource GlassStrokeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="Padding" Value="12" />
+        <Setter Property="Height" Value="90" />
+        <Setter Property="Margin" Value="0,0,10,10" />
+    </Style>
+    <Style Selector="Border.glassPill">
+        <Setter Property="Background" Value="{StaticResource GlassBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource GlassStrokeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="12,7,8,7" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.pill">
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="8,2,8,3" />
+        <Setter Property="Background" Value="{StaticResource PopupBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource GlassStrokeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="DockPanel.row">
+        <Setter Property="Margin" Value="0,5" />
+        <Setter Property="LastChildFill" Value="False" />
+    </Style>
+
+    <!-- Text -->
+    <Style Selector="TextBlock.icon">
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.tileIcon">
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="Foreground" Value="{StaticResource AccentLightBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="TextBlock.tileLabel">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource SubtleTextBrush}" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="Margin" Value="0,0,0,19" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="TextBlock.heroNumber">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+        <Setter Property="FontWeight" Value="Light" />
+        <Setter Property="FontSize" Value="56" />
+        <Setter Property="LineHeight" Value="58" />
+    </Style>
+    <Style Selector="TextBlock.heroUnit">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="Foreground" Value="{StaticResource AccentLightBrush}" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="Margin" Value="6,0,0,9" />
+    </Style>
+    <Style Selector="TextBlock.heroCaption">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource SubtleTextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.scale">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{StaticResource SubtleTextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.section">
+        <Setter Property="Foreground" Value="{StaticResource SubtleTextBrush}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,12,0,4" />
+    </Style>
+    <Style Selector="TextBlock.subtle">
+        <Setter Property="Foreground" Value="{StaticResource SubtleTextBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.rowLabel">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="DockPanel.Dock" Value="Left" />
+    </Style>
+
+    <!-- Card heading: accent icon chip (Tag holds the glyph), then the title. -->
+    <Style Selector="ContentControl.cardHeader">
+        <Setter Property="Margin" Value="0,0,0,10" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DockPanel>
+                    <Grid Width="28" Height="28" Margin="0,0,10,0" DockPanel.Dock="Left">
+                        <Ellipse Fill="{StaticResource AccentFillBrush}" />
+                        <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource AccentLightBrush}" />
+                    </Grid>
+                    <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14" />
+                </DockPanel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- Buttons: hover fades an overlay, press scales down. -->
+    <Style Selector=":is(Button).round">
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="0.23,1,0.32,1" />
+            </Transitions>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid Background="Transparent">
+                    <Ellipse Fill="{StaticResource GlassBrush}" Stroke="{StaticResource GlassStrokeBrush}" StrokeThickness="1" />
+                    <Ellipse Name="MutedFill" Fill="{StaticResource DangerFillBrush}" Opacity="0" />
+                    <Ellipse Name="Hover" Fill="{StaticResource HoverBrush}" Opacity="0">
+                        <Ellipse.Transitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" Duration="0:0:0.15" Easing="0.25,0.1,0.25,1" />
+                            </Transitions>
+                        </Ellipse.Transitions>
+                    </Ellipse>
+                    <ContentPresenter Name="OnGlyph" Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <TextBlock Name="OffGlyph" Text="{TemplateBinding Tag}" Foreground="{StaticResource DangerBrush}" Opacity="0"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector=":is(Button).round:pointerover /template/ Ellipse#Hover">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector=":is(Button).round:pressed">
+        <Setter Property="RenderTransform" Value="scale(0.92)" />
+    </Style>
+    <Style Selector="ToggleButton.round:checked /template/ Ellipse#MutedFill">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="ToggleButton.round:checked /template/ ContentPresenter#OnGlyph">
+        <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="ToggleButton.round:checked /template/ TextBlock#OffGlyph">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <Style Selector="Button.glow">
+        <Setter Property="Width" Value="42" />
+        <Setter Property="Height" Value="42" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid>
+                    <Ellipse Fill="{StaticResource AccentBrush}" Opacity="0.55" Margin="2,4,2,0">
+                        <Ellipse.Effect>
+                            <BlurEffect Radius="14" />
+                        </Ellipse.Effect>
+                    </Ellipse>
+                    <Ellipse>
+                        <Ellipse.Fill>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                <GradientStop Color="#5B9BFF" Offset="0" />
+                                <GradientStop Color="#2F6FE8" Offset="1" />
+                            </LinearGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="Button.accent">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Padding" Value="16,7" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border CornerRadius="16" Background="{StaticResource AccentBrush}">
+                    <ContentPresenter Content="{TemplateBinding Content}" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="Button.swatch">
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Margin" Value="0,0,4,4" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid Background="Transparent">
+                    <Ellipse Name="Ring" Stroke="#CCFFFFFF" StrokeThickness="1.5" Opacity="0" />
+                    <Ellipse Width="20" Height="20" Fill="{TemplateBinding Background}" Stroke="#29FFFFFF" StrokeThickness="1" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Button.swatch:pointerover /template/ Ellipse#Ring">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <!-- Switch: a CheckBox restyled as a pill with a sliding knob. -->
+    <Style Selector="CheckBox.switch">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="DockPanel.Dock" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid Background="Transparent" Width="42" Height="24">
+                    <Border CornerRadius="12" Background="#2EFFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1" />
+                    <Border Name="OnFill" CornerRadius="12" Opacity="0" Background="{StaticResource AccentBrush}">
+                        <Border.Transitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                            </Transitions>
+                        </Border.Transitions>
+                    </Border>
+                    <Ellipse Name="Knob" Width="18" Height="18" HorizontalAlignment="Left" Margin="3,0,0,0" Fill="White">
+                        <Ellipse.Effect>
+                            <DropShadowEffect BlurRadius="4" OffsetY="1" Opacity="0.3" />
+                        </Ellipse.Effect>
+                        <Ellipse.Transitions>
+                            <Transitions>
+                                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22" Easing="0.77,0,0.175,1" />
+                            </Transitions>
+                        </Ellipse.Transitions>
+                    </Ellipse>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="CheckBox.switch:checked /template/ Border#OnFill">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="CheckBox.switch:checked /template/ Ellipse#Knob">
+        <Setter Property="RenderTransform" Value="translateX(18px)" />
+    </Style>
+
+    <!-- Hero slider: a fat thermostat bar, cool to warm, with a pill knob. -->
+    <Style Selector="Slider.hero">
+        <Setter Property="Height" Value="44" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="IsSnapToTickEnabled" Value="True" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid>
+                    <Border CornerRadius="16" Background="{StaticResource HeatGradient}" />
+                    <Border CornerRadius="16" Background="{StaticResource SheenBrush}" />
+                    <Track Name="PART_Track" Margin="4,0" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                           Value="{TemplateBinding Value, Mode=TwoWay}" Orientation="Horizontal" IsDirectionReversed="False">
+                        <Track.DecreaseButton>
+                            <RepeatButton Name="PART_DecreaseButton" Background="Transparent" Focusable="False">
+                                <RepeatButton.Template>
+                                    <ControlTemplate>
+                                        <Border Background="Transparent" />
+                                    </ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Track.DecreaseButton>
+                        <Track.IncreaseButton>
+                            <RepeatButton Name="PART_IncreaseButton" Focusable="False" Margin="0,0,-4,0">
+                                <RepeatButton.Template>
+                                    <ControlTemplate>
+                                        <Border Height="44" CornerRadius="0,16,16,0" Background="{StaticResource TrackBrush}" />
+                                    </ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Track.IncreaseButton>
+                        <Thumb>
+                            <Thumb.Template>
+                                <ControlTemplate>
+                                    <Grid Width="26" Height="36" Background="Transparent">
+                                        <Border CornerRadius="12" Background="White" BoxShadow="0 2 10 0 #59000000" />
+                                        <Border Width="3" Height="14" CornerRadius="1.5" Background="#33182339" />
+                                    </Grid>
+                                </ControlTemplate>
+                            </Thumb.Template>
+                        </Thumb>
+                    </Track>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- Battery meter: warm-to-cool fill on a dark track, with a white tick at its end. -->
+    <Style Selector="ProgressBar.meter">
+        <Setter Property="Height" Value="44" />
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Maximum" Value="100" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid>
+                    <Border CornerRadius="16" Background="{StaticResource TrackBrush}" BorderBrush="{StaticResource GlassStrokeBrush}" BorderThickness="1" />
+                    <Border Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="16" MinWidth="32" Background="{StaticResource MeterGradient}">
+                        <Grid>
+                            <Border CornerRadius="16" Background="{StaticResource SheenBrush}" />
+                            <Border Width="6" Height="24" CornerRadius="3" Background="White" HorizontalAlignment="Right" Margin="0,0,9,0" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- A tile's combo: no chrome, the value sits at the bottom of the tile. -->
+    <Style Selector="ComboBox.tile">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Margin" Value="0,0,-4,-4" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="MaxDropDownHeight" Value="320" />
+    </Style>
+
+    <!-- Device tabs: a glass segmented control; the selected tab gets the accent pill. -->
+    <Style Selector="ListBox.tabs">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.tabs ListBoxItem">
+        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Opacity" Value="0.55" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="ListBox.tabs ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="ListBox.tabs ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource HoverBrush}" />
+    </Style>
+    <Style Selector="ListBox.tabs ListBoxItem:selected">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="ListBox.tabs ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource AccentFillBrush}" />
+        <Setter Property="BorderBrush" Value="#663B82F6" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="Path.spinner">
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="Stroke" Value="{StaticResource AccentLightBrush}" />
+        <Setter Property="Data" Value="M 8,1 A 7,7 0 1 1 1,8" />
+        <Style.Animations>
+            <Animation Duration="0:0:0.7" IterationCount="INFINITE">
+                <KeyFrame Cue="0%">
+                    <Setter Property="RotateTransform.Angle" Value="0" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="RotateTransform.Angle" Value="360" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="TextBlock.spinning">
+        <Style.Animations>
+            <Animation Duration="0:0:0.8" IterationCount="INFINITE">
+                <KeyFrame Cue="0%">
+                    <Setter Property="RotateTransform.Angle" Value="0" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="RotateTransform.Angle" Value="360" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+</Styles>

@@ -1,0 +1,577 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:System"
+        xmlns:local="using:Periphery.Avalonia"
+        xmlns:vm="using:Periphery.App.ViewModels"
+        x:Class="Periphery.Avalonia.FlyoutWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Periphery Avalonia" Width="444" Height="724"
+        WindowDecorations="None" CanResize="False" ShowInTaskbar="False" Topmost="True"
+        Background="Transparent" TransparencyLevelHint="Transparent"
+        Icon="avares://Periphery.Avalonia/Assets/Periphery.ico">
+
+    <Window.DataTemplates>
+        <!-- ===================== Mouse ===================== -->
+        <DataTemplate DataType="vm:MouseViewModel">
+            <StackPanel>
+                <Border Classes="card" IsVisible="{Binding !IsOnline}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="accent" Content="Retry" Command="{Binding LoadCommand}" VerticalAlignment="Center" />
+                        <TextBlock Classes="icon" Text="&#xE962;" FontSize="22" Margin="0,0,14,0" Opacity="0.5" />
+                        <TextBlock Classes="subtle" VerticalAlignment="Center" Margin="0,0,12,0"
+                                   Text="The mouse is asleep or out of range. Move it to wake it up, then retry." />
+                    </DockPanel>
+                </Border>
+
+                <StackPanel IsVisible="{Binding IsOnline}">
+                    <Border Classes="hero">
+                        <StackPanel>
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Classes="glassPill">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Classes="icon" Text="&#xE895;" FontSize="13" Foreground="{StaticResource SubtleTextBrush}" Margin="0,0,8,0" />
+                                        <TextBlock Text="Motion sync" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                        <CheckBox Classes="switch" IsChecked="{Binding MotionSync}" AutomationProperties.Name="Motion sync" />
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel>
+                                    <TextBlock Classes="heroCaption" Text="Battery" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Classes="heroNumber" Text="{Binding BatteryPercent, TargetNullValue=—}" />
+                                        <TextBlock Classes="heroUnit" Text="%" />
+                                        <TextBlock Classes="icon" Text="&#xE945;" FontSize="14" Foreground="{StaticResource WarmBrush}"
+                                                   VerticalAlignment="Bottom" Margin="4,0,0,12" ToolTip.Tip="Charging" IsVisible="{Binding Charging}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </DockPanel>
+                            <ProgressBar Classes="meter" Margin="0,8,0,0" AutomationProperties.Name="Battery level"
+                                         Value="{Binding BatteryPercent, Mode=OneWay, TargetNullValue=0}" />
+                            <DockPanel Margin="4,7,4,0">
+                                <TextBlock DockPanel.Dock="Right" Classes="scale">
+                                    <Run Text="{Binding SensorName, Mode=OneWay}" /><Run Text=" · firmware " /><Run Text="{Binding Firmware}" />
+                                </TextBlock>
+                                <TextBlock Classes="scale" Text="{Binding BatteryText}" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <UniformGrid Columns="2" Margin="0,0,-10,0">
+                        <Border Classes="tile">
+                            <Grid>
+                                <TextBlock Classes="tileIcon" Text="&#xEC4A;" />
+                                <TextBlock Classes="tileLabel" Text="Polling rate" />
+                                <ComboBox Classes="tile" AutomationProperties.Name="Polling rate" ItemsSource="{Binding PollingOptions}" SelectedItem="{Binding PollingHz}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="sys:Int32">
+                                            <TextBlock Text="{Binding StringFormat={}{0} Hz}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </Grid>
+                        </Border>
+                        <Border Classes="tile">
+                            <Grid>
+                                <TextBlock Classes="tileIcon" Text="&#xE7C8;" />
+                                <TextBlock Classes="tileLabel" Text="Lift-off distance" />
+                                <ComboBox Classes="tile" AutomationProperties.Name="Lift-off distance" ItemsSource="{Binding LiftOffOptions}" SelectedItem="{Binding LiftOff}" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="tile">
+                            <Grid>
+                                <TextBlock Classes="tileIcon" Text="&#xE916;" />
+                                <TextBlock Classes="tileLabel" Text="Button debounce" />
+                                <ComboBox Classes="tile" AutomationProperties.Name="Button debounce" ItemsSource="{Binding DebounceOptions}" SelectedItem="{Binding DebounceMs}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="sys:Int32">
+                                            <TextBlock Text="{Binding StringFormat={}{0} ms}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </Grid>
+                        </Border>
+                        <Border Classes="tile">
+                            <Grid>
+                                <TextBlock Classes="tileIcon" Text="&#xE708;" />
+                                <TextBlock Classes="tileLabel" Text="Sleep after" />
+                                <ComboBox Classes="tile" AutomationProperties.Name="Sleep after" ItemsSource="{Binding SleepOptions}" SelectedItem="{Binding Sleep}" />
+                            </Grid>
+                        </Border>
+                    </UniformGrid>
+
+                    <Border Classes="card">
+                        <StackPanel>
+                            <ContentControl Classes="cardHeader" Tag="&#xE8B0;" Content="DPI" />
+                            <DockPanel Classes="row">
+                                <TextBlock Classes="rowLabel" Text="DPI stages" />
+                                <ComboBox AutomationProperties.Name="DPI stages" DockPanel.Dock="Right" Width="110" ItemsSource="{Binding StageCountOptions}" SelectedItem="{Binding StageCount}" />
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding Stages}" AutomationProperties.Name="DPI stages list" Margin="0,6,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:DpiStageViewModel">
+                                        <DockPanel Margin="0,3">
+                                            <RadioButton DockPanel.Dock="Left" GroupName="ActiveDpi" IsChecked="{Binding IsActive}" VerticalAlignment="Center"
+                                                         Content="{Binding Label}" ToolTip.Tip="Make this the active stage" />
+                                            <TextBlock DockPanel.Dock="Right" Text="DPI" Classes="subtle" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                            <TextBox Text="{Binding Dpi, UpdateSourceTrigger=LostFocus}" HorizontalAlignment="Right" Width="110"
+                                                     AutomationProperties.Name="{Binding Label, StringFormat=DPI for stage {0}}"
+                                                     IsEnabled="{Binding $parent[ItemsControl].((vm:MouseViewModel)DataContext).CanEditDpi}"
+                                                     KeyDown="OnCommitOnEnter" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Classes="subtle" Text="{Binding DpiHint}" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel>
+                            <ContentControl Classes="cardHeader" Tag="&#xE7C8;" Content="Sensor" />
+                            <DockPanel Classes="row">
+                                <TextBlock Classes="rowLabel" Text="Angle snapping" />
+                                <CheckBox Classes="switch" IsChecked="{Binding AngleSnapping}" AutomationProperties.Name="Angle snapping" />
+                            </DockPanel>
+                            <DockPanel Classes="row">
+                                <TextBlock Classes="rowLabel" Text="Ripple control" />
+                                <CheckBox Classes="switch" IsChecked="{Binding RippleControl}" AutomationProperties.Name="Ripple control" />
+                            </DockPanel>
+                            <DockPanel Classes="row">
+                                <TextBlock Classes="rowLabel" Text="Long-distance mode" />
+                                <CheckBox Classes="switch" IsChecked="{Binding LongDistance}" AutomationProperties.Name="Long-distance mode" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ===================== Keyboard ===================== -->
+        <DataTemplate DataType="vm:KeyboardViewModel">
+            <StackPanel>
+                <Border Classes="hero">
+                    <StackPanel>
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Classes="glassPill">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="icon" Text="&#xE790;" FontSize="13" Foreground="{StaticResource SubtleTextBrush}" Margin="0,0,8,0" />
+                                    <TextBlock Text="Rainbow colors" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <CheckBox Classes="switch" IsChecked="{Binding Rainbow}" AutomationProperties.Name="Rainbow colors" />
+                                </StackPanel>
+                            </Border>
+                            <StackPanel>
+                                <TextBlock Classes="heroCaption" Text="Brightness" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="heroNumber" Text="{Binding Brightness}" />
+                                    <TextBlock Classes="heroUnit" Text="/ 4" />
+                                </StackPanel>
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid Margin="0,8,0,0" ColumnDefinitions="Auto,*,Auto">
+                            <Button Classes="round" Width="40" Height="40" FontSize="14" Content="&#xE738;" Tag="-1" Click="OnBrightnessStep"
+                                    ToolTip.Tip="Dimmer" AutomationProperties.Name="Brightness down" />
+                            <Slider Grid.Column="1" Margin="10,0" Classes="hero" Minimum="0" Maximum="4" SmallChange="1" LargeChange="1" TickFrequency="1"
+                                    Value="{Binding Brightness}" AutomationProperties.Name="Brightness" />
+                            <Button Grid.Column="2" Classes="round" Width="40" Height="40" FontSize="14" Content="&#xE710;" Tag="1" Click="OnBrightnessStep"
+                                    ToolTip.Tip="Brighter" AutomationProperties.Name="Brightness up" />
+                        </Grid>
+                        <DockPanel Margin="56,6,56,0">
+                            <TextBlock DockPanel.Dock="Right" Classes="scale" Text="Max" />
+                            <TextBlock Classes="scale" Text="Off" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <UniformGrid Columns="2" Margin="0,0,-10,0">
+                    <Border Classes="tile">
+                        <Grid>
+                            <TextBlock Classes="tileIcon" Text="&#xE706;" />
+                            <TextBlock Classes="tileLabel" Text="Effect" />
+                            <ComboBox Classes="tile" AutomationProperties.Name="Effect" ItemsSource="{Binding EffectOptions}" SelectedItem="{Binding Effect}" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="tile">
+                        <Grid>
+                            <TextBlock Classes="tileIcon" Text="&#xEC4A;" />
+                            <TextBlock Classes="tileLabel" Text="Polling rate" />
+                            <ComboBox Classes="tile" AutomationProperties.Name="Polling rate" ItemsSource="{Binding PollingOptions}" SelectedItem="{Binding Polling}" />
+                        </Grid>
+                    </Border>
+                </UniformGrid>
+
+                <Border Classes="card">
+                    <StackPanel>
+                        <ContentControl Classes="cardHeader" Tag="&#xE790;" Content="Lighting" />
+                        <DockPanel Classes="row">
+                            <TextBlock Classes="rowLabel" Text="Speed" />
+                            <Slider DockPanel.Dock="Right" Width="190" Minimum="0" Maximum="4" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Value="{Binding Speed}" AutomationProperties.Name="Speed" />
+                        </DockPanel>
+                        <DockPanel Classes="row">
+                            <TextBlock Classes="rowLabel" Text="Reverse direction" />
+                            <CheckBox Classes="switch" IsChecked="{Binding ReverseDirection}" AutomationProperties.Name="Reverse direction" />
+                        </DockPanel>
+
+                        <TextBlock Classes="section" Text="Color" />
+                        <ItemsControl ItemsSource="{Binding Swatches}" AutomationProperties.Name="Colors" Margin="-5,0,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="sys:String">
+                                    <Button Classes="swatch" Background="{Binding Converter={x:Static local:Converters.HexToBrush}}"
+                                            ToolTip.Tip="{Binding}" AutomationProperties.Name="{Binding}"
+                                            Command="{Binding $parent[ItemsControl].((vm:KeyboardViewModel)DataContext).PickSwatchCommand}"
+                                            CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <DockPanel Classes="row">
+                            <TextBlock Classes="rowLabel" Text="Hex" />
+                            <TextBox DockPanel.Dock="Right" Width="110" Text="{Binding ColorHex, UpdateSourceTrigger=LostFocus}"
+                                     AutomationProperties.Name="Color hex" KeyDown="OnCommitOnEnter" />
+                            <Border DockPanel.Dock="Right" Width="26" Height="26" CornerRadius="13" Margin="0,0,8,0"
+                                    Background="{Binding ColorBrush}" BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel>
+                        <ContentControl Classes="cardHeader" Tag="&#xE765;" Content="Keyboard" />
+                        <DockPanel Classes="row">
+                            <TextBlock Classes="rowLabel" Text="Lock Windows key" />
+                            <CheckBox Classes="switch" IsChecked="{Binding WinLock}" AutomationProperties.Name="Lock Windows key" />
+                        </DockPanel>
+                        <DockPanel Classes="row">
+                            <TextBlock Classes="rowLabel" Text="Swap WASD and arrows" />
+                            <CheckBox Classes="switch" IsChecked="{Binding WasdSwap}" AutomationProperties.Name="Swap WASD and arrows" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ===================== Headset ===================== -->
+        <DataTemplate DataType="vm:HeadsetViewModel">
+            <StackPanel>
+                <Border Classes="card" IsVisible="{Binding !IsOn}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="accent" Content="Retry" Command="{Binding LoadCommand}" VerticalAlignment="Center" />
+                        <TextBlock Classes="icon" Text="&#xE7E8;" FontSize="22" Margin="0,0,14,0" Opacity="0.5" />
+                        <TextBlock Classes="subtle" VerticalAlignment="Center" Margin="0,0,12,0"
+                                   Text="The headset is off or out of range. Turn it on, then retry." />
+                    </DockPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <Border.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="IsOn" />
+                            <Binding Path="HasBattery" />
+                        </MultiBinding>
+                    </Border.IsVisible>
+                    <StackPanel>
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Classes="icon" Text="&#xE945;" FontSize="13" Foreground="{StaticResource WarmBrush}" Margin="0,0,6,0"
+                                           ToolTip.Tip="Charging" IsVisible="{Binding Charging}" />
+                                <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding BatteryPercent, StringFormat={}{0}%, TargetNullValue=—}" />
+                            </StackPanel>
+                            <ContentControl Classes="cardHeader" Tag="&#xE83F;" Margin="0">
+                                <StackPanel>
+                                    <TextBlock Text="Battery" />
+                                    <TextBlock Classes="scale" FontWeight="Normal" Text="{Binding BatteryText}" />
+                                </StackPanel>
+                            </ContentControl>
+                        </DockPanel>
+                        <ProgressBar Classes="meter" Height="28" Margin="0,12,0,0" AutomationProperties.Name="Headset battery level"
+                                     Value="{Binding BatteryPercent, Mode=OneWay, TargetNullValue=0}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="hero" IsVisible="{Binding HasSpeaker}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Classes="glassPill" IsVisible="{Binding HasDsp}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="icon" Text="&#xE9E9;" FontSize="13" Foreground="{StaticResource SubtleTextBrush}" Margin="0,0,8,0" />
+                                    <TextBlock Text="Equalizer" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <CheckBox Classes="switch" IsChecked="{Binding EqEnabled}" AutomationProperties.Name="Equalizer" />
+                                </StackPanel>
+                            </Border>
+                            <StackPanel>
+                                <TextBlock Classes="heroCaption" Text="Volume" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="heroNumber" Text="{Binding Volume}" />
+                                    <TextBlock Classes="heroUnit" Text="%" />
+                                </StackPanel>
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid Margin="0,8,0,0" ColumnDefinitions="Auto,*">
+                            <ToggleButton Classes="round" Width="44" Height="44" FontSize="15" IsChecked="{Binding Muted}"
+                                          ToolTip.Tip="Mute headphones" AutomationProperties.Name="Mute headphones" Content="&#xE7F6;" Tag="&#xE74F;" />
+                            <Slider Grid.Column="1" Margin="10,0,0,0" Classes="hero" IsSnapToTickEnabled="False" Minimum="0" Maximum="100"
+                                    Value="{Binding Volume}" AutomationProperties.Name="Volume" />
+                        </Grid>
+                        <DockPanel Margin="56,6,2,0">
+                            <TextBlock DockPanel.Dock="Right" Classes="scale" Text="100%" />
+                            <TextBlock Classes="scale" Text="0%" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" IsVisible="{Binding HasMic}">
+                    <StackPanel>
+                        <ContentControl Classes="cardHeader" Tag="&#xE720;" Content="Microphone" />
+                        <DockPanel>
+                            <ToggleButton DockPanel.Dock="Left" Classes="round" Width="38" Height="38" FontSize="15" IsChecked="{Binding MicMuted}"
+                                          ToolTip.Tip="Mute microphone" AutomationProperties.Name="Mute microphone" Content="&#xE720;" Tag="&#xEC54;" />
+                            <TextBlock DockPanel.Dock="Right" Width="42" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold"
+                                       Text="{Binding MicVolume, StringFormat={}{0}%}" />
+                            <Slider Margin="12,0,0,0" Minimum="0" Maximum="100" Value="{Binding MicVolume}" VerticalAlignment="Center"
+                                    AutomationProperties.Name="Microphone volume" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" IsVisible="{Binding HasDsp}">
+                    <StackPanel>
+                        <ContentControl Classes="cardHeader" Tag="&#xE9E9;" Content="Equalizer" />
+                        <DockPanel Classes="row">
+                            <TextBlock Classes="rowLabel" Text="Preset" />
+                            <ComboBox AutomationProperties.Name="Equalizer preset" DockPanel.Dock="Right" Width="170" ItemsSource="{Binding EqPresets}" SelectedItem="{Binding EqPreset}" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Bands}" AutomationProperties.Name="Equalizer bands" Margin="0,10,0,0" IsEnabled="{Binding EqEnabled}">
+                            <ItemsControl.Styles>
+                                <Style Selector="ItemsControl:disabled">
+                                    <Setter Property="Opacity" Value="0.45" />
+                                </Style>
+                            </ItemsControl.Styles>
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:EqBandViewModel">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding Gain}" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" />
+                                        <Slider Orientation="Vertical" Height="130" HorizontalAlignment="Center" Margin="0,4"
+                                                Minimum="{Binding $parent[ItemsControl].((vm:HeadsetViewModel)DataContext).EqMin}"
+                                                Maximum="{Binding $parent[ItemsControl].((vm:HeadsetViewModel)DataContext).EqMax}"
+                                                TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Gain}"
+                                                AutomationProperties.Name="{Binding Label, StringFormat={}{0} band}" />
+                                        <TextBlock Text="{Binding Label}" HorizontalAlignment="Center" FontSize="11" Foreground="{StaticResource SubtleTextBrush}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="subtle" Text="Band gains in dB (±12)." Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" IsVisible="{Binding HasDsp}">
+                    <StackPanel>
+                        <ContentControl Classes="cardHeader" Tag="&#xE945;" Content="Effects" />
+                        <ItemsControl ItemsSource="{Binding SoundEffects}" AutomationProperties.Name="Sound effects">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:EffectToggleViewModel">
+                                    <DockPanel Classes="row">
+                                        <TextBlock Classes="rowLabel" Text="{Binding Label}" />
+                                        <CheckBox Classes="switch" IsChecked="{Binding IsOn}" AutomationProperties.Name="{Binding Label}" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ContentControl Classes="cardHeader" Tag="&#xE720;" Content="Microphone" Margin="0,14,0,8" />
+                        <ItemsControl ItemsSource="{Binding MicEffects}" AutomationProperties.Name="Microphone effects">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:EffectToggleViewModel">
+                                    <DockPanel Classes="row">
+                                        <TextBlock Classes="rowLabel" Text="{Binding Label}" />
+                                        <CheckBox Classes="switch" IsChecked="{Binding IsOn}" AutomationProperties.Name="{Binding Label}" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ===================== Unsupported ===================== -->
+        <DataTemplate DataType="vm:UnsupportedViewModel">
+            <Border Classes="card">
+                <StackPanel>
+                    <ContentControl Classes="cardHeader" Tag="&#xE946;" Content="Detected" />
+                    <TextBlock Classes="subtle" Text="Periphery can see this device but doesn't know its vendor protocol, so there are no settings to show." />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </Window.DataTemplates>
+
+    <!-- The 12px margin leaves room for the shadow. -->
+    <Grid Name="Panel" Margin="12">
+        <Border Name="Surface" CornerRadius="26" Background="{StaticResource WindowBrush}" BoxShadow="0 6 24 0 #80000000" />
+        <Border CornerRadius="26" Background="{StaticResource TopGlowBrush}" IsHitTestVisible="False" />
+        <Border BorderBrush="{StaticResource PanelStrokeBrush}" BorderThickness="1" CornerRadius="26" IsHitTestVisible="False" />
+        <Grid Margin="20,18,20,12" RowDefinitions="Auto,Auto,Auto,*,Auto">
+
+            <!-- Header -->
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="glow" Margin="10,0,0,0" ToolTip.Tip="Rescan devices and reload"
+                        AutomationProperties.Name="Rescan devices and reload" Command="{Binding RefreshCommand}">
+                    <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" Classes.spinning="{Binding IsScanning}">
+                        <TextBlock.RenderTransform>
+                            <RotateTransform />
+                        </TextBlock.RenderTransform>
+                    </TextBlock>
+                </Button>
+                <Button DockPanel.Dock="Right" Classes="round" FontSize="11" VerticalAlignment="Center" Content="&#xE8BB;"
+                        ToolTip.Tip="Close" AutomationProperties.Name="Close" Click="OnClose" />
+                <Viewbox Width="30" Height="30" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <Canvas Width="64" Height="64">
+                        <Rectangle Width="64" Height="64" RadiusX="16" RadiusY="16" Fill="{StaticResource BrandGradient}" />
+                        <Path Data="M 32,13 A 19,19 0 1 0 51,32" Stroke="#B3FFFFFF" StrokeThickness="4.5" StrokeLineCap="Round" />
+                        <Ellipse Canvas.Left="24.5" Canvas.Top="24.5" Width="15" Height="15" Fill="White" />
+                        <Ellipse Canvas.Left="39.9" Canvas.Top="13.1" Width="11" Height="11" Fill="White" />
+                    </Canvas>
+                </Viewbox>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Periphery" FontSize="16" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="6" Height="6" Fill="{StaticResource GoodBrush}" Margin="0,1,6,0" VerticalAlignment="Center" IsVisible="{Binding HasDevices}" />
+                        <TextBlock Text="{Binding Summary}" FontSize="11" Foreground="{StaticResource SubtleTextBrush}" />
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Device tabs -->
+            <Border Grid.Row="1" Margin="0,16,0,0" Padding="4" CornerRadius="16"
+                    Background="{StaticResource GlassBrush}" BorderBrush="{StaticResource GlassStrokeBrush}" BorderThickness="1"
+                    IsVisible="{Binding HasDevices}">
+                <ListBox Classes="tabs" ItemsSource="{Binding Devices}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Devices">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DeviceViewModel">
+                            <StackPanel Orientation="Horizontal" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}">
+                                <TextBlock Classes="icon" Text="{Binding Glyph}" />
+                                <TextBlock Text="{Binding Badge}" Margin="7,0,0,0" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                                           IsVisible="{Binding Badge, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+
+            <!-- Selected device: the product shot (or a generic tile) in a pool of its own colour. -->
+            <Panel Grid.Row="2" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <StackPanel Margin="0,8,0,12" DataContext="{Binding Selected}" x:DataType="vm:DeviceViewModel">
+                    <Grid Height="124" IsHitTestVisible="False">
+                        <Ellipse Width="260" Height="104" Opacity="0.4" Fill="{Binding Tint, Converter={x:Static local:Converters.Glow}}" />
+                        <Ellipse Width="270" Height="88" Stroke="#14FFFFFF" StrokeThickness="1" />
+                        <Ellipse Width="200" Height="64" Stroke="#1FFFFFFF" StrokeThickness="1" StrokeDashArray="1,5" StrokeLineCap="Round" />
+                        <Ellipse Width="7" Height="7" Fill="{StaticResource AccentLightBrush}">
+                            <Ellipse.RenderTransform>
+                                <TranslateTransform X="110" Y="-25" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+
+                        <Grid IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <Image Source="{Binding Picture}" Height="108" RenderOptions.BitmapInterpolationMode="HighQuality">
+                                <Image.RenderTransform>
+                                    <RotateTransform Angle="{Binding PictureAngle}" />
+                                </Image.RenderTransform>
+                                <Image.Effect>
+                                    <DropShadowEffect BlurRadius="20" OffsetY="9" Opacity="0.6" />
+                                </Image.Effect>
+                            </Image>
+                            <Border Classes="pill" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,44,12">
+                                <StackPanel Orientation="Horizontal">
+                                    <Panel Width="7" Height="7" VerticalAlignment="Center">
+                                        <Ellipse Fill="{StaticResource GoodBrush}" />
+                                        <Ellipse Fill="{StaticResource WarningBrush}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    </Panel>
+                                    <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center"
+                                               IsVisible="{Binding Badge, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Grid Width="136" Height="62" IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.IsNull}}">
+                            <Border CornerRadius="18" BoxShadow="0 10 24 0 #73000000">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                        <GradientStop Color="#FBFCFF" Offset="0" />
+                                        <GradientStop Color="#E3E9F3" Offset="0.55" />
+                                        <GradientStop Color="#BCC7DA" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Border Height="4" CornerRadius="2" VerticalAlignment="Bottom" Margin="18,0,18,11" Background="#2E1B2A47" />
+                            <TextBlock Classes="icon" Text="{Binding Glyph}" FontSize="22" Foreground="#1B2A47" HorizontalAlignment="Left" Margin="18,0,0,6" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,11,14,0">
+                                <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource WarmBrush}"
+                                           FontFamily="{StaticResource DisplayFont}" VerticalAlignment="Center" Margin="0,0,7,0"
+                                           IsVisible="{Binding Badge, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <Panel Width="7" Height="7" VerticalAlignment="Center">
+                                    <Ellipse Fill="{StaticResource GoodBrush}" />
+                                    <Ellipse Fill="{StaticResource WarningBrush}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </Panel>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                    <DockPanel HorizontalAlignment="Center" Margin="0,6,0,0">
+                        <Path DockPanel.Dock="Right" Classes="spinner" Width="13" Height="13" Margin="8,0,0,0" ToolTip.Tip="Reading from the device"
+                              IsVisible="{Binding IsBusy}">
+                            <Path.RenderTransform>
+                                <RotateTransform />
+                            </Path.RenderTransform>
+                        </Path>
+                        <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" FontFamily="{StaticResource DisplayFont}" />
+                    </DockPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,1,0,0">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,8,0" IsVisible="{Binding Finish, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,1,5,0" Stroke="#40FFFFFF" StrokeThickness="1">
+                                <Ellipse.Fill>
+                                    <SolidColorBrush Color="{Binding Tint}" />
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <TextBlock Text="{Binding Finish}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Classes="subtle" Text="{Binding Detail}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Border Margin="0,12,0,0" CornerRadius="14" Padding="12,9" Background="{StaticResource WarningFillBrush}"
+                            IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <DockPanel>
+                            <TextBlock Classes="icon" Text="&#xE7BA;" FontSize="14" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Top" Margin="0,1,10,0" />
+                            <TextBlock Foreground="{StaticResource WarningBrush}" FontSize="12" TextWrapping="Wrap" Text="{Binding Status}" />
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </Panel>
+
+            <!-- Device settings -->
+            <ScrollViewer Name="Scroller" Grid.Row="3" Margin="0,0,-12,0" VerticalScrollBarVisibility="Auto">
+                <ContentControl Name="DeviceContent" Content="{Binding Selected}" Margin="0,0,12,0" />
+            </ScrollViewer>
+
+            <!-- Empty state -->
+            <StackPanel Grid.Row="1" Grid.RowSpan="3" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasDevices}">
+                <TextBlock Margin="0,18,0,4" HorizontalAlignment="Center" FontSize="15" FontWeight="SemiBold" Text="No devices yet" />
+                <TextBlock Classes="subtle" TextAlignment="Center" Text="No mice, keyboards or headsets found yet.&#10;Plug one in or press refresh." />
+            </StackPanel>
+
+            <DockPanel Grid.Row="4" Margin="2,10,0,0">
+                <TextBlock Classes="icon" Text="&#xE73E;" FontSize="11" Foreground="{StaticResource GoodBrush}" Margin="0,0,6,0" />
+                <TextBlock Classes="subtle" FontSize="11" Text="Changes are written to the device as you make them." />
+            </DockPanel>
+        </Grid>
+    </Grid>
+</Window>
