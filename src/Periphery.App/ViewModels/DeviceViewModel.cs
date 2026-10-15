@@ -1,3 +1,7 @@
+using System.Windows.Media;
+using Color = System.Windows.Media.Color;
+using ColorConverter = System.Windows.Media.ColorConverter;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -30,6 +34,49 @@ public abstract partial class DeviceViewModel(Peripheral device) : ObservableObj
     [ObservableProperty] public partial string? Status { get; set; }
     [ObservableProperty] public partial bool IsBusy { get; set; }
     [ObservableProperty] public partial bool IsLoaded { get; set; }
+
+    /// <summary>Product shot for the header, when we ship one for this model and colourway.</summary>
+    [ObservableProperty] public partial ImageSource? Picture { get; set; }
+    /// <summary>The colourway's name, e.g. "Phantom Orange".</summary>
+    [ObservableProperty] public partial string? Finish { get; set; }
+    /// <summary>The device's own colour; the light behind it in the header takes this hue.</summary>
+    [ObservableProperty] public partial Color Tint { get; set; } = AccentTint;
+    /// <summary>Tilt of the product shot in the header; mice are posed at an angle, headsets upright.</summary>
+    public virtual double PictureAngle => 0;
+
+    static readonly Color AccentTint = Color.FromRgb(0x3B, 0x82, 0xF6);
+
+    /// <summary>
+    /// Shows a colourway in the header: its name, its picture from Assets/<paramref name="folder"/>/ (or none),
+    /// and its swatch as the light's colour.
+    /// </summary>
+    protected void ShowSkin(string name, string swatch, string folder, string? image)
+    {
+        Finish = name;
+        Picture = image is not null ? LoadPicture($"{folder}/{image}") : null;
+        var colour = (Color)ColorConverter.ConvertFromString(swatch);
+        // Black, white and silver shells would cast a grey or white glow; keep the accent blue for those.
+        int max = Math.Max(colour.R, Math.Max(colour.G, colour.B)), min = Math.Min(colour.R, Math.Min(colour.G, colour.B));
+        Tint = max - min > 60 ? colour : AccentTint;
+    }
+
+    /// <summary>Back to the generic header, for when the vendor app no longer reports a colourway we know.</summary>
+    protected void ClearSkin()
+    {
+        Finish = null;
+        Picture = null;
+        Tint = AccentTint;
+    }
+
+    static readonly Dictionary<string, ImageSource> Pictures = [];
+
+    static ImageSource LoadPicture(string path)
+    {
+        if (Pictures.TryGetValue(path, out var cached)) return cached;
+        var bitmap = new BitmapImage(new Uri($"pack://application:,,,/Assets/{path}.png"));
+        bitmap.Freeze();
+        return Pictures[path] = bitmap;
+    }
 
     /// <summary>True while values are being populated from the device; setters must not write back.</summary>
     protected bool Loading { get; private set; }

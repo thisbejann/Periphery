@@ -22,6 +22,8 @@
 
   <ItemGroup>
     <Resource Include="Assets\Periphery.ico" />
+    <Resource Include="Assets\Mice\*.png" />
+    <Resource Include="Assets\Headsets\*.png" />
   </ItemGroup>
 
   <ItemGroup>
