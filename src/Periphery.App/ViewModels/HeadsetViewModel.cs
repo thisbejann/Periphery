@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Periphery.Core;
 using Periphery.Core.Headset;
 
 namespace Periphery.App.ViewModels;
@@ -94,7 +95,7 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
         // Re-read on every load so a colour picked in MCHOSE HUB shows up the next time the flyout opens.
         if (McHoseHeadsetSkins.Find(Name) is { } skin) ShowSkin(skin.Name, skin.Swatch, "Headsets", skin.Image);
         else ClearSkin();
-        await RefreshBatteryAsync();
+        RefreshBatteryInBackground();
 
         if (_headset.Speaker is { } s && await EndpointAudio.GetAsync(s.Id) is { } sl)
         {
@@ -126,6 +127,22 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
         Power = battery.Power;
         BatteryPercent = battery.Percent;
         UpdateBadge();
+    }
+
+    /// <summary>
+    /// Runs the battery read outside the load: with the headset off the dongle never answers and the read takes
+    /// ~2 s, and the load ignores every volume, mute and EQ change while it runs.
+    /// </summary>
+    async void RefreshBatteryInBackground()
+    {
+        try
+        {
+            await RefreshBatteryAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"Headset battery read on {Name}: {ex.Message}");
+        }
     }
 
     /// <summary>Battery level when the dongle reports one, otherwise the volume.</summary>
