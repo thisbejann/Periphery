@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PROTOTYPE · Periphery desk scene</title>
+<!--
+  PROTOTYPE, throwaway. Do not ship.
+
+  Question: what should a "gaming desk" home view in the Periphery flyout look like,
+  where clicking the headset, mouse or keyboard opens that device's settings?
+  (Inspired by the House Control "tap the lamp in the 3D model" posts.)
+
+  Three variants, switchable with ?variant=A|B|C, the bottom bar, or the arrow keys:
+    A  Isometric diorama (SVG). The desk is the home screen. Click a device: the
+       camera zooms onto it and its settings slide up underneath.
+    B  Live 3D desk (three.js). Orbit the desk; click a device and the camera flies
+       to it while a glass sheet with its settings rises from the bottom.
+    C  Desk strip as tabs. A flat desk illustration replaces the segmented tab bar.
+       No home screen: the strip is always there and the selected device lights up.
+
+  Assumption: the flyout is WPF today. This is plain HTML so the look can be judged
+  before picking a renderer (see docs/ui-framework-research.md). All state is in
+  memory and fake. The scene reacts to settings (keyboard brightness / rainbow /
+  colour, mouse skin, mic mute) the way the lamp in the posts turns on.
+
+  Run: double-click this file. Variant B loads three.js from unpkg, so it needs network.
+-->
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+} }
+</script>
+<style>
+  :root {
+    --accent: #3B82F6; --accent-l: #7DB2FF; --warm: #F59E5B;
+    --text: #F4F7FC; --sub: #8C99B3; --stroke: rgba(255,255,255,.13);
+    --good: #4ADE80; --danger: #FF7A7A;
+    --glass: linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.03));
+    --heat: linear-gradient(90deg, #3D78E3, #A9B7D6 55%, #EE8C42);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    color: var(--text); overflow: hidden; user-select: none;
+    background: radial-gradient(1100px 700px at 25% 15%, #22305a, #080b14 70%);
+  }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+
+  /* fake desktop */
+  .taskbar { position: fixed; inset: auto 0 0 0; height: 48px; background: rgba(22,24,32,.88);
+    backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,.06);
+    display: flex; justify-content: flex-end; align-items: center; gap: 18px; padding: 0 18px;
+    font-size: 12px; color: #dfe5f0; }
+  .taskbar .tray { width: 30px; height: 30px; border-radius: 6px; background: rgba(255,255,255,.1);
+    display: grid; place-items: center; }
+  .taskbar .clock { text-align: right; line-height: 1.35; }
+
+  /* flyout chrome, copied from FlyoutWindow.xaml / Styles.xaml */
+  .flyout { position: fixed; right: 16px; bottom: 60px; width: 420px; height: 720px;
+    max-height: calc(100vh - 76px); border-radius: 26px; overflow: hidden;
+    background: linear-gradient(180deg, #1D2D4B, #131E33 45%, #0C1322);
+    box-shadow: 0 18px 50px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.12);
+    display: flex; flex-direction: column; }
+  .flyout::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(75% 32% at 50% 20%, rgba(59,130,246,.22), transparent); }
+  .fh { position: relative; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 18px 18px 10px; }
+  .back { width: 0; overflow: hidden; opacity: 0; transition: width .3s, opacity .3s; font-size: 22px;
+    height: 34px; border-radius: 10px; display: grid; place-items: center; }
+  .back.show { width: 30px; opacity: 1; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center;
+    background: conic-gradient(from 200deg, #3B82F6, #8b5cf6, #22d3ee, #3B82F6); }
+  .logo::after { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 3px solid #fff; }
+  .ttl { flex: 1; }
+  .ttl b { display: block; font-size: 15px; }
+  .ttl span { font-size: 11.5px; color: var(--sub); }
+  .ttl span::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--good); margin-right: 6px; vertical-align: 1px; }
+  .hbtn { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--glass); box-shadow: inset 0 0 0 1px var(--stroke); font-size: 15px; }
+  .hbtn.primary { width: 42px; height: 42px; background: linear-gradient(180deg, #5B9BFF, #2F6FE8);
+    box-shadow: 0 4px 18px rgba(59,130,246,.5); }
+  .body { position: relative; flex: 1; min-height: 0; }
+  .foot { position: relative; z-index: 5; font-size: 11.5px; color: var(--sub); padding: 8px 18px 14px; text-align: center; }
+  .foot::before { content: "✓ "; color: var(--good); }
+
+  /* shared settings panel, mirrors the current device view */
+  .settings { padding: 4px 18px 16px; }
+  .hero { height: 150px; display: grid; place-items: center; }
+  .hero img { max-height: 140px; filter: drop-shadow(0 10px 20px rgba(0,0,0,.5)); }
+  .dev-name { text-align: center; font-weight: 600; font-size: 15px; }
+  .dev-sub { text-align: center; font-size: 11.5px; color: var(--sub); margin-top: 3px; }
+  .dev-sub b { color: var(--text); font-weight: 600; margin-right: 6px; }
+  .sk { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .metric-row { display: flex; justify-content: space-between; align-items: flex-end; margin: 14px 0 10px; }
+  .metric small { display: block; font-size: 11.5px; color: var(--sub); }
+  .metric .num { font-size: 50px; font-weight: 200; line-height: 1.05; }
+  .metric .unit { color: var(--accent-l); font-size: 19px; margin-left: 4px; }
+  .pill { display: flex; gap: 10px; align-items: center; padding: 8px 10px 8px 12px; border-radius: 14px;
+    background: var(--glass); box-shadow: inset 0 0 0 1px var(--stroke); font-size: 13px; font-weight: 600; }
+  .sw { width: 42px; height: 24px; border-radius: 12px; background: rgba(255,255,255,.14); position: relative; transition: background .2s; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; transition: left .2s; }
+  .on .sw { background: var(--accent); }
+  .on .sw::after { left: 21px; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; margin: 0; background: transparent; }
+  input.big { height: 44px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--stroke);
+    background: var(--heat) 0 0 / var(--p) 100% no-repeat, rgba(255,255,255,.04); }
+  input.big::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 28px; border-radius: 5px; background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+  input.big:disabled { opacity: 1; }
+  input.big:disabled::-webkit-slider-thumb { background: #fff; }
+  input.thin { height: 18px; }
+  input.thin::-webkit-slider-runnable-track { height: 5px; border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent) var(--p), rgba(255,255,255,.14) var(--p)); }
+  input.thin::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5.5px;
+    border-radius: 50%; background: #fff; border: 4px solid var(--accent); }
+  .cap { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--sub); margin: 6px 2px 12px; }
+  .rowc { display: flex; gap: 10px; align-items: center; }
+  .rbtn { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    background: var(--glass); box-shadow: inset 0 0 0 1px var(--stroke); font-size: 18px; }
+  .rbtn.muted { background: rgba(255,90,90,.2); box-shadow: inset 0 0 0 1px rgba(255,122,122,.5); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .tile, .card { border-radius: 16px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--stroke); padding: 12px 14px; text-align: left; }
+  .tile { position: relative; transition: background .15s; }
+  .tile:hover { background: rgba(255,255,255,.1); }
+  .tile::after { content: "⌄"; position: absolute; right: 14px; top: 8px; color: var(--sub); }
+  .tile small { display: block; font-size: 11.5px; color: var(--sub); margin-top: 18px; }
+  .tile .ico { position: absolute; left: 14px; top: 12px; width: 14px; height: 14px; border-radius: 4px;
+    border: 2px solid var(--accent-l); }
+  .tile b { font-size: 13px; }
+  .card { margin-bottom: 10px; }
+  .card h4 { margin: 0 0 10px; font-size: 13.5px; }
+  .card .line { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12.5px; color: var(--sub); margin: 8px 0; }
+  .swatches { display: flex; gap: 8px; }
+  .swatch { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.2); }
+  .swatch.sel { box-shadow: 0 0 0 2px #0C1322, 0 0 0 4px #fff; }
+  .skins { display: flex; gap: 8px; margin-bottom: 10px; }
+  .skin { flex: 1; display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 12px; font-size: 12px;
+    background: var(--glass); box-shadow: inset 0 0 0 1px var(--stroke); }
+  .skin.sel { box-shadow: inset 0 0 0 1.5px var(--accent); background: rgba(59,130,246,.14); }
+  .eqbars { display: flex; gap: 6px; align-items: flex-end; height: 46px; margin-top: 8px; }
+  .eqbars i { flex: 1; border-radius: 3px; background: linear-gradient(180deg, var(--accent-l), var(--accent)); }
+  .scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
+
+  /* ── Variant A: isometric diorama ── */
+  .va { height: 100%; display: flex; flex-direction: column; }
+  .va-scene { position: relative; flex: none; height: 100%; transition: height .5s cubic-bezier(.2,.8,.2,1); }
+  .va.zoomed .va-scene { height: 210px; }
+  .va-scene svg { width: 100%; height: 100%; display: block; }
+  .va .dev { cursor: pointer; }
+  .va .dev polygon, .va .dev path { transition: filter .2s; }
+  .va .dev:hover { filter: drop-shadow(0 0 2.5px rgba(125,178,255,.9)) brightness(1.12); }
+  .va.zoomed .dev:not(.sel) { opacity: .5; }
+  .va .pin { cursor: pointer; transition: opacity .3s; }
+  .va.zoomed .pin, .va.zoomed .va-tag { opacity: 0; pointer-events: none; }
+  .va-hint { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; gap: 8px; justify-content: center; transition: opacity .3s; }
+  .va.zoomed .va-hint { opacity: 0; pointer-events: none; }
+  .chip { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 14px; font-size: 12px;
+    background: rgba(15,22,38,.75); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px var(--stroke); }
+  .chip em { font-style: normal; color: var(--sub); }
+  .chip.low em { color: var(--warning, #FFC266); }
+  .va-sheet { flex: 1; min-height: 0; opacity: 0; transform: translateY(40px); transition: opacity .35s .15s, transform .45s .1s cubic-bezier(.2,.8,.2,1); }
+  .va.zoomed .va-sheet { opacity: 1; transform: none; }
+  .va-tag { position: absolute; top: 4px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--sub); letter-spacing: .08em; text-transform: uppercase; }
+  @keyframes hue { to { filter: hue-rotate(360deg); } }
+  .rgb-anim { animation: hue var(--spd, 6s) linear infinite; }
+
+  /* ── Variant B: live 3D ── */
+  .vb { position: absolute; inset: 0; }
+  .vb canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+  .vb-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--sub); font-size: 13px; }
+  .vb-labels .lbl { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; transition: opacity .3s; white-space: nowrap; }
+  .vb.focus .vb-labels .lbl { opacity: 0; pointer-events: none; }
+  .vb-chips { position: absolute; left: 14px; right: 14px; bottom: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; transition: opacity .3s, transform .3s; }
+  .vb.focus .vb-chips { opacity: 0; transform: translateY(20px); pointer-events: none; }
+  .dcard { border-radius: 16px; padding: 10px 12px; text-align: left; background: rgba(15,22,38,.72); backdrop-filter: blur(14px);
+    box-shadow: inset 0 0 0 1px var(--stroke); }
+  .dcard .di { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 8px;
+    background: linear-gradient(180deg, #5B9BFF, #2F6FE8); font-size: 14px; }
+  .dcard b { display: block; font-size: 12.5px; }
+  .dcard em { font-style: normal; font-size: 11px; color: var(--sub); }
+  .vb-sheet { position: absolute; left: 8px; right: 8px; bottom: 0; height: 64%; border-radius: 22px 22px 0 0;
+    background: linear-gradient(180deg, rgba(29,45,75,.86), rgba(12,19,34,.96)); backdrop-filter: blur(18px);
+    box-shadow: 0 -10px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14);
+    transform: translateY(105%); transition: transform .5s cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; }
+  .vb.focus .vb-sheet { transform: none; }
+  .vb-sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.25); margin: 8px auto 4px; flex: none; }
+  .vb-sheet .scroll { flex: 1; }
+  .vb-hint { position: absolute; top: 2px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--sub); transition: opacity .3s; pointer-events: none; }
+  .vb.focus .vb-hint { opacity: 0; }
+
+  /* ── Variant C: desk strip as tabs ── */
+  .vc { height: 100%; display: flex; flex-direction: column; }
+  .vc-strip { position: relative; flex: none; margin: 2px 14px 0; border-radius: 18px; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 0%, rgba(59,130,246,.14), rgba(255,255,255,.02)); box-shadow: inset 0 0 0 1px var(--stroke); }
+  .vc-strip svg { display: block; width: 100%; }
+  .vc .dv { cursor: pointer; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .3s, filter .3s; opacity: .42; transform-box: fill-box; transform-origin: center bottom; }
+  .vc .dv:hover { opacity: .8; }
+  .vc .dv.sel { opacity: 1; transform: translateY(-5px); filter: drop-shadow(0 0 6px rgba(125,178,255,.75)); }
+  .vc .decor { opacity: .55; }
+  .vc-labels { display: grid; grid-template-columns: 1fr 1.6fr 1fr; padding: 0 6px 8px; }
+  .vc-labels button { font-size: 11.5px; color: var(--sub); padding: 4px; border-radius: 8px; }
+  .vc-labels button b { color: var(--text); font-weight: 600; }
+  .vc-labels button.sel { color: var(--accent-l); background: rgba(59,130,246,.14); }
+  .vc-labels button.sel b { color: #fff; }
+  .vc .scroll { flex: 1; min-height: 0; padding-top: 10px; }
+  .vc .settings > * { animation: rise .35s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+  /* prototype chrome: not part of the design being judged */
+  .switcher { position: fixed; left: 16px; bottom: 64px; z-index: 100; display: flex; align-items: center;
+    gap: 4px; padding: 6px; border-radius: 999px; background: #fff; color: #111; font: 600 13px system-ui, sans-serif;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .switcher button { color: #111; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; }
+  .switcher button:hover { background: #eee; }
+  .switcher .lbl { min-width: 220px; text-align: center; }
+  .switcher .st { width: auto; padding: 0 12px; border-radius: 999px; background: #111; color: #fff; font-size: 12px; }
+  .switcher .st:hover { background: #333; }
+  .statebox { position: fixed; left: 16px; bottom: 120px; z-index: 100; width: 300px; max-height: 60vh; overflow: auto; display: none;
+    background: #fff; color: #111; border-radius: 12px; padding: 12px; font: 11.5px/1.45 ui-monospace, Consolas, monospace; white-space: pre;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .statebox.show { display: block; }
+  .proto-tag { position: fixed; top: 12px; left: 16px; font: 600 12px system-ui; color: #ffcf7a; background: rgba(0,0,0,.4);
+    padding: 6px 10px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="proto-tag">PROTOTYPE · desk scene · throwaway</div>
+
+<div class="flyout">
+  <header class="fh">
+    <button class="back" id="back" title="Back to desk">‹</button>
+    <div class="logo"></div>
+    <div class="ttl"><b>Periphery</b><span>3 devices connected</span></div>
+    <button class="hbtn">✕</button>
+    <button class="hbtn primary">⟳</button>
+  </header>
+  <div class="body" id="body"></div>
+  <div class="foot">Changes are written to the device as you make them.</div>
+</div>
+
+<div class="taskbar">
+  <span>⌃</span><span class="tray"><span class="logo" style="width:18px;height:18px;border-radius:5px"></span></span>
+  <span>ENG<br>US</span><span>📶 🔊</span><span class="clock">10:57 AM<br>10/16/2026</span>
+</div>
+
+<div class="switcher">
+  <button id="prev" title="Previous (←)">←</button>
+  <span class="lbl" id="vlabel"></span>
+  <button id="next" title="Next (→)">→</button>
+  <button class="st" id="stbtn">state</button>
+</div>
+<pre class="statebox" id="statebox"></pre>
+
+<script type="module">
+// ───────────────────────── shared fake state ─────────────────────────
+const S = {
+  view: 'desk',
+  mouse: { battery: 25, skin: 'orange', motionSync: true, polling: '1000 Hz', lod: 'Level 4', debounce: '1 ms', sleep: '1 minute' },
+  keyboard: { brightness: 4, rainbow: false, color: '#3B82F6', speed: 2, effect: '15 · Rain', polling: '1000 Hz' },
+  headset: { battery: 100, volume: 100, mic: 92, micMuted: false, eq: false, preset: 'Flat' },
+};
+const SKINS = {
+  orange: { label: 'Phantom Orange', hex: '#F28A2E', hsl: [27, 88, 56], img: '../Assets/Mice/a9-phantom-orange.png' },
+  black:  { label: 'Black',          hex: '#2A2D34', hsl: [222, 9, 22], img: '../Assets/Mice/a9-black.png' },
+};
+const KB_COLORS = ['#3B82F6', '#22D3EE', '#A855F7', '#F43F5E', '#F59E0B', '#4ADE80'];
+const CYCLE = {
+  polling: ['125 Hz', '500 Hz', '1000 Hz', '2000 Hz', '4000 Hz', '8000 Hz'],
+  lod: ['Level 1', 'Level 2', 'Level 3', 'Level 4'],
+  debounce: ['0 ms', '1 ms', '2 ms', '4 ms', '8 ms'],
+  sleep: ['30 seconds', '1 minute', '2 minutes', '5 minutes', '10 minutes'],
+  effect: ['1 · Static', '4 · Breathing', '9 · Wave', '12 · Ripple', '15 · Rain', '18 · Spectrum'],
+  preset: ['Flat', 'Bass boost', 'FPS footsteps', 'Vocal', 'Treble'],
+};
+const EQ = { 'Flat': [5,5,5,5,5,5,5], 'Bass boost': [9,8,6,5,5,5,5], 'FPS footsteps': [3,4,5,8,9,7,5], 'Vocal': [4,5,7,8,7,5,4], 'Treble': [5,5,5,6,7,8,9] };
+const DEV = {
+  headset:  { name: 'MCHOSE V9 PRO', icon: '🎧', status: () => S.headset.battery + '%',
+              sub: () => `<i class="sk" style="background:#cfd6e4"></i><b>White Silver</b>C-Media driver (MCHOSE HUB SDK)`,
+              img: () => '../Assets/Headsets/v9pro-white-silver.png' },
+  keyboard: { name: 'RGB Keyboard', icon: '⌨', status: () => 'wired',
+              sub: () => 'EVision protocol · wired', img: null },
+  mouse:    { name: 'ATK A9 Air', icon: '🖱', status: () => S.mouse.battery + '%',
+              sub: () => `<i class="sk" style="background:${SKINS[S.mouse.skin].hex}"></i><b>${SKINS[S.mouse.skin].label}</b>ATK HUB protocol · 8k dongle`,
+              img: () => SKINS[S.mouse.skin].img },
+};
+const ORDER = ['headset', 'keyboard', 'mouse'];
+
+// ───────────────────────── shared settings panel ─────────────────────────
+const toggle = (dev, key, label) =>
+  `<button class="pill ${S[dev][key] ? 'on' : ''}" data-toggle="${key}">${label}<span class="sw"></span></button>`;
+const metric = (label, num, unit, right) =>
+  `<div class="metric-row"><div class="metric"><small>${label}</small><span class="num" data-show="${label}">${num}</span><span class="unit">${unit}</span></div>${right}</div>`;
+const tile = (dev, key, label) =>
+  `<button class="tile" data-cycle="${key}"><span class="ico"></span><small>${label}</small><b>${S[dev][key]}</b></button>`;
+
+function settingsHTML(dev, { hero = false } = {}) {
+  const d = DEV[dev];
+  let h = `<div class="settings">`;
+  if (hero && d.img) h += `<div class="hero"><img src="${d.img()}" alt=""></div>`;
+  h += `<div class="dev-name">${d.name}</div><div class="dev-sub">${d.sub()}</div>`;
+  if (dev === 'mouse') {
+    const m = S.mouse;
+    h += metric('Battery', m.battery, '%', toggle('mouse', 'motionSync', 'Motion sync'))
+      + `<input type="range" class="big" disabled min="0" max="100" value="${m.battery}" style="--p:${m.battery}%">`
+      + `<div class="cap"><span>Battery ${m.battery}%</span><span>PAW3950Ultra · firmware 3.00</span></div>`
+      + `<div class="skins">${Object.entries(SKINS).map(([k, s]) =>
+          `<button class="skin ${m.skin === k ? 'sel' : ''}" data-skin="${k}"><i class="sk" style="background:${s.hex};width:12px;height:12px;margin:0"></i>${s.label}</button>`).join('')}</div>`
+      + `<div class="tiles">${tile('mouse', 'polling', 'Polling rate')}${tile('mouse', 'lod', 'Lift-off distance')}${tile('mouse', 'debounce', 'Button debounce')}${tile('mouse', 'sleep', 'Sleep after')}</div>`;
+  }
+  if (dev === 'keyboard') {
+    const k = S.keyboard;
+    h += metric('Brightness', k.brightness, '/ 4', toggle('keyboard', 'rainbow', 'Rainbow colors'))
+      + `<div class="rowc"><button class="rbtn" data-step="-1">−</button><input type="range" class="big" data-range="brightness" min="0" max="4" step="1" value="${k.brightness}" style="--p:${k.brightness * 25}%"><button class="rbtn" data-step="1">+</button></div>`
+      + `<div class="cap" style="margin-left:50px;margin-right:50px"><span>Off</span><span>Max</span></div>`
+      + `<div class="tiles">${tile('keyboard', 'effect', 'Effect')}${tile('keyboard', 'polling', 'Polling rate')}</div>`
+      + `<div class="card"><h4>Lighting</h4>`
+      + `<div class="line">Speed<input type="range" class="thin" data-range="speed" min="0" max="4" step="1" value="${k.speed}" style="--p:${k.speed * 25}%;width:60%"></div>`
+      + `<div class="line">Colour<span class="swatches">${KB_COLORS.map(c => `<button class="swatch ${!k.rainbow && k.color === c ? 'sel' : ''}" data-color="${c}" style="background:${c}"></button>`).join('')}</span></div></div>`;
+  }
+  if (dev === 'headset') {
+    const x = S.headset;
+    h += metric('Volume', x.volume, '%', toggle('headset', 'eq', 'Equalizer'))
+      + `<div class="rowc"><button class="rbtn">🎧</button><input type="range" class="big" data-range="volume" min="0" max="100" value="${x.volume}" style="--p:${x.volume}%"></div>`
+      + `<div class="cap" style="margin-left:50px"><span>0%</span><span>100%</span></div>`
+      + `<div class="card"><h4>Microphone</h4><div class="rowc"><button class="rbtn ${x.micMuted ? 'muted' : ''}" data-mute>${x.micMuted ? '🔇' : '🎙'}</button>`
+      + `<input type="range" class="thin" data-range="mic" min="0" max="100" value="${x.mic}" style="--p:${x.mic}%"><b style="width:44px;text-align:right" data-show="mic">${x.mic}%</b></div></div>`
+      + `<div class="card"><h4>Equalizer</h4><div class="line">Preset ${tile('headset', 'preset', 'Preset').replace('class="tile"', 'class="tile" style="padding:6px 30px 6px 10px"').replace(/<span class="ico"><\/span><small>Preset<\/small>/, '')}</div>`
+      + `<div class="eqbars" style="opacity:${x.eq ? 1 : .3}">${EQ[x.preset].map(v => `<i style="height:${v * 10}%"></i>`).join('')}</div></div>`;
+  }
+  return h + `</div>`;
+}
+
+// Renders a device's settings into `el` and wires every control to S.
+function mountSettings(el, dev, opts) {
+  const paint = () => { const top = el.scrollTop; el.innerHTML = settingsHTML(dev, opts); el.scrollTop = top; };
+  paint();
+  el.onclick = e => {
+    const t = e.target.closest('button'); if (!t) return;
+    const s = S[dev];
+    if (t.dataset.toggle) s[t.dataset.toggle] = !s[t.dataset.toggle];
+    else if (t.dataset.cycle) { const list = CYCLE[t.dataset.cycle]; s[t.dataset.cycle] = list[(list.indexOf(s[t.dataset.cycle]) + 1) % list.length]; }
+    else if (t.dataset.skin) s.skin = t.dataset.skin;
+    else if (t.dataset.color) { s.color = t.dataset.color; s.rainbow = false; }
+    else if (t.dataset.step) s.brightness = Math.max(0, Math.min(4, s.brightness + +t.dataset.step));
+    else if ('mute' in t.dataset) s.micMuted = !s.micMuted;
+    else return;
+    paint(); changed();
+  };
+  el.oninput = e => {
+    const r = e.target; if (!r.dataset.range) return;
+    S[dev][r.dataset.range] = +r.value;
+    r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%');
+    const label = { brightness: 'Brightness', volume: 'Volume', mic: 'mic' }[r.dataset.range];
+    const shown = label && el.querySelector(`[data-show="${label}"]`);
+    if (shown) shown.textContent = r.value + (label === 'mic' ? '%' : '');
+    changed();
+  };
+}
+
+// ───────────────────────── header back button ─────────────────────────
+const backBtn = document.getElementById('back');
+function setBack(fn) { backBtn.classList.toggle('show', !!fn); backBtn.onclick = fn; }
+
+// ═════════════════════════ Variant A: isometric diorama (SVG) ═════════════════════════
+// Tiny isometric engine: 3D prisms projected with a 30° isometric camera, faces shaded by normal.
+const CO = Math.cos(Math.PI / 6);
+const proj = ([x, y, z]) => [(x - y) * CO, (x + y) * 0.5 - z];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => mul(a, 1 / (Math.hypot(...a) || 1));
+const VIEW = [1, 1, 1], LIGHT = norm([0.25, 0.6, 1]);
+const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
+const shade = ([h, s, l], n) => `hsl(${h} ${s}% ${Math.max(2, Math.min(97, l * (0.42 + 0.62 * dot(n, LIGHT))))}%)`;
+const centroid = pts => mul(pts.reduce(add), 1 / pts.length);
+
+function prism(shape, o, U, V, W, depth, col) {
+  const P = (u, v, t) => add(add(add(o, mul(U, u)), mul(V, v)), mul(W, t));
+  const bot = shape.map(([u, v]) => P(u, v, 0)), top = shape.map(([u, v]) => P(u, v, depth));
+  let nTop = norm(cross(U, V)); if (dot(nTop, W) < 0) nTop = mul(nTop, -1);
+  const c = centroid([...bot, ...top]);
+  const faces = [{ p: top, n: nTop }, { p: bot, n: mul(nTop, -1) }];
+  shape.forEach((_, i) => {
+    const j = (i + 1) % shape.length, q = [bot[i], bot[j], top[j], top[i]];
+    let n = norm(cross(sub(bot[j], bot[i]), W)); if (dot(n, sub(centroid(q), c)) < 0) n = mul(n, -1);
+    faces.push({ p: q, n });
+  });
+  return faces.filter(f => dot(f.n, VIEW) > 1e-6)
+    .map(f => ({ pts: f.p, fill: shade(col, f.n), d: dot(centroid(f.p), VIEW) }))
+    .sort((a, b) => a.d - b.d);
+}
+const RECT = (w, d) => [[0, 0], [w, 0], [w, d], [0, d]];
+const box = (x, y, z, w, d, h, col) => prism(RECT(w, d), [x, y, z], X, Y, Z, h, col);
+const ell = (rx, ry, cx = 0, cy = 0, n = 30) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+const rrect = (w, d, r, n = 5) => [[w - r, r, -90], [w - r, d - r, 0], [r, d - r, 90], [r, r, 180]]
+  .flatMap(([cx, cy, a0]) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + i / n * 90) * Math.PI / 180; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }));
+// Half-ellipsoid drawn as its projected silhouette with a soft highlight, so curved shells don't terrace.
+function dome(rx, ry, o, h, [hh, ss, ll]) {
+  const pts = [];
+  for (let i = 0; i <= 12; i++) { const f = Math.cos(i / 12 * Math.PI / 2), z = Math.sin(i / 12 * Math.PI / 2) * h;
+    for (const [u, v] of ell(rx * f, ry * f, 0, 0, 36)) pts.push(add(o, [u, v, z])); }
+  const P = pts.map(proj), idx = P.map((_, i) => i).sort((a, b) => P[a][0] - P[b][0] || P[a][1] - P[b][1]);
+  const turn = (a, b, c) => (P[b][0] - P[a][0]) * (P[c][1] - P[a][1]) - (P[b][1] - P[a][1]) * (P[c][0] - P[a][0]);
+  const half = list => { const st = []; for (const i of list) { while (st.length > 1 && turn(st[st.length - 2], st[st.length - 1], i) <= 0) st.pop(); st.push(i); } st.pop(); return st; };
+  const hull = [...half(idx), ...half(idx.slice().reverse())].map(i => pts[i]);
+  const id = 'dome' + hh + '_' + ll;
+  return [{ pts: hull, fill: `url(#${id})`, d: 0, extra: 'stroke="none"',
+    def: `<radialGradient id="${id}" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="hsl(${hh} ${ss}% ${Math.min(92, ll + 18)}%)"/><stop offset=".55" stop-color="hsl(${hh} ${ss}% ${ll}%)"/><stop offset="1" stop-color="hsl(${hh} ${ss}% ${ll * .55}%)"/></radialGradient>` }];
+}
+const decal = (o, U, V, pts, fill, extra = '') => ({ pts: pts.map(([u, v]) => add(add(o, mul(U, u)), mul(V, v))), fill, extra });
+const hsl = hex => { // hex → [h,s,l]
+  const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0;
+  if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
+    h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+  return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+};
+
+function buildDesk() {
+  const k = S.keyboard, h = S.headset;
+  const groups = []; // { dev?, faces, cls? }
+  const G = (faces, dev, cls) => groups.push({ faces: faces.flat(), dev, cls });
+
+  // diorama tile + floor glow
+  G([prism(rrect(206, 120, 10), [-22, -18, -4], X, Y, Z, 4, [222, 28, 15])]);
+  G([decal([-22, -18, 0.01], X, Y, ell(70, 40, 103, 62, 40), 'url(#floorGlow)')]);
+  // desk legs + top + LED strip
+  const leg = [222, 12, 20];
+  G([box(4, 4, 0, 5, 5, 50, leg), box(153, 4, 0, 5, 5, 50, leg), box(4, 65, 0, 5, 5, 50, leg), box(153, 65, 0, 5, 5, 50, leg)]);
+  G([box(0, 0, 50, 162, 74, 4, [220, 14, 21])]);
+  G([decal([0, 74.05, 0], X, Z, [[3, 50.6], [159, 50.6], [159, 51.6], [3, 51.6]], 'var(--accent)', 'class="led"')]);
+  // plant
+  G([prism(ell(4.5, 4.5, 0, 0, 20), [8, 8, 54], X, Y, Z, 7, [24, 30, 38]),
+     decal([8, 8, 61.2], X, Y, ell(4, 4, 0, 0, 16), 'hsl(28 30% 18%)'),
+     prism(ell(1.6, 6, 0, 0, 12), [8, 8, 61], X, Z, Y, 1, [145, 45, 34]),
+     prism(ell(6, 1.6, 0, 0, 12), [8, 8, 63], Y, Z, X, 1, [140, 40, 40]),
+     prism(ell(2.2, 7, 0, 0, 12), [9.5, 9, 61], X, Z, Y, 1, [150, 50, 30])]);
+  // monitor
+  G([box(66, 5, 54, 26, 13, 1.4, [222, 10, 24]), box(76, 8, 55.4, 6, 3, 18, [222, 10, 22])]);
+  G([box(28, 11, 64, 102, 3.6, 56, [222, 14, 13]),
+     decal([0, 14.65, 0], X, Z, [[30, 66], [128, 66], [128, 118], [30, 118]], 'url(#screen)'),
+     decal([0, 14.7, 0], X, Z, [[30, 82], [52, 92], [70, 84], [92, 96], [110, 86], [128, 92], [128, 66], [30, 66]], 'hsl(250 40% 16%)'),
+     decal([0, 14.7, 0], X, Z, ell(7, 7, 96, 100, 24), 'hsl(330 90% 65% / .9)'),
+     decal([0, 14.75, 0], X, Z, [[36, 112], [58, 112], [58, 114], [36, 114]], 'hsl(0 0% 100% / .5)')]);
+  // PC tower with RGB fans on the front face
+  const spd = `style="--spd:${10 - k.speed * 2}s"`;
+  G([box(134, 4, 54, 22, 42, 62, [222, 18, 13]),
+     decal([156.05, 0, 0], Y, Z, [[7, 58], [43, 58], [43, 112], [7, 112]], 'hsl(215 60% 60% / .08)', 'stroke="hsl(215 60% 70% / .25)" stroke-width=".5"'),
+     ...[72, 90, 106].map(z => decal([0, 46.05, 0], X, Z, ell(7, 7, 145, z, 28), 'hsl(222 20% 9%)', `class="${k.rainbow ? 'rgb-anim' : ''}" ${spd} stroke="${k.rainbow ? 'hsl(200 100% 60%)' : k.color}" stroke-width="1.6"`))]);
+  // headset on its stand
+  const white = [220, 12, 86], cush = [222, 10, 28];
+  const band = [];
+  for (let i = 0; i < 14; i++) {
+    const a0 = i / 14 * Math.PI, a1 = (i + 1) / 14 * Math.PI, ri = 11.5, ro = 13.6;
+    band.push(prism([[Math.cos(a0) * ri, Math.sin(a0) * ri], [Math.cos(a0) * ro, Math.sin(a0) * ro], [Math.cos(a1) * ro, Math.sin(a1) * ro], [Math.cos(a1) * ri, Math.sin(a1) * ri]],
+      [16, 25.5, 72], X, Z, Y, 5, [220, 10, 78]));
+  }
+  G([prism(ell(8, 8, 0, 0, 28), [16, 28, 54], X, Y, Z, 1.4, [222, 10, 24]),
+     box(14.6, 26.6, 55.4, 2.8, 2.8, 28, [222, 10, 18]),
+     box(10, 26, 82, 12, 4, 1.6, [222, 10, 18]),
+     prism(ell(6.5, 8, 28, 66), [1.5, 0, 0], Y, Z, X, 4.5, white),
+     prism(ell(5.2, 6.6, 28, 66), [6, 0, 0], Y, Z, X, 2, cush),
+     decal([3, 0, 0], Y, Z, [[32, 61], [41, 55], [42, 56.2], [33, 62.4]], 'hsl(222 10% 20%)'),
+     decal([3, 0, 0], Y, Z, ell(1.3, 1.3, 41.5, 55.6, 12), h.micMuted ? 'var(--danger)' : 'var(--good)'),
+     band.flat().sort((a, b) => a.d - b.d),
+     prism(ell(5.2, 6.6, 28, 66), [24, 0, 0], Y, Z, X, 2, cush),
+     prism(ell(6.5, 8, 28, 66), [26, 0, 0], Y, Z, X, 4.5, white),
+     decal([30.55, 0, 0], Y, Z, ell(2.6, 2.6, 28, 66, 20), 'hsl(220 10% 70%)')], 'headset');
+  // mousepad
+  G([box(116, 34, 54, 40, 34, 0.7, [222, 34, 11]),
+     decal([0, 0, 54.75], X, Y, [[116, 34], [156, 34], [156, 68], [116, 68]], 'none', 'stroke="hsl(217 90% 60% / .5)" stroke-width=".6"')]);
+  // keyboard: body + per-key caps lit by brightness / colour / rainbow
+  const lit = k.brightness / 4, base = hsl(k.color);
+  const keys = [];
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 15; c++) {
+    if (r === 4 && c > 4 && c < 10) continue;
+    const w = r === 4 && c === 4 ? 4.2 + 5 * 4.7 : 4.2;
+    const hue = k.rainbow ? (c * 22 + r * 8) % 360 : base[0];
+    const sat = lit ? (k.rainbow ? 90 : base[1]) : 8;
+    keys.push(box(41.2 + c * 4.7, 39 + r * 4.5, 57.2, w, 3.9, 1.1, [hue, sat, 14 + lit * 46]));
+  }
+  G([lit ? decal([0, 0, 54.05], X, Y, ell(42, 17, 76, 50, 30), k.rainbow ? 'url(#rainbowGlow)' : k.color, `opacity="${.35 * lit}" filter="url(#blur)"`) : [],
+     box(40, 38, 54, 72, 24, 3.2, [222, 16, 14]),
+     keys.flat().sort((a, b) => a.d - b.d)], 'keyboard', k.rainbow && lit ? 'rgb-anim' : '');
+  // mouse: stacked ellipses for a domed body
+  const m = SKINS[S.mouse.skin].hsl;
+  G([decal([0, 0, 54.8], X, Y, ell(7.5, 11.5, 136, 52, 24), 'hsl(222 40% 4% / .55)', 'filter="url(#blur)"'),
+     prism(ell(6.4, 10.4, 0, 0, 30), [136, 52, 54.8], X, Y, Z, 1.8, m),
+     dome(6.4, 10.4, [136, 52, 56.6], 4.8, m),
+     box(135.4, 44.5, 60.4, 1.2, 3.4, 1.2, [222, 10, 12]),
+     ], 'mouse');
+  return groups;
+}
+
+const ptsAttr = pts => pts.map(p => proj(p).map(v => v.toFixed(2)).join(',')).join(' ');
+function deskSVG(groups) {
+  let out = '';
+  const bounds = {};
+  out += '<defs>' + groups.flatMap(g => g.faces).filter(f => f.def).map(f => f.def).join('') + '</defs>';
+  for (const g of groups) {
+    let mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9;
+    const polys = g.faces.map(f => {
+      for (const p of f.pts) { const [x, y] = proj(p); mnx = Math.min(mnx, x); mny = Math.min(mny, y); mxx = Math.max(mxx, x); mxy = Math.max(mxy, y); }
+      const strokeless = f.extra && f.extra.includes('stroke=');
+      return `<polygon points="${ptsAttr(f.pts)}" fill="${f.fill}" ${strokeless ? '' : `stroke="${f.fill}" stroke-width=".25" stroke-linejoin="round"`} ${f.extra || ''}/>`;
+    }).join('');
+    if (g.dev) {
+      bounds[g.dev] = [mnx, mny, mxx, mxy];
+      out += `<g class="dev ${g.cls || ''}" data-dev="${g.dev}" ${g.cls ? `style="--spd:${10 - S.keyboard.speed * 2}s"` : ''}><rect x="${mnx - 4}" y="${mny - 4}" width="${mxx - mnx + 8}" height="${mxy - mny + 8}" fill="transparent"/>${polys}</g>`;
+    } else out += `<g>${polys}</g>`;
+  }
+  // floating status pins
+  for (const dev of ORDER) {
+    const [a, b, c] = bounds[dev], cx = (a + c) / 2, w = 48, y = b - 16;
+    const low = dev === 'mouse' && S.mouse.battery <= 25;
+    out += `<g class="pin" data-dev="${dev}"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="12" rx="6" fill="rgba(12,19,34,.85)" stroke="rgba(255,255,255,.18)" stroke-width=".5"/>`
+      + `<circle cx="${cx - w / 2 + 7}" cy="${y + 6}" r="1.8" fill="${low ? '#FFC266' : '#4ADE80'}"/>`
+      + `<text x="${cx + 4}" y="${y + 8.4}" text-anchor="middle" font-size="6.4" font-weight="600" fill="#F4F7FC">${{ headset: 'Headset', keyboard: 'Keyboard', mouse: 'Mouse' }[dev]} ${dev === 'keyboard' ? '' : DEV[dev].status()}</text>`
+      + `<path d="M${cx - 2} ${y + 12} L${cx} ${y + 14.5} L${cx + 2} ${y + 12}" fill="rgba(12,19,34,.85)"/></g>`;
+  }
+  return { svg: out, bounds };
+}
+
+const DEFS = `<defs>
+  <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f6b"/><stop offset=".6" stop-color="#d0457a"/><stop offset="1" stop-color="#ffb36b"/></linearGradient>
+  <radialGradient id="floorGlow"><stop offset="0" stop-color="#3B82F6" stop-opacity=".22"/><stop offset="1" stop-color="#3B82F6" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rainbowGlow"><stop offset="0" stop-color="#f43f5e"/><stop offset=".33" stop-color="#facc15"/><stop offset=".66" stop-color="#22d3ee"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+  <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>`;
+
+function mountA(root) {
+  root.innerHTML = `<div class="va"><div class="va-scene"><div class="va-tag">Your desk</div><svg preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="va-hint">${ORDER.map(d => `<button class="chip" data-dev="${d}">${DEV[d].icon} ${d[0].toUpperCase() + d.slice(1)} <em>${DEV[d].status()}</em></button>`).join('')}</div></div>
+    <div class="va-sheet scroll"></div></div>`;
+  const va = root.firstElementChild, svg = va.querySelector('svg'), sheet = va.querySelector('.va-sheet');
+  let bounds = {}, home = null, vb = null, raf = 0;
+
+  const draw = () => {
+    const r = deskSVG(buildDesk()); bounds = r.bounds;
+    svg.innerHTML = DEFS + r.svg;
+    svg.querySelectorAll('.dev').forEach(g => g.classList.toggle('sel', g.dataset.dev === S.view));
+    if (!home) { const all = [...svg.querySelectorAll('polygon')].map(p => p.getBBox()); // fit everything once
+      const x0 = Math.min(...all.map(b => b.x)), y0 = Math.min(...all.map(b => b.y)), x1 = Math.max(...all.map(b => b.x + b.width)), y1 = Math.max(...all.map(b => b.y + b.height));
+      home = [x0 - 6, y0 - 24, x1 - x0 + 12, y1 - y0 + 40]; vb = home.slice(); }
+    svg.setAttribute('viewBox', vb.join(' '));
+    va.querySelectorAll('.va-hint em').forEach((e, i) => e.textContent = DEV[ORDER[i]].status());
+  };
+  const animateTo = target => {
+    cancelAnimationFrame(raf); const from = vb.slice(), t0 = performance.now();
+    const step = now => { const t = Math.min(1, (now - t0) / 550), e = 1 - Math.pow(1 - t, 3);
+      vb = from.map((v, i) => v + (target[i] - v) * e); svg.setAttribute('viewBox', vb.join(' ')); if (t < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  };
+  const open = dev => {
+    S.view = dev; va.classList.add('zoomed');
+    const [a, b, c, d] = bounds[dev], pad = 14, w = c - a + pad * 2, h = d - b + pad * 2, aspect = 420 / 210;
+    const W = Math.max(w, h * aspect), H = W / aspect;
+    animateTo([(a + c) / 2 - W / 2, (b + d) / 2 - H / 2, W, H]);
+    mountSettings(sheet, dev); sheet.scrollTop = 0; draw(); setBack(close); changed();
+  };
+  const close = () => { S.view = 'desk'; va.classList.remove('zoomed'); animateTo(home); setBack(null); draw(); changed(); };
+  va.addEventListener('click', e => {
+    const t = e.target.closest('[data-dev]'); if (!t || sheet.contains(t)) return;
+    if (t.dataset.dev === S.view) return; open(t.dataset.dev);
+  });
+  S.view = 'desk'; draw();
+  return { sync: draw, unmount: () => cancelAnimationFrame(raf) };
+}
+
+// ═════════════════════════ Variant B: live 3D (three.js) ═════════════════════════
+async function mountB(root) {
+  root.innerHTML = `<div class="vb"><canvas></canvas><div class="vb-load">Loading 3D desk…</div><div class="vb-hint">Drag to look around · tap a device</div>
+    <div class="vb-labels"></div>
+    <div class="vb-chips">${ORDER.map(d => `<button class="dcard" data-dev="${d}"><div class="di">${DEV[d].icon}</div><b>${DEV[d].name}</b><em>${DEV[d].status()}</em></button>`).join('')}</div>
+    <div class="vb-sheet"><div class="grab"></div><div class="scroll"></div></div></div>`;
+  const vb = root.firstElementChild, canvas = vb.querySelector('canvas'), sheet = vb.querySelector('.vb-sheet .scroll'), labels = vb.querySelector('.vb-labels');
+  let THREE, OrbitControls, RoundedBoxGeometry;
+  try {
+    THREE = await import('three');
+    ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
+    ({ RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js'));
+  } catch { vb.querySelector('.vb-load').textContent = 'Could not load three.js (offline?)'; return {}; }
+  if (!root.contains(vb)) return {};
+  vb.querySelector('.vb-load').remove();
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+  const controls = new OrbitControls(camera, canvas);
+  Object.assign(controls, { enableDamping: true, enablePan: false, minDistance: 6, maxDistance: 45, minPolarAngle: 0.5, maxPolarAngle: 1.35, minAzimuthAngle: -0.9, maxAzimuthAngle: 1.3 });
+
+  scene.add(new THREE.HemisphereLight(0x9fb8ff, 0x0b1020, 0.9));
+  const sun = new THREE.DirectionalLight(0xfff1e0, 2.2); sun.position.set(6, 14, 9); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 }); sun.shadow.bias = -0.0005;
+  scene.add(sun);
+  const rgbLight = new THREE.PointLight(0x3b82f6, 10, 12); rgbLight.position.set(6.6, 3, 2); scene.add(rgbLight);
+  const kbLight = new THREE.PointLight(0x3b82f6, 6, 6); kbLight.position.set(-0.6, 0.6, 2.4); scene.add(kbLight);
+  const screenLight = new THREE.PointLight(0xd0457a, 6, 10); screenLight.position.set(0, 3.5, -1); scene.add(screenLight);
+
+  const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.1, ...o });
+  const mesh = (geo, m, pos, parent = scene, rot) => { const x = new THREE.Mesh(geo, m); x.position.set(...pos); if (rot) x.rotation.set(...rot);
+    x.castShadow = x.receiveShadow = true; parent.add(x); return x; };
+  const rbox = (w, h, d, r = 0.08) => new RoundedBoxGeometry(w, h, d, 3, r);
+
+  // room: floor disc + desk
+  mesh(new THREE.CircleGeometry(15, 64), mat(0x101a2e, { roughness: 0.9 }), [0, -7.2, 0], scene, [-Math.PI / 2, 0, 0]);
+  mesh(rbox(16, 0.5, 7.5, 0.12), mat(0x1c2230, { roughness: 0.5 }), [0, -0.25, 0]);
+  for (const [x, z] of [[-7.4, -3.2], [7.4, -3.2], [-7.4, 3.2], [7.4, 3.2]]) mesh(new THREE.BoxGeometry(0.45, 7, 0.45), mat(0x161b26), [x, -3.75, z]);
+  const led = mesh(new THREE.BoxGeometry(15.4, 0.06, 0.06), new THREE.MeshBasicMaterial({ color: 0x3b82f6 }), [0, -0.52, 3.72]);
+  // plant
+  mesh(new THREE.CylinderGeometry(0.5, 0.4, 0.9, 20), mat(0x6b4b3a), [-7, 0.45, -2.9]);
+  for (let i = 0; i < 6; i++) mesh(new THREE.SphereGeometry(0.45, 12, 10), mat(0x2f7a4f), [-7 + Math.cos(i) * 0.35, 1.2 + (i % 3) * 0.3, -2.9 + Math.sin(i) * 0.35], scene).scale.set(0.6, 1.2, 0.6);
+  // monitor with a painted screen
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 288; const g = cv.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 288); gr.addColorStop(0, '#2a1650'); gr.addColorStop(0.6, '#d0457a'); gr.addColorStop(1, '#ffb36b');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 288); g.fillStyle = '#ffd36b'; g.beginPath(); g.arc(340, 150, 50, 0, 7); g.fill();
+  g.fillStyle = '#1d1238'; g.beginPath(); g.moveTo(0, 288); [[0, 190], [90, 140], [170, 200], [260, 130], [360, 210], [440, 160], [512, 190], [512, 288]].forEach(p => g.lineTo(...p)); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(24, 22, 110, 8); g.fillRect(24, 38, 70, 6);
+  const mon = new THREE.Group(); scene.add(mon);
+  mesh(rbox(2.6, 0.12, 1.4, 0.05), mat(0x2a2f3a), [0, 0.06, -2.6], mon);
+  mesh(new THREE.BoxGeometry(0.5, 2.4, 0.25), mat(0x2a2f3a), [0, 1.3, -2.75], mon);
+  mesh(rbox(9, 5.2, 0.3, 0.1), mat(0x0e121a), [0, 3.9, -2.5], mon);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 4.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) }));
+  scr.material.map.colorSpace = THREE.SRGBColorSpace; scr.position.set(0, 3.9, -2.34); mon.add(scr);
+  // tower with RGB fans
+  mesh(rbox(2.4, 5.8, 4.6, 0.1), mat(0x12161f, { metalness: 0.4 }), [6.6, 2.9, -1.3]);
+  const fanMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6 });
+  const fans = [1.3, 2.9, 4.5].map(y => mesh(new THREE.TorusGeometry(0.62, 0.07, 10, 40), fanMat, [6.6, y, 1.01]));
+  const glass = mesh(new THREE.PlaneGeometry(4.2, 5.4), new THREE.MeshBasicMaterial({ color: 0x5b8cff, transparent: true, opacity: 0.08 }), [7.81, 2.9, -1.3], scene, [0, Math.PI / 2, 0]);
+
+  // pickable devices
+  const groups = {};
+  const devGroup = (dev, pos) => { const gp = new THREE.Group(); gp.position.set(...pos); gp.userData.dev = dev; scene.add(gp); groups[dev] = gp;
+    const halo = new THREE.Mesh(new THREE.RingGeometry(1, 1.25, 48), new THREE.MeshBasicMaterial({ color: 0x7db2ff, transparent: true, opacity: 0, depthWrite: false }));
+    halo.rotation.x = -Math.PI / 2; halo.position.y = 0.02; gp.add(halo); gp.userData.halo = halo; return gp; };
+
+  // keyboard
+  const kb = devGroup('keyboard', [-0.6, 0, 1.6]);
+  mesh(rbox(7.2, 0.3, 2.4, 0.08), mat(0x161b25), [0, 0.15, 0], kb);
+  const keyMat = new THREE.MeshBasicMaterial();
+  const keys = new THREE.InstancedMesh(new RoundedBoxGeometry(0.38, 0.14, 0.38, 2, 0.04), keyMat, 75);
+  const dummy = new THREE.Object3D(); let ki = 0;
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 15; c++) { dummy.position.set(-3.15 + c * 0.45, 0.36, -0.9 + r * 0.45); dummy.updateMatrix(); keys.setMatrixAt(ki++, dummy.matrix); }
+  keys.userData.cols = Array.from({ length: 75 }, (_, i) => i % 15); kb.add(keys);
+  kb.userData.halo.scale.set(3.4, 1.4, 1);
+  // mousepad + mouse
+  mesh(rbox(3.8, 0.05, 3.4, 0.02), mat(0x0c1322, { roughness: 1 }), [4.6, 0.025, 1.6]);
+  const ms = devGroup('mouse', [4.6, 0.05, 1.7]);
+  const mouseMat = mat(SKINS[S.mouse.skin].hex, { roughness: 0.35 });
+  const shell = mesh(new THREE.SphereGeometry(1, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2), mouseMat, [0, 0, 0], ms); shell.scale.set(0.58, 0.42, 0.95);
+  mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.1, 16), mat(0x111111), [0, 0.4, -0.45], ms, [0, 0, Math.PI / 2]);
+  ms.userData.halo.scale.set(1.1, 1.1, 1);
+  // headset on stand
+  const hs = devGroup('headset', [-6, 0, -0.2]);
+  const silver = mat(0xdfe4ec, { roughness: 0.35, metalness: 0.2 }), dark = mat(0x22262f);
+  mesh(new THREE.CylinderGeometry(0.95, 1.05, 0.14, 40), dark, [0, 0.07, 0], hs);
+  mesh(new THREE.CylinderGeometry(0.11, 0.11, 3.3, 16), dark, [0, 1.75, 0], hs);
+  mesh(new THREE.TorusGeometry(1.2, 0.17, 14, 48, Math.PI), silver, [0, 2.25, 0], hs);
+  for (const s of [-1, 1]) { mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.42, 36), silver, [s * 1.28, 2.0, 0], hs, [0, 0, Math.PI / 2]);
+    mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.2, 36), mat(0x2a2e37, { roughness: 1 }), [s * 1.02, 2.0, 0], hs, [0, 0, Math.PI / 2]); }
+  const boom = mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.3, 8), dark, [-1.45, 1.6, 0.55], hs, [0.9, 0, 0]);
+  const micLed = mesh(new THREE.SphereGeometry(0.08, 12, 8), new THREE.MeshBasicMaterial({ color: 0x4ade80 }), [1.5, 2.0, 0], hs);
+  hs.userData.halo.scale.set(1.1, 1.1, 1);
+
+  // camera rig: home view and per-device close-ups
+  const HOME = { pos: new THREE.Vector3(17, 15, 27), tgt: new THREE.Vector3(0, 0.8, 0) };
+  const FOCUS = { mouse: [[4.6, 0.3, 1.7], [5, 7, 11]], keyboard: [[-0.6, 0.3, 1.6], [5, 13, 21]], headset: [[-6, 1.9, -0.2], [7, 4, 14]] };
+  let goal = HOME, tweening = false, viewShift = 0, viewShiftGoal = 0;
+  camera.position.copy(HOME.pos); controls.target.copy(HOME.tgt);
+  const fly = g => { goal = g; tweening = true; controls.enabled = false; };
+
+  const resize = () => { const w = vb.clientWidth, h = vb.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+  const ro = new ResizeObserver(resize); ro.observe(vb); resize();
+
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  const pick = e => { const r = canvas.getBoundingClientRect(); ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ptr, camera); const hit = ray.intersectObjects(Object.values(groups), true)[0];
+    let o = hit?.object; while (o && !o.userData.dev) o = o.parent; return o?.userData.dev; };
+  let hover = null, down = null;
+  const onMove = e => { hover = pick(e); canvas.style.cursor = hover ? 'pointer' : 'grab'; };
+  const onDown = e => { down = [e.clientX, e.clientY]; };
+  const onUp = e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const d = pick(e);
+    if (d) open(d); else if (S.view !== 'desk') close(); };
+  canvas.addEventListener('pointermove', onMove); canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointerup', onUp);
+
+  labels.innerHTML = ORDER.map(d => `<button class="lbl chip" data-dev="${d}">${DEV[d].icon} <em>${DEV[d].status()}</em></button>`).join('');
+  vb.addEventListener('click', e => { const t = e.target.closest('.dcard,.lbl'); if (t) open(t.dataset.dev); });
+
+  const open = dev => { S.view = dev; vb.classList.add('focus'); mountSettings(sheet, dev); sheet.scrollTop = 0;
+    const [t, o] = FOCUS[dev]; const tgt = new THREE.Vector3(...t); fly({ tgt, pos: tgt.clone().add(new THREE.Vector3(...o)) });
+    viewShiftGoal = 0.3; setBack(close); changed(); };
+  const close = () => { S.view = 'desk'; vb.classList.remove('focus'); fly(HOME); viewShiftGoal = 0; setBack(null); changed(); };
+
+  const kbColor = new THREE.Color(), tmp = new THREE.Vector3();
+  let raf = 0, last = performance.now();
+  const tick = now => {
+    raf = requestAnimationFrame(tick); const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
+    if (tweening) { const a = 1 - Math.exp(-dt * 5); camera.position.lerp(goal.pos, a); controls.target.lerp(goal.tgt, a);
+      if (camera.position.distanceTo(goal.pos) < 0.02) { tweening = false; controls.enabled = true; } }
+    // push the rendered image up while the sheet covers the bottom
+    viewShift += (viewShiftGoal - viewShift) * (1 - Math.exp(-dt * 6));
+    const w = vb.clientWidth, h = vb.clientHeight; camera.setViewOffset(w, h, 0, h * viewShift, w, h);
+    controls.update();
+    // live RGB
+    const k = S.keyboard, lit = k.brightness / 4, speed = 0.05 + k.speed * 0.06;
+    for (let i = 0; i < 75; i++) {
+      if (k.rainbow) kbColor.setHSL(((i % 15) / 15 + t * speed) % 1, 0.9, 0.55); else kbColor.set(k.color);
+      kbColor.lerp(new THREE.Color(0x1a1f2a), 1 - lit); keys.setColorAt(i, kbColor);
+    }
+    keys.instanceColor.needsUpdate = true;
+    kbLight.intensity = 6 * lit; kbLight.color.copy(k.rainbow ? kbColor.setHSL((t * speed) % 1, .9, .55) : new THREE.Color(k.color));
+    fanMat.color.copy(k.rainbow ? new THREE.Color().setHSL((t * speed + .3) % 1, .9, .6) : new THREE.Color(k.color));
+    rgbLight.color.copy(fanMat.color); led.material.color.copy(fanMat.color);
+    fans.forEach((f, i) => f.rotation.z = t * (1 + i * .1));
+    mouseMat.color.set(SKINS[S.mouse.skin].hex);
+    micLed.material.color.set(S.headset.micMuted ? 0xff5a5a : 0x4ade80);
+    for (const [d, gp] of Object.entries(groups)) { const on = d === hover || d === S.view;
+      gp.userData.halo.material.opacity += ((on ? 0.35 + Math.sin(t * 4) * 0.1 : 0) - gp.userData.halo.material.opacity) * 0.15; }
+    renderer.render(scene, camera);
+    // HTML status pins follow their device
+    labels.querySelectorAll('.lbl').forEach(el => { const gp = groups[el.dataset.dev];
+      tmp.setFromMatrixPosition(gp.matrixWorld).add(new THREE.Vector3(0, el.dataset.dev === 'headset' ? 3.9 : 1.1, 0)).project(camera);
+      el.style.left = (tmp.x + 1) / 2 * w + 'px'; el.style.top = (1 - tmp.y) / 2 * h + 'px'; });
+  };
+  raf = requestAnimationFrame(tick);
+  S.view = 'desk';
+  return {
+    sync: () => { vb.querySelectorAll('.dcard em, .lbl em').forEach(e => e.textContent = DEV[e.closest('[data-dev]').dataset.dev].status()); },
+    unmount: () => { cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); renderer.dispose(); },
+  };
+}
+
+// ═════════════════════════ Variant C: desk strip as tabs ═════════════════════════
+function stripSVG() {
+  const k = S.keyboard, lit = k.brightness / 4, mouse = SKINS[S.mouse.skin].hex;
+  const keyFill = c => !lit ? '#262c38' : k.rainbow ? `hsl(${c * 26} 90% ${30 + lit * 30}%)` : k.color;
+  let keys = '';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 14; c++) {
+    const inset = (2 - r) * 2.2, x0 = 126 + inset + c * ((140 - inset * 2) / 14), w = (140 - inset * 2) / 14 - 1.4;
+    keys += `<rect x="${x0.toFixed(1)}" y="${101 + r * 3.4}" width="${w.toFixed(1)}" height="2.4" rx=".6" fill="${keyFill(c)}" opacity="${lit ? .55 + lit * .45 : 1}"/>`;
+  }
+  const fan = k.rainbow ? 'hsl(200 100% 60%)' : k.color;
+  return `<svg viewBox="0 0 384 128">
+    <defs><linearGradient id="cScreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f6b"/><stop offset=".6" stop-color="#d0457a"/><stop offset="1" stop-color="#ffb36b"/></linearGradient>
+      <radialGradient id="cGlow"><stop offset="0" stop-color="${k.rainbow ? '#a855f7' : k.color}" stop-opacity="${.55 * lit}"/><stop offset="1" stop-color="${k.color}" stop-opacity="0"/></radialGradient>
+      <linearGradient id="cSilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f5fa"/><stop offset="1" stop-color="#aeb7c8"/></linearGradient></defs>
+    <rect x="6" y="114" width="372" height="6" rx="3" fill="#232b3c"/><rect x="10" y="120" width="364" height="1.4" rx=".7" fill="var(--accent)" opacity=".7"/>
+    <rect x="22" y="121" width="6" height="7" fill="#1b2230"/><rect x="356" y="121" width="6" height="7" fill="#1b2230"/>
+    <g class="decor">
+      <rect x="114" y="10" width="156" height="86" rx="5" fill="#0e131d" stroke="rgba(255,255,255,.12)"/>
+      <rect x="118" y="14" width="148" height="78" rx="2" fill="url(#cScreen)"/>
+      <path d="M118 74 L146 62 L170 72 L198 56 L226 70 L248 62 L266 68 L266 92 L118 92Z" fill="#1d1238"/>
+      <circle cx="226" cy="46" r="10" fill="#ffd36b" opacity=".9"/>
+      <rect x="187" y="96" width="10" height="12" fill="#2a2f3a"/><rect x="166" y="108" width="52" height="4" rx="2" fill="#2a2f3a"/>
+      <rect x="334" y="34" width="38" height="80" rx="4" fill="#12161f" stroke="rgba(255,255,255,.1)"/>
+      ${[52, 74, 96].map(y => `<circle class="${k.rainbow ? 'rgb-anim' : ''}" cx="353" cy="${y}" r="7.5" fill="none" stroke="${fan}" stroke-width="2" style="--spd:${10 - k.speed * 2}s"/>`).join('')}
+      <rect x="10" y="98" width="10" height="16" rx="2" fill="#6b4b3a"/><ellipse cx="15" cy="90" rx="9" ry="10" fill="#2f7a4f"/>
+    </g>
+    <g class="dv" data-dev="headset">
+      <rect x="20" y="20" width="76" height="96" fill="transparent"/>
+      <rect x="54" y="44" width="4" height="68" rx="2" fill="#2a2f3a"/><rect x="40" y="110" width="32" height="4" rx="2" fill="#2a2f3a"/>
+      <path d="M33 78 C33 46 79 46 79 78" fill="none" stroke="url(#cSilver)" stroke-width="6" stroke-linecap="round"/>
+      <rect x="25" y="68" width="14" height="28" rx="7" fill="url(#cSilver)"/><rect x="73" y="68" width="14" height="28" rx="7" fill="url(#cSilver)"/>
+      <path d="M30 92 Q30 104 42 106" fill="none" stroke="#2a2f3a" stroke-width="2"/>
+      <circle cx="43" cy="106" r="2.2" fill="${S.headset.micMuted ? 'var(--danger)' : 'var(--good)'}"/>
+    </g>
+    <g class="dv" data-dev="keyboard">
+      <rect x="110" y="92" width="164" height="24" fill="transparent"/>
+      <ellipse cx="192" cy="113" rx="86" ry="6" fill="url(#cGlow)"/>
+      <path d="M124 99 L260 99 L268 113 L116 113Z" fill="#161b25" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+      <g class="${k.rainbow && lit ? 'rgb-anim' : ''}" style="--spd:${10 - k.speed * 2}s">${keys}</g>
+    </g>
+    <g class="dv" data-dev="mouse">
+      <rect x="284" y="90" width="44" height="26" fill="transparent"/>
+      <rect x="284" y="112.4" width="44" height="1.8" rx=".9" fill="#0c1322" stroke="rgba(59,130,246,.5)" stroke-width=".4"/>
+      <path d="M294 112.4 C294 100 298 98 306 98 C314 98 318 100 318 112.4Z" fill="${mouse}"/>
+      <path d="M306 98.4 L306 104" stroke="rgba(0,0,0,.35)" stroke-width=".8"/>
+      <path d="M298 101 C300 99.5 303 99 305 99" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1" stroke-linecap="round"/>
+    </g>
+  </svg>`;
+}
+
+function mountC(root) {
+  if (S.view === 'desk') S.view = 'mouse';
+  root.innerHTML = `<div class="vc"><div class="vc-strip"><div class="art"></div>
+    <div class="vc-labels">${ORDER.map(d => `<button data-dev="${d}"><b>${d[0].toUpperCase() + d.slice(1)}</b> · <span>${DEV[d].status()}</span></button>`).join('')}</div></div>
+    <div class="scroll"></div></div>`;
+  const vc = root.firstElementChild, art = vc.querySelector('.art'), panel = vc.querySelector('.scroll');
+  const draw = () => {
+    art.innerHTML = stripSVG();
+    vc.querySelectorAll('[data-dev]').forEach(el => el.classList.toggle('sel', el.dataset.dev === S.view));
+    vc.querySelectorAll('.vc-labels span').forEach((s, i) => s.textContent = DEV[ORDER[i]].status());
+  };
+  const select = dev => { S.view = dev; draw(); mountSettings(panel, dev); panel.scrollTop = 0; changed(); };
+  vc.querySelector('.vc-strip').addEventListener('click', e => { const t = e.target.closest('[data-dev]'); if (t && t.dataset.dev !== S.view) select(t.dataset.dev); });
+  draw(); mountSettings(panel, S.view);
+  return { sync: draw };
+}
+
+// ───────────────────────── switcher (prototype chrome) ─────────────────────────
+const VARIANTS = { A: ['Isometric diorama', mountA], B: ['Live 3D desk', mountB], C: ['Desk strip as tabs', mountC] };
+const keys = Object.keys(VARIANTS);
+const body = document.getElementById('body'), statebox = document.getElementById('statebox');
+let cur = {}, token = 0;
+function changed() { cur.sync?.(); statebox.textContent = JSON.stringify(S, null, 2); }
+async function show(key) {
+  if (!VARIANTS[key]) key = 'A';
+  cur.unmount?.(); cur = {}; setBack(null);
+  const my = ++token;
+  document.getElementById('vlabel').textContent = `${key} · ${VARIANTS[key][0]}`;
+  const url = new URL(location); url.searchParams.set('variant', key); history.replaceState(null, '', url);
+  const r = await VARIANTS[key][1](body);
+  if (my === token) { cur = r || {}; changed(); } else r?.unmount?.();
+}
+const step = d => { const v = new URL(location).searchParams.get('variant') || 'A'; show(keys[(keys.indexOf(v) + d + keys.length) % keys.length]); };
+document.getElementById('prev').onclick = () => step(-1);
+document.getElementById('next').onclick = () => step(1);
+document.getElementById('stbtn').onclick = () => statebox.classList.toggle('show');
+addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,[contenteditable]')) return;
+  if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1);
+  if (e.key === 'Escape') backBtn.onclick?.();
+});
+show(new URL(location).searchParams.get('variant') || 'A');
+</script>
+</body>
+</html>
