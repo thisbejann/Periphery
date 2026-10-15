@@ -63,9 +63,10 @@ public sealed class HidChannel : IDisposable
     {
         try
         {
+            var buffer = new byte[_inputLength];
+            DiscardPending(buffer);
             _stream.Write(report);
             var deadline = Environment.TickCount64 + timeoutMs;
-            var buffer = new byte[_inputLength];
             while (true)
             {
                 var remaining = deadline - Environment.TickCount64;
@@ -85,6 +86,21 @@ public sealed class HidChannel : IDisposable
         catch (ObjectDisposedException ex)
         {
             throw new DeviceGoneException("Device channel closed", ex);
+        }
+    }
+
+    /// <summary>
+    /// Windows hands every input report to every open handle, so replies to other programs' requests (and the
+    /// device's own pushes) queue up in ours. Drop them, so the first match after our write answers us.
+    /// </summary>
+    void DiscardPending(byte[] buffer)
+    {
+        // Bounded: Windows buffers 32 reports per handle by default; a device that never stops talking can't stall us.
+        for (int i = 0; i < 64; i++)
+        {
+            _stream.ReadTimeout = 1;
+            try { _ = _stream.Read(buffer, 0, buffer.Length); }
+            catch (TimeoutException) { return; }
         }
     }
 
