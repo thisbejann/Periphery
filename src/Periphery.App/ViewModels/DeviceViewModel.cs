@@ -40,9 +40,11 @@ public abstract partial class DeviceViewModel(Peripheral device) : ObservableObj
     /// <summary>The colourway's name, e.g. "Phantom Orange".</summary>
     [ObservableProperty] public partial string? Finish { get; set; }
     /// <summary>The device's own colour; the light behind it in the header takes this hue.</summary>
-    [ObservableProperty] public partial Color Tint { get; set; } = Color.FromRgb(0x3B, 0x82, 0xF6);
+    [ObservableProperty] public partial Color Tint { get; set; } = AccentTint;
     /// <summary>Tilt of the product shot in the header; mice are posed at an angle, headsets upright.</summary>
     public virtual double PictureAngle => 0;
+
+    static readonly Color AccentTint = Color.FromRgb(0x3B, 0x82, 0xF6);
 
     /// <summary>
     /// Shows a colourway in the header: its name, its picture from Assets/<paramref name="folder"/>/ (or none),
@@ -55,7 +57,15 @@ public abstract partial class DeviceViewModel(Peripheral device) : ObservableObj
         var colour = (Color)ColorConverter.ConvertFromString(swatch);
         // Black, white and silver shells would cast a grey or white glow; keep the accent blue for those.
         int max = Math.Max(colour.R, Math.Max(colour.G, colour.B)), min = Math.Min(colour.R, Math.Min(colour.G, colour.B));
-        if (max - min > 60) Tint = colour;
+        Tint = max - min > 60 ? colour : AccentTint;
+    }
+
+    /// <summary>Back to the generic header, for when the vendor app no longer reports a colourway we know.</summary>
+    protected void ClearSkin()
+    {
+        Finish = null;
+        Picture = null;
+        Tint = AccentTint;
     }
 
     static readonly Dictionary<string, ImageSource> Pictures = [];
