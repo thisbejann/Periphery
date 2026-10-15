@@ -563,76 +563,50 @@
                     </Ellipse>
 
                     <!-- The real product shot, when we have one for this model and colourway. -->
-                    <Grid Visibility="{Binding Picture, Converter={StaticResource NullToVisibility}}">
-                        <Image Source="{Binding Picture}" Height="108" RenderOptions.BitmapScalingMode="HighQuality"
-                               AutomationProperties.Name="{Binding Finish, StringFormat={}{0} shell}" RenderTransformOrigin="0.5,0.5">
-                            <Image.RenderTransform>
-                                <RotateTransform Angle="{Binding PictureAngle}" />
-                            </Image.RenderTransform>
-                            <Image.Effect>
-                                <DropShadowEffect BlurRadius="20" ShadowDepth="9" Direction="270" Opacity="0.6" />
-                            </Image.Effect>
-                        </Image>
-                        <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,44,12"
-                                Background="{StaticResource PopupBrush}">
-                            <StackPanel Orientation="Horizontal">
-                                <Grid Width="7" Height="7" VerticalAlignment="Center">
-                                    <Ellipse Fill="{StaticResource GoodBrush}" />
-                                    <Ellipse Fill="{StaticResource WarningBrush}" Visibility="{Binding Status, Converter={StaticResource NullToVisibility}}" />
-                                </Grid>
-                                <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center"
-                                           Visibility="{Binding Badge, Converter={StaticResource NullToVisibility}}" />
-                            </StackPanel>
-                        </Border>
-                    </Grid>
+                    <Image Source="{Binding Picture}" Height="108" RenderOptions.BitmapScalingMode="HighQuality"
+                           Visibility="{Binding Picture, Converter={StaticResource NullToVisibility}}"
+                           AutomationProperties.Name="{Binding Finish, StringFormat={}{0} shell}" RenderTransformOrigin="0.5,0.5">
+                        <Image.RenderTransform>
+                            <RotateTransform Angle="{Binding PictureAngle}" />
+                        </Image.RenderTransform>
+                        <Image.Effect>
+                            <DropShadowEffect BlurRadius="20" ShadowDepth="9" Direction="270" Opacity="0.6" />
+                        </Image.Effect>
+                    </Image>
 
-                    <!-- Otherwise a glossy generic tile with the device's icon. -->
-                    <Grid Width="136" Height="62">
-                        <Grid.Style>
-                            <Style TargetType="Grid">
+                    <!-- Otherwise the device's own icon, drawn large and floating in the light. -->
+                    <TextBlock Text="{Binding Glyph}" FontSize="68" HorizontalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Icon}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Picture, Converter={StaticResource NullToVisibility}}" Value="Visible">
                                         <Setter Property="Visibility" Value="Collapsed" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </Grid.Style>
-                        <Border CornerRadius="18" Background="#000000" Opacity="0.45" Margin="10,14,10,-8">
-                            <Border.Effect>
-                                <BlurEffect Radius="18" />
-                            </Border.Effect>
-                        </Border>
-                        <Border CornerRadius="18">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#FBFCFF" Offset="0" />
-                                    <GradientStop Color="#E3E9F3" Offset="0.55" />
-                                    <GradientStop Color="#BCC7DA" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.Background>
-                        </Border>
-                        <Border CornerRadius="18" BorderThickness="1">
-                            <Border.BorderBrush>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#FFFFFFFF" Offset="0" />
-                                    <GradientStop Color="#00FFFFFF" Offset="0.6" />
-                                </LinearGradientBrush>
-                            </Border.BorderBrush>
-                        </Border>
-                        <!-- Vent groove along the bottom. -->
-                        <Border Height="4" CornerRadius="2" VerticalAlignment="Bottom" Margin="18,0,18,11" Background="#2E1B2A47" />
-                        <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="22" Foreground="#1B2A47"
-                                   HorizontalAlignment="Left" Margin="18,0,0,6" />
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,11,14,0">
-                            <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource WarmBrush}"
-                                       FontFamily="{StaticResource DisplayFont}" VerticalAlignment="Center" Margin="0,0,7,0"
-                                       Visibility="{Binding Badge, Converter={StaticResource NullToVisibility}}" />
+                        </TextBlock.Style>
+                        <TextBlock.Foreground>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#FFFFFF" Offset="0" />
+                                <GradientStop Color="#D4DCEA" Offset="1" />
+                            </LinearGradientBrush>
+                        </TextBlock.Foreground>
+                        <TextBlock.Effect>
+                            <DropShadowEffect BlurRadius="16" ShadowDepth="6" Direction="270" Opacity="0.55" />
+                        </TextBlock.Effect>
+                    </TextBlock>
+
+                    <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,44,12"
+                            Background="{StaticResource PopupBrush}">
+                        <StackPanel Orientation="Horizontal">
                             <Grid Width="7" Height="7" VerticalAlignment="Center">
                                 <Ellipse Fill="{StaticResource GoodBrush}" />
                                 <Ellipse Fill="{StaticResource WarningBrush}" Visibility="{Binding Status, Converter={StaticResource NullToVisibility}}" />
                             </Grid>
+                            <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center"
+                                       Visibility="{Binding Badge, Converter={StaticResource NullToVisibility}}" />
                         </StackPanel>
-                    </Grid>
+                    </Border>
                 </Grid>
                 <DockPanel HorizontalAlignment="Center" Margin="0,6,0,0">
                     <Path DockPanel.Dock="Right" Style="{StaticResource Spinner}" Width="13" Height="13" Margin="8,0,0,0" ToolTip="Reading from the device"
