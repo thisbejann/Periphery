@@ -161,13 +161,7 @@ public sealed class DeviceManager : IDisposable
     }
 
     /// <summary>The MCHOSE dongle whose HID product name matches the headset's audio name, if one is plugged in.</summary>
-    static McHoseDongle? DongleFor(string headsetName)
-    {
-        var dongle = McHoseDongle.TryOpen();
-        if (dongle is null || string.Equals(dongle.ProductName, headsetName, StringComparison.OrdinalIgnoreCase)) return dongle;
-        dongle.Dispose();
-        return null;
-    }
+    static McHoseDongle? DongleFor(string headsetName) => McHoseDongle.TryOpen(headsetName);
 
     static IEnumerable<uint> TopLevelUsages(HidDevice device)
     {

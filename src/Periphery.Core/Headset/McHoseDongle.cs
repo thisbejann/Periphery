@@ -31,17 +31,25 @@ public sealed class McHoseDongle : IDisposable
 
     McHoseDongle(HidChannel channel) => _channel = channel;
 
-    public string ProductName => _channel.Device.GetProductName();
-
-    /// <summary>Opens the dongle's battery collection (the one with input report 0x55), or null if none is plugged in.</summary>
-    public static McHoseDongle? TryOpen()
+    /// <summary>
+    /// Opens the battery collection (the one with input report 0x55) of the dongle whose HID product name is
+    /// <paramref name="productName"/>, or null if none is plugged in. Checks every dongle, so two headsets each get theirs.
+    /// </summary>
+    public static McHoseDongle? TryOpen(string productName)
     {
         foreach (var device in DeviceList.Local.GetHidDevices())
         {
-            if (!Dongles.Contains((device.VendorID, device.ProductID)) || !HasInputReport(device, ReportId)) continue;
+            if (!Dongles.Contains((device.VendorID, device.ProductID)) || !HasInputReport(device, ReportId)
+                || !string.Equals(SafeProductName(device), productName, StringComparison.OrdinalIgnoreCase)) continue;
             if (HidChannel.TryOpen(device) is { } channel) return new McHoseDongle(channel);
         }
         return null;
+    }
+
+    static string? SafeProductName(HidDevice device)
+    {
+        try { return device.GetProductName(); }
+        catch { return null; }
     }
 
     static bool HasInputReport(HidDevice device, byte id)
