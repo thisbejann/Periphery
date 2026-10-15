@@ -8,13 +8,15 @@ namespace Periphery.Core.Keyboard;
 /// <summary>A keyboard built on an EVision controller (wired mode).</summary>
 public sealed class EvisionKeyboard : Peripheral
 {
-    /// <summary>Effect names as listed by ATK HUB for EVision boards; numbering is firmware specific.</summary>
+    /// <summary>
+    /// The effects ATK HUB offers for EVision boards (its full list: 1–20 and 29); numbering is firmware specific.
+    /// </summary>
     public static readonly IReadOnlyDictionary<int, string> KnownEffects = new Dictionary<int, string>
     {
         [1] = "Go with the flow", [2] = "Clouds", [3] = "Mountain", [4] = "Judgment", [5] = "Breathing",
         [6] = "Static", [7] = "Snow", [8] = "Ripples", [9] = "Run", [10] = "Surging", [11] = "Flower",
         [12] = "Moon", [13] = "Swing", [14] = "Flow", [15] = "Rain", [16] = "Both", [17] = "Unity",
-        [18] = "Speed passion", [19] = "Custom",
+        [18] = "Speed passion", [19] = "Custom", [20] = "Off", [29] = "Music rhythm",
     };
 
     readonly HidChannel _channel;

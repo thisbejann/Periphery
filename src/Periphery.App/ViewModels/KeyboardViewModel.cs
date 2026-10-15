@@ -12,10 +12,9 @@ namespace Periphery.App.ViewModels;
 
 public sealed partial class KeyboardViewModel(EvisionKeyboard keyboard) : DeviceViewModel(keyboard)
 {
-    const int MaxEffect = 24;
     EvisionConfig? _config;
 
-    public IReadOnlyList<Option<int>> EffectOptions { get; private set; } = BuildEffects(0);
+    public IReadOnlyList<Option<int>> EffectOptions { get; private set; } = BuildEffects(null);
     public IReadOnlyList<Option<int>> PollingOptions { get; } =
         PollingHz.Select((hz, i) => new Option<int>(i, $"{hz} Hz")).ToList();
     public IReadOnlyList<string> Swatches { get; } =
@@ -34,9 +33,17 @@ public sealed partial class KeyboardViewModel(EvisionKeyboard keyboard) : Device
 
     public Brush ColorBrush => TryParseColor(ColorHex) is { } c ? new SolidColorBrush(c) : Brushes.Transparent;
 
-    static IReadOnlyList<Option<int>> BuildEffects(int current) =>
-        Enumerable.Range(0, Math.Max(MaxEffect, current) + 1)
-            .Select(i => new Option<int>(i, EvisionKeyboard.KnownEffects.TryGetValue(i, out var name) ? $"{i} · {name}" : $"Effect {i}"))
+    /// <summary>
+    /// The effects ATK HUB offers, plus the board's current one if it isn't among them (some boards boot into
+    /// a mode ATK never lists; keep it selectable so opening the panel doesn't change it).
+    /// </summary>
+    static IReadOnlyList<Option<int>> BuildEffects(int? current) =>
+        EvisionKeyboard.KnownEffects.Keys
+            .Concat(current is { } c && !EvisionKeyboard.KnownEffects.ContainsKey(c) ? [c] : [])
+            .Order()
+            .Select(i => new Option<int>(i, EvisionKeyboard.KnownEffects.TryGetValue(i, out var name)
+                ? $"{i} · {name}"
+                : $"{i} · Unlisted (not in ATK HUB)"))
             .ToList();
 
     protected override async Task LoadCoreAsync()
@@ -45,7 +52,7 @@ public sealed partial class KeyboardViewModel(EvisionKeyboard keyboard) : Device
         _config = c;
         EffectOptions = BuildEffects(c[LedMode]);
         OnPropertyChanged(nameof(EffectOptions));
-        Effect = EffectOptions[c[LedMode]];
+        Effect = EffectOptions.First(o => o.Value == c[LedMode]);
         Brightness = Math.Min((int)c[EvisionConfig.Brightness], 4);
         Speed = 4 - Math.Min((int)c[EvisionConfig.Speed], 4);
         Rainbow = c[Colorful] != 0;
