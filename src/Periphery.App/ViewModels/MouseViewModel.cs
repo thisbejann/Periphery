@@ -56,9 +56,13 @@ public sealed partial class MouseViewModel : DeviceViewModel
     public ObservableCollection<DpiStageViewModel> Stages { get; } = [];
 
     [ObservableProperty] public partial bool IsOnline { get; set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(BatteryText))] public partial int? BatteryPercent { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(BatteryText), nameof(BatteryFraction), nameof(BatteryLow))]
+    public partial int? BatteryPercent { get; set; }
     [ObservableProperty, NotifyPropertyChangedFor(nameof(BatteryText))] public partial bool Charging { get; set; }
 
+    /// <summary>0–1, drives the width of the battery gauge.</summary>
+    public double BatteryFraction => Math.Clamp((BatteryPercent ?? 0) / 100.0, 0, 1);
+    public bool BatteryLow => BatteryPercent is < 20;
     public string BatteryText => BatteryPercent is { } p ? $"Battery {p}%{(Charging ? " · charging" : "")}" : "Battery unknown";
     [ObservableProperty] public partial string? Firmware { get; set; }
     [ObservableProperty] public partial int PollingHz { get; set; }

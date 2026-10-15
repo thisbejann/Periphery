@@ -12,6 +12,8 @@ public sealed partial class EqBandViewModel(HeadsetViewModel owner, int index, s
     [ObservableProperty] public partial int Gain { get; set; }
 
     partial void OnGainChanged(int value) => owner.OnBandChanged(this);
+
+    public override string ToString() => $"{Label} band";
 }
 
 public sealed partial class EffectToggleViewModel(HeadsetViewModel owner, CMediaToggle toggle) : ObservableObject
@@ -22,6 +24,8 @@ public sealed partial class EffectToggleViewModel(HeadsetViewModel owner, CMedia
     [ObservableProperty] public partial bool IsOn { get; set; }
 
     partial void OnIsOnChanged(bool value) => owner.OnToggleChanged(this);
+
+    public override string ToString() => Label;
 }
 
 public sealed partial class HeadsetViewModel : DeviceViewModel
