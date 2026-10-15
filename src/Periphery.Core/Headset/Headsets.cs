@@ -2,8 +2,11 @@ using Periphery.Core.Devices;
 
 namespace Periphery.Core.Headset;
 
-/// <summary>A headset with Windows-level volume and mute for its speaker and microphone endpoints.</summary>
-public class AudioHeadset(string name, EndpointInfo? speaker, EndpointInfo? mic, string detail) : Peripheral
+/// <summary>
+/// A headset with Windows-level volume and mute for its speaker and microphone endpoints, and battery and
+/// on/off state when its wireless dongle reports them.
+/// </summary>
+public class AudioHeadset(string name, EndpointInfo? speaker, EndpointInfo? mic, string detail, McHoseDongle? dongle = null) : Peripheral
 {
     public override string Id => $"audio:{speaker?.Id ?? mic?.Id}";
     public override PeripheralKind Kind => PeripheralKind.Headset;
@@ -11,6 +14,12 @@ public class AudioHeadset(string name, EndpointInfo? speaker, EndpointInfo? mic,
     public override string Detail => detail;
     public EndpointInfo? Speaker => speaker;
     public EndpointInfo? Mic => mic;
+    public bool HasBattery => dongle is not null;
+
+    /// <summary>Battery and power state from the dongle; null if this headset has none we can read.</summary>
+    public Task<HeadsetBattery>? ReadBatteryAsync() => dongle?.ReadBatteryAsync();
+
+    public override void Dispose() => dongle?.Dispose();
 
     /// <summary>"Speakers (MCHOSE V9 PRO)" -> "MCHOSE V9 PRO".</summary>
     public static string DeviceNameFromEndpoint(string friendlyName)
@@ -27,8 +36,9 @@ public sealed record CMediaToggle(string Property, string Label, CMediaTarget Ta
 
 /// <summary>Headset on a C-Media chip with driver-side DSP (EQ, Xear surround, voice effects) via osConfLib.</summary>
 public sealed class CMediaHeadset(
-    ConfLib lib, ConfLibDevice speakerDevice, ConfLibDevice? micDevice, string name, EndpointInfo? speaker, EndpointInfo? mic)
-    : AudioHeadset(name, speaker, mic, "C-Media driver (MCHOSE HUB SDK)")
+    ConfLib lib, ConfLibDevice speakerDevice, ConfLibDevice? micDevice, string name, EndpointInfo? speaker, EndpointInfo? mic,
+    McHoseDongle? dongle)
+    : AudioHeadset(name, speaker, mic, "C-Media driver (MCHOSE HUB SDK)", dongle)
 {
     public const int EqBands = 10;
     public const int EqMinDb = -12, EqMaxDb = 12;

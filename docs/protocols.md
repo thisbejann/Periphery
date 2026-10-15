@@ -85,6 +85,20 @@ its first code unit, e.g. "0" → 48). Property names: `Enable_EQ_GFX`, `EQ_Slid
 `Enable_AUDIOBRILLIANT_LFX`, `Enable_ADAPTIVEVOLUME_GFX`, and on the mic `AI_NR_Enable`, `NR_Enable`.
 The driver does not clamp values, so Periphery limits EQ gains to ±12.
 
+**Battery and power.** These come from the dongle's HID side, not osConfLib. MCHOSE HUB's web UI
+(`www.mchose.com.cn/assets/purify.es-*.js`, functions `q7t`/`$7t`) sends output report 0x55
+`[0x65, 1, 0…]` (63-byte payload) on collection 5 (`MI_00&COL05`). The dongle answers with input report
+0x55 `[0x65, level %, state]`: state 2 is on battery, 3 charging, 4 fully charged, 26 asleep. No answer
+within the timeout means the headset is off or out of range. The dongle can also send that report
+unprompted when the state changes; Periphery polls instead. HUB only asks when the model's dongle
+firmware is at least the version in its `getP8VersionConfig` table; the V9 PRO answers. On the real
+headset: `55-65-5A-02` → 90 %, on battery.
+
+There is no power-off command. MCHOSE HUB's web UI, its main process and the C-Media driver have
+nothing for it, and the newer headset protocol (report 0xAA, used by the V9 PRO 2 and R9) covers
+EQ, lighting, screen and battery only. A headset that is off also has its radio off, so the dongle
+couldn't turn it back on anyway.
+
 **Colourway.** Not stored on the headset either. MCHOSE HUB saves its device list in
 `%APPDATA%\MCHOSEHUB\files\config\mc_main_store_key.json` (plain JSON): each `webIndexList` entry
 has `productName` (`"MCHOSE V9 PRO"`), a `colorList` of `{color, pic}` (colour id + CDN image under

@@ -22,7 +22,7 @@ public sealed partial class MainViewModel : ObservableObject
         _dispatcher = dispatcher;
         _manager.DevicesChanged += (_, _) => _dispatcher.BeginInvoke(Sync);
         _batteryTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(5) };
-        _batteryTimer.Tick += async (_, _) => await RefreshMouseBadgesAsync();
+        _batteryTimer.Tick += async (_, _) => await RefreshBatteryBadgesAsync();
         _batteryTimer.Start();
     }
 
@@ -54,7 +54,7 @@ public sealed partial class MainViewModel : ObservableObject
             await Task.Run(_manager.RescanAsync);
             Sync();
             if (Selected is not null) await Selected.LoadAsync();
-            await RefreshMouseBadgesAsync();
+            await RefreshBatteryBadgesAsync();
         }
         finally
         {
@@ -112,7 +112,7 @@ public sealed partial class MainViewModel : ObservableObject
         _ => new UnsupportedViewModel(device),
     };
 
-    async Task RefreshMouseBadgesAsync()
+    async Task RefreshBatteryBadgesAsync()
     {
         foreach (var mouse in Devices.OfType<MouseViewModel>())
         {
@@ -129,6 +129,18 @@ public sealed partial class MainViewModel : ObservableObject
             catch (Exception ex)
             {
                 Log.Warn($"Battery refresh failed: {ex.Message}");
+            }
+        }
+        foreach (var headset in Devices.OfType<HeadsetViewModel>())
+        {
+            if (!headset.HasBattery || headset.IsBusy) continue;
+            try
+            {
+                await headset.RefreshBatteryAsync();
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"Headset battery refresh failed: {ex.Message}");
             }
         }
         UpdateTrayText();

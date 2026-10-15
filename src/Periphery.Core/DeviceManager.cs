@@ -138,7 +138,7 @@ public sealed class DeviceManager : IDisposable
                     var id = $"audio:{speakerEp?.Id ?? "cmedia"}";
                     if (speakerEp is not null) claimedEndpoints.Add(speakerEp.Id);
                     if (micEp is not null) claimedEndpoints.Add(micEp.Id);
-                    found[id] = () => Task.FromResult<Peripheral?>(new CMediaHeadset(lib, spk, mic, name, speakerEp, micEp));
+                    found[id] = () => Task.FromResult<Peripheral?>(new CMediaHeadset(lib, spk, mic, name, speakerEp, micEp, DongleFor(name)));
                 }
             }
 
@@ -149,8 +149,9 @@ public sealed class DeviceManager : IDisposable
             {
                 var speaker = group.FirstOrDefault(e => !e.IsCapture);
                 var mic = group.FirstOrDefault(e => e.IsCapture);
-                var headset = new AudioHeadset(group.Key, speaker, mic, "Windows audio controls");
-                found[headset.Id] = () => Task.FromResult<Peripheral?>(headset);
+                var name = group.Key;
+                found[$"audio:{speaker?.Id ?? mic?.Id}"] = () =>
+                    Task.FromResult<Peripheral?>(new AudioHeadset(name, speaker, mic, "Windows audio controls", DongleFor(name)));
             }
         }
         catch (Exception ex)
@@ -158,6 +159,9 @@ public sealed class DeviceManager : IDisposable
             Log.Error("Headset scan failed", ex);
         }
     }
+
+    /// <summary>The MCHOSE dongle whose HID product name matches the headset's audio name, if one is plugged in.</summary>
+    static McHoseDongle? DongleFor(string headsetName) => McHoseDongle.TryOpen(headsetName);
 
     static IEnumerable<uint> TopLevelUsages(HidDevice device)
     {

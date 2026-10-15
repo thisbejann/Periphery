@@ -260,6 +260,41 @@
         <!-- ===================== Headset ===================== -->
         <DataTemplate DataType="{x:Type vm:HeadsetViewModel}">
             <StackPanel>
+                <Border Style="{StaticResource Card}" app:Motion.RevealOnShow="True"
+                        Visibility="{Binding IsOn, Converter={StaticResource InverseBoolToVisibility}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Content="Retry" Command="{Binding LoadCommand}"
+                                VerticalAlignment="Center" />
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE7E8;" FontSize="22" Margin="0,0,14,0" Opacity="0.5" />
+                        <TextBlock Style="{StaticResource Subtle}" VerticalAlignment="Center" Margin="0,0,12,0"
+                                   Text="The headset is off or out of range. Turn it on, then retry." />
+                    </DockPanel>
+                </Border>
+
+                <!-- Battery, from the wireless dongle. -->
+                <StackPanel Visibility="{Binding IsOn, Converter={StaticResource BoolToVisibility}}">
+                    <Border Style="{StaticResource Card}" Visibility="{Binding HasBattery, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel>
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE945;" FontSize="13" Foreground="{StaticResource WarmBrush}"
+                                               Margin="0,0,6,0" ToolTip="Charging"
+                                               Visibility="{Binding Charging, Converter={StaticResource BoolToVisibility}}" />
+                                    <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding BatteryPercent, StringFormat={}{0}%, TargetNullValue=—}" />
+                                </StackPanel>
+                                <ContentControl Style="{StaticResource CardHeader}" Tag="&#xE83F;" Margin="0">
+                                    <StackPanel>
+                                        <TextBlock Text="Battery" />
+                                        <TextBlock Style="{StaticResource ScaleLabel}" FontWeight="Normal" Text="{Binding BatteryText}" />
+                                    </StackPanel>
+                                </ContentControl>
+                            </DockPanel>
+                            <ProgressBar Style="{StaticResource HeroMeter}" Height="28" Margin="0,12,0,0" AutomationProperties.Name="Headset battery level"
+                                         Value="{Binding BatteryPercent, Mode=OneWay, TargetNullValue=0}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
                 <!-- Hero: speaker volume. -->
                 <Border Style="{StaticResource Hero}" Visibility="{Binding HasSpeaker, Converter={StaticResource BoolToVisibility}}">
                     <StackPanel>
