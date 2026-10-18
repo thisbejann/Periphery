@@ -2,9 +2,21 @@
 
 ## Pull requests
 
-- Each new function, integration, redirection, or bugfix gets its own branch off `main` and its own PR. Open it without being asked.
+- Each new function, integration, redirection, or bugfix that is meant to ship gets its own branch off `main` and its own PR. Open it without being asked.
+- Do not open a PR for throwaway prototypes or requested artifacts (research notes, mockups, HTML previews, screenshots, one-off scripts). Put prototypes on a `prototype/<name>` branch, commit locally, and tell the user the branch name. Leave artifacts uncommitted unless the user asks for them in the repo.
+- Changes to agent preferences (memory, reply style) go in memory, not a PR.
 - Never mix unrelated commits in one PR. Check the branch before committing.
 - A PR that changes anything visible (flyout, tray icon, menus) shows it in its description: screenshots or GIFs of the real app, with before/after when it changes existing UI. The user reviews from the PR without checking out the branch.
   - Capture with the `verify-periphery` skill.
   - Commit the images to `pr-<number>/` on the orphan `pr-screenshots` branch (never to the feature branch).
   - Embed them with `https://github.com/thisbejann/Periphery/blob/pr-screenshots/pr-<number>/<file>?raw=true`. The repo is private, so `raw.githubusercontent.com` links don't render.
+
+## Rules and what enforces them
+
+| Rule | Enforced by |
+| --- | --- |
+| No PRs from `proto/*` or `prototype/*` branches | `.claude/hooks/block-prototype-pr.mjs` (PreToolUse hook on `gh pr create`) |
+| Prototypes go on `prototype/<name>` branches | This file only (judgment call) |
+| No PRs for artifacts or preference changes | This file only (judgment call) |
+| One concern per PR | This file only (judgment call) |
+| UI PRs show real-app screenshots | This file only (judgment call) |
