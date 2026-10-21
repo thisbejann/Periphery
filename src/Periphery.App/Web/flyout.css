@@ -57,7 +57,6 @@ input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; mar
 input.thin { height: 18px; }
 input.thin::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) var(--p), rgba(255,255,255,.14) var(--p)); }
 input.thin::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5.5px; border-radius: 50%; background: #fff; border: 4px solid var(--accent); }
-input.thin:disabled { opacity: .4; }
 .swatches { display: flex; gap: 6px; flex-wrap: wrap; }
 .swatch { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.2); flex: none; }
 .swatch.sel { box-shadow: 0 0 0 2px #0C1322, 0 0 0 3.5px #fff; }
