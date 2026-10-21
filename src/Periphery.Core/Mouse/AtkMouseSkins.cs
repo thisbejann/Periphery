@@ -3,10 +3,9 @@ using Periphery.Core.Interop;
 namespace Periphery.Core.Mouse;
 
 /// <summary>
-/// A shell colourway. <see cref="Image"/> names a product shot bundled with the app (Assets/Mice/*.png),
-/// or is null when we don't ship one; <see cref="Swatch"/> is ATK HUB's swatch colour for it.
+/// A shell colourway. <see cref="Swatch"/> is ATK HUB's swatch colour for it.
 /// </summary>
-public sealed record MouseSkin(string Name, string Swatch, string? Image);
+public sealed record MouseSkin(string Name, string Swatch);
 
 /// <summary>
 /// The colourway picked for a mouse in ATK HUB's device page. ATK HUB can't read it from the mouse;
@@ -16,16 +15,16 @@ public sealed record MouseSkin(string Name, string Swatch, string? Image);
 /// </summary>
 public static class AtkMouseSkins
 {
-    static readonly MouseSkin A9Black = new("Black", "#000000", "a9-black");
+    static readonly MouseSkin A9Black = new("Black", "#000000");
 
     static readonly Dictionary<string, MouseSkin[]> Skins = new(StringComparer.OrdinalIgnoreCase)
     {
         ["ATK A9 Air"] =
         [
             A9Black,
-            new("White", "#FFFFFF", null),
-            new("Night White", "#FFFFFF", null),
-            new("Phantom Orange", "#F68641", "a9-phantom-orange"),
+            new("White", "#FFFFFF"),
+            new("Night White", "#FFFFFF"),
+            new("Phantom Orange", "#F68641"),
         ],
     };
 

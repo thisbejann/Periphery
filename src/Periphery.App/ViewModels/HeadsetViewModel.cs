@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Periphery.Core;
 using Periphery.Core.Headset;
@@ -61,9 +62,6 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
     public bool HasDsp => _cmedia is not null;
     public bool HasSpeaker => _headset.Speaker is not null;
     public bool HasMic => _headset.Mic is not null;
-    public int EqMin => CMediaHeadset.EqMinDb;
-    public int EqMax => CMediaHeadset.EqMaxDb;
-    public IReadOnlyList<Option<int[]>> EqPresets => Presets;
 
     public ObservableCollection<EqBandViewModel> Bands { get; } = [];
     public ObservableCollection<EffectToggleViewModel> SoundEffects { get; } = [];
@@ -78,23 +76,62 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
 
     /// <summary>False when the dongle says the headset is off or out of range. Headsets without a dongle count as on.</summary>
     [ObservableProperty] public partial bool IsOn { get; set; } = true;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(BatteryText), nameof(Charging))] public partial HeadsetPower Power { get; set; }
+    [ObservableProperty] public partial HeadsetPower Power { get; set; }
     [ObservableProperty] public partial int? BatteryPercent { get; set; }
 
-    public bool Charging => Power == HeadsetPower.Charging;
-
-    public string BatteryText => Power switch
+    protected override object SettingsSnapshot() => new
     {
-        HeadsetPower.Charging => "Charging",
-        HeadsetPower.Charged => "Fully charged",
-        _ => "On battery",
+        on = IsOn,
+        hasBattery = HasBattery,
+        battery = BatteryPercent,
+        power = Power switch
+        {
+            HeadsetPower.Charging => "Charging",
+            HeadsetPower.Charged => "Fully charged",
+            _ => "On battery",
+        },
+        hasSpeaker = HasSpeaker,
+        volume = Volume,
+        muted = Muted,
+        hasMic = HasMic,
+        micVolume = MicVolume,
+        micMuted = MicMuted,
+        hasDsp = HasDsp,
+        eqEnabled = EqEnabled,
+        eqPreset = EqPreset?.Label,
+        eqPresets = Presets.Select(p => p.Label),
+        eqMin = CMediaHeadset.EqMinDb,
+        eqMax = CMediaHeadset.EqMaxDb,
+        bands = Bands.Select(b => new { label = b.Label, gain = b.Gain }),
+        effects = SoundEffects.Select(e => new { label = e.Label, on = e.IsOn }),
+        micEffects = MicEffects.Select(e => new { label = e.Label, on = e.IsOn }),
     };
+
+    public override void Set(string key, JsonElement value)
+    {
+        switch (key)
+        {
+            case "volume": Volume = Math.Clamp(value.GetInt32(), 0, 100); break;
+            case "muted": Muted = value.GetBoolean(); break;
+            case "micVolume": MicVolume = Math.Clamp(value.GetInt32(), 0, 100); break;
+            case "micMuted": MicMuted = value.GetBoolean(); break;
+            case "eqEnabled": EqEnabled = value.GetBoolean(); break;
+            case "eqPreset": EqPreset = Presets.First(p => p.Label == value.GetString()); break;
+            case "band":
+                Bands[value.GetProperty("index").GetInt32()].Gain =
+                    Math.Clamp(value.GetProperty("gain").GetInt32(), CMediaHeadset.EqMinDb, CMediaHeadset.EqMaxDb);
+                break;
+            case "effect": SoundEffects[value.GetProperty("index").GetInt32()].IsOn = value.GetProperty("on").GetBoolean(); break;
+            case "micEffect": MicEffects[value.GetProperty("index").GetInt32()].IsOn = value.GetProperty("on").GetBoolean(); break;
+            default: throw new InvalidOperationException($"unknown headset setting {key}");
+        }
+    }
 
     protected override async Task LoadCoreAsync()
     {
         // Re-read on every load so a colour picked in MCHOSE HUB shows up the next time the flyout opens.
-        if (McHoseHeadsetSkins.Find(Name) is { } skin) ShowSkin(skin.Name, skin.Swatch, "Headsets", skin.Image);
-        else ClearSkin();
+        var skin = McHoseHeadsetSkins.Find(Name);
+        ShowSkin(skin?.Name, skin?.Swatch);
         RefreshBatteryInBackground();
 
         if (_headset.Speaker is { } s && await EndpointAudio.GetAsync(s.Id) is { } sl)

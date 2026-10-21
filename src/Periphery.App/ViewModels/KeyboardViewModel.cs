@@ -1,10 +1,7 @@
 using System.Globalization;
-using System.Windows.Media;
+using System.Text.Json;
 using Color = System.Windows.Media.Color;
-using Brush = System.Windows.Media.Brush;
-using Brushes = System.Windows.Media.Brushes;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using Periphery.Core.Keyboard;
 using static Periphery.Core.Keyboard.EvisionConfig;
 
@@ -31,8 +28,6 @@ public sealed partial class KeyboardViewModel(EvisionKeyboard keyboard) : Device
     [ObservableProperty] public partial bool WasdSwap { get; set; }
     [ObservableProperty] public partial Option<int>? Polling { get; set; }
 
-    public Brush ColorBrush => TryParseColor(ColorHex) is { } c ? new SolidColorBrush(c) : Brushes.Transparent;
-
     /// <summary>
     /// The effects ATK HUB offers, plus the board's current one if it isn't among them (some boards boot into
     /// a mode ATK never lists; keep it selectable so opening the panel doesn't change it).
@@ -45,6 +40,39 @@ public sealed partial class KeyboardViewModel(EvisionKeyboard keyboard) : Device
                 ? $"{i} · {name}"
                 : $"{i} · Unlisted (not in ATK HUB)"))
             .ToList();
+
+    protected override object SettingsSnapshot() => new
+    {
+        effect = Effect?.Value,
+        effectOptions = EffectOptions,
+        brightness = Brightness,
+        speed = Speed,
+        rainbow = Rainbow,
+        reverse = ReverseDirection,
+        color = ColorHex,
+        swatches = Swatches,
+        winLock = WinLock,
+        wasdSwap = WasdSwap,
+        polling = Polling?.Value,
+        pollingOptions = PollingOptions,
+    };
+
+    public override void Set(string key, JsonElement value)
+    {
+        switch (key)
+        {
+            case "effect": Effect = EffectOptions.First(o => o.Value == value.GetInt32()); break;
+            case "brightness": Brightness = Math.Clamp(value.GetInt32(), 0, 4); break;
+            case "speed": Speed = Math.Clamp(value.GetInt32(), 0, 4); break;
+            case "rainbow": Rainbow = value.GetBoolean(); break;
+            case "reverse": ReverseDirection = value.GetBoolean(); break;
+            case "color": PickColor(TryParseColor(value.GetString()) ?? throw new FormatException("not a #RRGGBB colour")); break;
+            case "winLock": WinLock = value.GetBoolean(); break;
+            case "wasdSwap": WasdSwap = value.GetBoolean(); break;
+            case "polling": Polling = PollingOptions.First(o => o.Value == value.GetInt32()); break;
+            default: throw new InvalidOperationException($"unknown keyboard setting {key}");
+        }
+    }
 
     protected override async Task LoadCoreAsync()
     {
@@ -100,7 +128,6 @@ public sealed partial class KeyboardViewModel(EvisionKeyboard keyboard) : Device
 
     partial void OnColorHexChanged(string value)
     {
-        OnPropertyChanged(nameof(ColorBrush));
         if (TryParseColor(value) is not { } color) return;
         Update(c =>
         {
@@ -110,11 +137,11 @@ public sealed partial class KeyboardViewModel(EvisionKeyboard keyboard) : Device
         }, "color", debounce: true);
     }
 
-    [RelayCommand]
-    void PickSwatch(string hex)
+    /// <summary>Picking a colour turns rainbow off, or the colour wouldn't show.</summary>
+    void PickColor(Color color)
     {
         Rainbow = false;
-        ColorHex = hex;
+        ColorHex = $"#{color.R:X2}{color.G:X2}{color.B:X2}";
     }
 
     static Color? TryParseColor(string? hex)

@@ -24,6 +24,8 @@ sealed class TrayIcon : IDisposable
         menu.Items.Add(startup);
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Exit", null, (_, _) => exit());
+        // The flyout's settings can flip it too.
+        menu.Opening += (_, _) => startup.Checked = StartupRegistration.IsEnabled;
 
         _icon = new Forms.NotifyIcon
         {
