@@ -78,10 +78,12 @@ public partial class FlyoutWindow : Window
         Motion.Stagger(Cards(DeviceContent), distance, durationMs, staggerMs, startMs);
     }
 
+    static readonly string[] CardStyleKeys = ["Hero", "Tile", "Card"];
+
     /// <summary>The visible top-level cards, tiles and hero blocks under <paramref name="root"/>, in order.</summary>
     static IEnumerable<UIElement> Cards(DependencyObject root)
     {
-        var styles = new[] { "Hero", "Tile", "Card" }.Select(Application.Current.FindResource).ToHashSet();
+        var styles = CardStyleKeys.Select(Application.Current.FindResource).ToHashSet();
         return Walk(root);
 
         IEnumerable<UIElement> Walk(DependencyObject parent)

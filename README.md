@@ -26,6 +26,13 @@ Left-click the tray icon to open the flyout, right-click for *Start with Windows
 Headset DSP features load C-Media's `osConfLib.dll` from the MCHOSE HUB install (it isn't
 redistributed here). Without MCHOSE HUB the headset still gets Windows volume controls.
 
+## Checks
+
+Warnings fail the build. `Directory.Build.props` turns on nullable analysis, the
+`latest-recommended` .NET analyzers and the code-style rules in `.editorconfig`, so
+`dotnet build` and `dotnet test` run every check CI runs. `global.json` pins the SDK so the
+analyzer set matches CI.
+
 ## Layout
 
 - `src/Periphery.Core` — protocols (`Mouse/`, `Keyboard/`, `Headset/`) and `DeviceManager`
