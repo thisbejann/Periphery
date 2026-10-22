@@ -5,8 +5,8 @@ description: Drive the real Periphery Windows tray app (flyout + tray icon) agai
 
 # Verify Periphery
 
-Periphery is a WPF tray app: a notification-area icon plus a flyout with one tab per detected
-device. You drive the flyout through UI Automation, read the hardware back with `Periphery.Diag`,
+Periphery is a WPF tray app: a notification-area icon plus a flyout, a web page in WebView2
+showing a 3D desk with one card per detected device. You drive the flyout through UI Automation, read the hardware back with `Periphery.Diag`,
 and save screenshots/GIFs for every check. Everything you change on a device you put back.
 
 The feature map in [`features/`](features/README.md) is the recipe for each user-facing feature;
@@ -25,7 +25,7 @@ Run everything from the repo root with `S=.claude/skills/verify-periphery/script
 
 `launch` stops any Periphery already running (the app is single-instance, so two can't coexist),
 remembers its path for cleanup, starts yours, and returns only once the flyout is up and has
-finished its first scan. It prints `ready: pid=…` and one `tab:` line per device. No devices
+finished its first scan. It prints `ready: pid=…` and one `tab:` line per device it can open. No devices
 needs no setup: the app has no data dir; devices are whatever is plugged in.
 
 ## Doctor
@@ -44,7 +44,9 @@ the full list. Controls are found by the exact row label before them (`Polling r
 `Rescan devices and reload`). Common moves:
 
 - `ui.ps1 show` bring the flyout back (it hides on focus loss); run it before each step.
-- `ui.ps1 tab "A9 Air"` select a device tab; `ui.ps1 dump` list every element with its index and state.
+- `ui.ps1 tab "A9 Air"` open a device and its All settings panel, where every setting is a labelled row;
+  `ui.ps1 dump` list every element with its index and state. `ui.ps1 invoke Back` closes the panel and
+  shows the device's cards on the desk (e.g. `Brightness up`).
 - `ui.ps1 select "Polling rate" "1000 Hz"`, `ui.ps1 toggle "Lock Windows key" on`, `ui.ps1 slide Brightness 2`.
 - `ui.ps1 typeat <index> 1625` for unlabelled boxes (DPI stages); look the index up in a `dump` in the same command.
 - `ui.ps1 tray left|right`, `ui.ps1 menu "Rescan devices"`, `ui.ps1 tooltip` for the tray icon.
@@ -90,7 +92,8 @@ Proof standards:
 All in `scripts/`:
 
 - `session.ps1 launch|doctor|cleanup` — above.
-- `ui.ps1` — flyout and tray driver (UI Automation, plus real mouse clicks for the tray icon).
+- `ui.ps1` — flyout and tray driver: finds controls through UI Automation, presses buttons with real
+  clicks, and sets sliders and text through UIA.
 - `capture.py shot|record` — needs Python with Pillow.
 - `mouse-state` (C# project): `dotnet run --project $S/mouse-state -- save <json>` /
   `-- restore <json>` snapshot the mouse's settings and write them back. Both wait until the
@@ -108,6 +111,15 @@ All in `scripts/`:
 - The flyout hides whenever it loses focus, and UIA can't see a hidden flyout ("null-valued
   expression" errors). `ui.ps1 show` brings it back without stealing focus; don't click other
   windows between an action and its screenshot.
+- **A UIA Invoke or Toggle on the page hides the flyout:** focus leaves it. `ui.ps1` clicks buttons
+  for real and re-shows the flyout after setting a slider, list or text box, so its commands chain.
+  Other UIA clients (your own scripts) need the same care.
+- **The page redraws a control when the app echoes a change**, so `ui.ps1` may print `(redrawn…)`
+  instead of the new state. Diag is the proof anyway.
+- **Rendering and page state** (frame rate, `visibilityState`, a screenshot of the canvas alone) are
+  easiest over the DevTools protocol: set `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9229`
+  in the shell that runs `session.ps1 launch`. A connected DevTools client keeps WebView2 from
+  suspending, so disconnect before measuring memory while hidden.
 - The tray menu only opens when the flyout is hidden (`key "{ESC}"` first). Esc sent after a
   combo has closed hides the flyout.
 - New builds often land in the hidden-icons overflow; `ui.ps1 tray` handles both places.

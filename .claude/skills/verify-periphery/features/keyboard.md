@@ -26,7 +26,7 @@ Preconditions:
 - The keyboard tab exists and Diag prints an `effect=` line for it.
 
 - **Effect.** `ui show; ui tab "RGB Keyboard"; ui select Effect Breathing; diag`. Diag's `effect=` changes to Breathing's number (5).
-- **Brightness.** `ui show; ui tab "RGB Keyboard"; ui slide Brightness 2; diag`, then `ui show; ui invoke "Brightness up"; diag`. `brightness=` reads 2 then 3. Restore with `ui show; ui slide Brightness <baseline>`.
+- **Brightness.** `ui show; ui tab "RGB Keyboard"; ui slide Brightness 2; diag`, then `ui show; ui invoke Back; ui invoke "Brightness up"; diag` (the card on the desk). `brightness=` reads 2 then 3. Restore with `ui show; ui slide Brightness <baseline>`.
 - **Colour.** `ui type "Hex" "#FF8800"; diag`. `color=#FF8800`. Then pick a swatch with `ui dump` / `ui press <index>` and read back again.
 - **Win-lock and WASD.** `ui toggle "Lock Windows key"; diag` and `ui toggle "Swap WASD and arrows"; diag`. `winLock=` and `wasdSwap=` flip.
 - **Debounce race.** `ui slidetoggle Brightness "Lock Windows key" 1; diag`. Diag shows **both** the new brightness and the flipped `winLock=`.
@@ -35,5 +35,5 @@ Preconditions:
 ## Gotchas
 
 - Whether the LEDs actually change needs eyes on the keyboard: BLOCKED — needs human unless the user confirms.
-- The row label for the hex box is `Hex`; `ui type` matches the TextBlock before it exactly.
+- The row label for the hex box is `Hex`; `ui type` matches the label before it.
 - Effect numbers are firmware specific; compare against the baseline dump, not a fixed table.
