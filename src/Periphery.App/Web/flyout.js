@@ -67,7 +67,7 @@ const more = () => `<button class="co" data-all><small>More</small><div class="r
 
 function cardsHTML() {
   if (view === 'home') return DEVICES.map(k => { const d = slot(k);
-    return `<button class="co home ${d ? '' : 'off'}" data-open="${k}" data-anchor="${k}" ${d ? '' : 'disabled'} aria-label="${NAMES[k]}: ${esc(statusOf(d))}">`
+    return `<button class="co home ${d ? '' : 'off'}" data-open="${k}" data-anchor="${k}" ${d ? `title="${esc(d.name)}"` : 'disabled'} aria-label="${NAMES[k]}: ${esc(statusOf(d))}">`
       + `<small>${NAMES[k]}</small><div class="r"><b>${esc(statusOf(d))}</b>${ICON[k]}</div></button>`; }).join('');
   const d = current(), s = d.settings;
   if (!s) return card(view, 'Detected', '<em>Periphery can see this device but doesn\'t know its protocol, so there are no settings.</em>', { cls: 'wide' });
@@ -197,6 +197,8 @@ function render() {
   root.dataset.mode = mode;
   root.classList.toggle('pop', !!pop);
   root.classList.toggle('nolabels', home && !app.prefs.labels);
+  // Hidden cards stay in the DOM for the fade; inert keeps them out of reach of clicks, Tab and screen readers.
+  cos.inert = !!pop || (home && !app.prefs.labels);
 
   engine.setScene(sceneState());
   engine.setMode(mode);
@@ -208,7 +210,7 @@ function render() {
   popEl.classList.toggle('all', pop === 'all');
   const cardHTML = cardsHTML();
   if (cardHTML !== drawn.cards) { redraw(cos, cardHTML); drawn.cards = cardHTML; }
-  cap.innerHTML = home ? (app.devices.length ? '' : '<b>No devices yet</b>Plug one in or press refresh.')
+  cap.innerHTML = home ? (app.devices.length || app.scanning ? '' : '<b>No devices yet</b>Plug one in or press refresh.')
     : `<b>${esc(d.name)}</b>${esc(d.detail)}${d.status ? `<span class="warn">${esc(d.status)}</span>` : ''}`;
   layout(mode, home);
 }

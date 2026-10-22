@@ -77,7 +77,6 @@ input.num:disabled { opacity: .45; }
 .leaders .hot .ring { stroke: #fff; fill: rgba(255,255,255,.2); }
 .cos { position: absolute; inset: 0; pointer-events: none; transition: opacity .3s; }
 .vbx.pop .cos, .vbx.pop .leaders, .vbx.nolabels .cos, .vbx.nolabels .leaders { opacity: 0; }
-.vbx.pop .cos *, .vbx.nolabels .cos * { pointer-events: none !important; }
 .co { position: absolute; display: block; width: 164px; border-radius: 14px; padding: 7px 10px 8px; text-align: left; pointer-events: auto; font-size: 12px;
   background: rgba(13,20,36,.8); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px var(--stroke), 0 6px 18px rgba(0,0,0,.35); }
 .co:hover { box-shadow: inset 0 0 0 1px rgba(125,178,255,.6), 0 6px 18px rgba(0,0,0,.35); }

@@ -473,9 +473,10 @@ export function createEngine() {
     shell(live.hsShell.color, sc.headset?.hex, '#E8ECF2');
     live.micLed.color.set(sc.headset?.micMuted ? 0xff4d4d : 0x4ade80);
     live.hsRing.color.set(0x7db2ff).multiplyScalar(0.15 + 0.85 * (sc.headset?.volume ?? 0) / 100);
-    // hover rim, and dim for unfocused or disconnected devices
+    // hover rim, and dim for unfocused or disconnected devices; the open device keeps its softer rim under the
+    // pointer, so the keys being tapped stay readable
     const a = 1 - Math.exp(-dt * 10); rimMoving = false;
-    for (const d of DEVICES) { const U = devU[d], rg = d === hover ? 0.9 : d === focus ? 0.35 : 0, dg = (focus && d !== focus) || !sc[d] ? 1 : 0;
+    for (const d of DEVICES) { const U = devU[d], rg = d === focus ? 0.35 : d === hover ? 0.9 : 0, dg = (focus && d !== focus) || !sc[d] ? 1 : 0;
       for (const [u, g] of [[U.rim, rg], [U.dim, dg]]) { if (Math.abs(g - u.value) > 0.004) { u.value += (g - u.value) * a; rimMoving = true; } else u.value = g; } }
   }
   const rgbAnimated = () => sc.keyboard && fxOf(sc.keyboard) !== 'off' && (sc.keyboard.rainbow || fxOf(sc.keyboard) !== 'static');
@@ -522,7 +523,7 @@ export function createEngine() {
       if (dragging && mode === '3d') { user.az = clamp(down.az - dx * 0.006, -1.1, 1.1); user.el = clamp(down.el + dy * 0.004, -0.4, 0.7); computeGoal(); }
       return; }
     const h = pick(e).dev || null; if (h !== hover) { hover = h; invalidate(); }
-    canvas.style.cursor = hover ? 'pointer' : mode === '3d' ? 'grab' : 'default';
+    canvas.style.cursor = hover && (hover !== focus || focus === 'keyboard') ? 'pointer' : mode === '3d' ? 'grab' : 'default';
   });
   canvas.addEventListener('pointerup', e => {
     if (!down) return; const wasDrag = dragging; down = null; dragging = false; canvas.style.cursor = '';
