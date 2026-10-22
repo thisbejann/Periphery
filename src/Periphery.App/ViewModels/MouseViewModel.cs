@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Periphery.Core.Mouse;
 
@@ -56,14 +57,8 @@ public sealed partial class MouseViewModel : DeviceViewModel
     public ObservableCollection<DpiStageViewModel> Stages { get; } = [];
 
     [ObservableProperty] public partial bool IsOnline { get; set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(BatteryText), nameof(BatteryFraction), nameof(BatteryLow))]
-    public partial int? BatteryPercent { get; set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(BatteryText))] public partial bool Charging { get; set; }
-
-    /// <summary>0–1, drives the width of the battery gauge.</summary>
-    public double BatteryFraction => Math.Clamp((BatteryPercent ?? 0) / 100.0, 0, 1);
-    public bool BatteryLow => BatteryPercent is < 20;
-    public string BatteryText => BatteryPercent is { } p ? $"Battery {p}%{(Charging ? " · charging" : "")}" : "Battery unknown";
+    [ObservableProperty] public partial int? BatteryPercent { get; set; }
+    [ObservableProperty] public partial bool Charging { get; set; }
     [ObservableProperty] public partial string? Firmware { get; set; }
     [ObservableProperty] public partial int PollingHz { get; set; }
     [ObservableProperty] public partial int StageCount { get; set; }
@@ -121,11 +116,55 @@ public sealed partial class MouseViewModel : DeviceViewModel
     /// </summary>
     void ApplySkin()
     {
-        if (AtkMouseSkins.Find(_mouse.Name) is { } skin) ShowSkin(skin.Name, skin.Swatch, "Mice", skin.Image);
-        else ClearSkin();
+        var skin = AtkMouseSkins.Find(_mouse.Name);
+        ShowSkin(skin?.Name, skin?.Swatch);
     }
 
-    public override double PictureAngle => -12;
+    protected override object SettingsSnapshot() => new
+    {
+        online = IsOnline,
+        battery = BatteryPercent,
+        charging = Charging,
+        firmware = Firmware,
+        sensor = SensorName,
+        pollingHz = PollingHz,
+        pollingOptions = PollingOptions.Select(hz => new Option<int>(hz, $"{hz} Hz")),
+        liftOff = LiftOff?.Value,
+        liftOffOptions = LiftOffOptions,
+        debounceMs = DebounceMs,
+        debounceOptions = DebounceOptions.Select(ms => new Option<int>(ms, $"{ms} ms")),
+        sleep = Sleep?.Value,
+        sleepOptions = SleepOptions,
+        motionSync = MotionSync,
+        angleSnapping = AngleSnapping,
+        rippleControl = RippleControl,
+        longDistance = LongDistance,
+        stageCount = StageCount,
+        stageCountOptions = StageCountOptions,
+        activeStage = ActiveStage,
+        stages = Stages.Select(stage => stage.Dpi),
+        canEditDpi = CanEditDpi,
+        dpiHint = DpiHint,
+    };
+
+    public override void Set(string key, JsonElement value)
+    {
+        switch (key)
+        {
+            case "pollingHz": PollingHz = OneOf(PollingOptions, value.GetInt32()); break;
+            case "liftOff": LiftOff = LiftOffOptions.First(o => o.Value == value.GetInt32()); break;
+            case "debounceMs": DebounceMs = OneOf(DebounceOptions, value.GetInt32()); break;
+            case "sleep": Sleep = SleepOptions.First(o => o.Value == value.GetInt32()); break;
+            case "motionSync": MotionSync = value.GetBoolean(); break;
+            case "angleSnapping": AngleSnapping = value.GetBoolean(); break;
+            case "rippleControl": RippleControl = value.GetBoolean(); break;
+            case "longDistance": LongDistance = value.GetBoolean(); break;
+            case "stageCount": StageCount = OneOf(StageCountOptions, value.GetInt32()); break;
+            case "activeStage": ActiveStage = Stages[value.GetInt32()].Index; break;
+            case "stageDpi": Stages[value.GetProperty("index").GetInt32()].Dpi = value.GetProperty("dpi").GetInt32(); break;
+            default: throw new InvalidOperationException($"unknown mouse setting {key}");
+        }
+    }
 
     void RebuildStages()
     {

@@ -17,7 +17,7 @@ public class McHoseHeadsetSkinsTests
     public void Picks_the_checked_colour_for_the_product()
     {
         Assert.Equal("Black Red", McHoseHeadsetSkins.Resolve(Store(1), "MCHOSE V9 PRO")?.Name);
-        Assert.Equal("v9pro-white-silver", McHoseHeadsetSkins.Resolve(Store(0), "mchose v9 pro")?.Image);
+        Assert.Equal("#E4E6EA", McHoseHeadsetSkins.Resolve(Store(0), "mchose v9 pro")?.Swatch);
     }
 
     [Fact]

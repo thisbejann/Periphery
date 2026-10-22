@@ -23,6 +23,10 @@ src\Periphery.App\bin\Debug\net9.0-windows\Periphery.exe
 Left-click the tray icon to open the flyout, right-click for *Start with Windows*, *Rescan* and
 *Exit*. Close the vendor apps first so they don't fight over the device.
 
+The flyout is a live 3D desk: hover a device to highlight it, click it for its settings, and use
+*All settings* for the rest. The gear switches between 3D, Isometric and Strip views and sets the
+frame cap. It runs in the Microsoft Edge WebView2 Runtime, which ships with Windows 11.
+
 Headset DSP features load C-Media's `osConfLib.dll` from the MCHOSE HUB install (it isn't
 redistributed here). Without MCHOSE HUB the headset still gets Windows volume controls.
 
@@ -36,10 +40,10 @@ analyzer set matches CI.
 ## Layout
 
 - `src/Periphery.Core` — protocols (`Mouse/`, `Keyboard/`, `Headset/`) and `DeviceManager`
-- `src/Periphery.App` — WPF tray app
+- `src/Periphery.App` — WPF tray app; the flyout page is `Web/` (three.js r169, vendored)
 - `src/Periphery.Diag` — prints every device's current state; `--rewrite` writes current values
   back unchanged to check write paths
 - `tests/Periphery.Core.Tests` — packet and DPI encoding tests
 - `docs/protocols.md` — what was reverse engineered and how
 
-Logs: `%LOCALAPPDATA%\Periphery\periphery.log`.
+Logs: `%LOCALAPPDATA%\Periphery\periphery.log`. Flyout preferences: `settings.json` in the same folder.

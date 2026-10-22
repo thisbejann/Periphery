@@ -3,27 +3,25 @@ using System.Text.Json;
 namespace Periphery.Core.Headset;
 
 /// <summary>
-/// A headset colourway. <see cref="Image"/> names a product shot bundled with the app (Assets/Headsets/*.png);
-/// <see cref="Swatch"/> is the shell's dominant colour.
+/// A headset colourway. <see cref="Swatch"/> is the shell's dominant colour.
 /// </summary>
-public sealed record HeadsetSkin(string Name, string Swatch, string Image);
+public sealed record HeadsetSkin(string Name, string Swatch);
 
 /// <summary>
 /// The colourway picked for a headset in MCHOSE HUB. Like ATK HUB, it can't read it from the device; it keeps
 /// the choice in files/config/mc_main_store_key.json: each connected product in <c>webIndexList</c> has a
-/// <c>colorList</c> (colour id + CDN picture) and <c>checkIndex</c>, the picked entry. Images are the CDN's
-/// configCenter/assets/img/headset/*.png, cropped.
+/// <c>colorList</c> (colour id + CDN picture) and <c>checkIndex</c>, the picked entry.
 /// </summary>
 public static class McHoseHeadsetSkins
 {
     static readonly Dictionary<string, HeadsetSkin> Skins = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["color-white"] = new("White Silver", "#E4E6EA", "v9pro-white-silver"),
-        ["color-blue-headset"] = new("White Blue", "#5B9BEA", "v9-white-blue"),
-        ["color-red-black"] = new("Black Red", "#D0202A", "v9pro-black-red"),
-        ["color-black"] = new("Black", "#000000", "v9-black"),
-        ["color-red"] = new("Red", "#E0207A", "v9pro-red"),
-        ["color-pink-sea-v9t"] = new("Pink Sea", "#F4AFC8", "v9-pink-sea"),
+        ["color-white"] = new("White Silver", "#E4E6EA"),
+        ["color-blue-headset"] = new("White Blue", "#5B9BEA"),
+        ["color-red-black"] = new("Black Red", "#D0202A"),
+        ["color-black"] = new("Black", "#000000"),
+        ["color-red"] = new("Red", "#E0207A"),
+        ["color-pink-sea-v9t"] = new("Pink Sea", "#F4AFC8"),
     };
 
     static string StorePath => Path.Combine(

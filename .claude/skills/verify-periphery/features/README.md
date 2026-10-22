@@ -20,8 +20,8 @@ this index before driving the app, then use the matching feature file as the rec
   `powershell -NoProfile -ExecutionPolicy Bypass -File $S/ui.ps1`, `diag` means
   `dotnet run --no-build --project src/Periphery.Diag`.
 - Start every step with `ui show`: the flyout hides whenever another window takes focus, and
-  UIA can't drive a hidden flyout. Then select the device tab (`ui tab "<name>"`); `ui dump`
-  once per tab before driving it.
+  UIA can't drive a hidden flyout. Then open the device (`ui tab "<name>"`, which opens its All
+  settings panel); `ui dump` once per device before driving it.
 - Find controls by their row label or button name, never by coordinates. Use dump indexes only
   for unlabelled controls (DPI stage boxes, EQ bands), looked up in the same command.
 - Every device change is restored through the flyout before the feature is done.

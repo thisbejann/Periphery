@@ -1,17 +1,13 @@
-using System.Windows.Media;
-using Color = System.Windows.Media.Color;
-using ColorConverter = System.Windows.Media.ColorConverter;
-using System.Windows.Media.Imaging;
+using System.Text.Json;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using Periphery.Core;
 using Periphery.Core.Devices;
 using Periphery.Core.Hid;
 
 namespace Periphery.App.ViewModels;
 
-/// <summary>Base for a device tab: load/apply plumbing, status line, and change suppression while loading.</summary>
+/// <summary>Base for a device panel: load/apply plumbing, status line, and change suppression while loading.</summary>
 public abstract partial class DeviceViewModel(Peripheral device) : ObservableObject
 {
     readonly Dictionary<string, DispatcherTimer> _debouncers = [];
@@ -22,66 +18,51 @@ public abstract partial class DeviceViewModel(Peripheral device) : ObservableObj
     public string Detail => Device.Detail;
     public PeripheralKind Kind => Device.Kind;
 
-    public string Glyph => Kind switch
-    {
-        PeripheralKind.Mouse => "",
-        PeripheralKind.Keyboard => "",
-        _ => "",
-    };
-
-    /// <summary>Short text under the tab icon, e.g. battery level.</summary>
+    /// <summary>Short status for the home view and the tray tooltip, e.g. battery level.</summary>
     [ObservableProperty] public partial string? Badge { get; set; }
     [ObservableProperty] public partial string? Status { get; set; }
     [ObservableProperty] public partial bool IsBusy { get; set; }
     [ObservableProperty] public partial bool IsLoaded { get; set; }
 
-    /// <summary>Product shot for the header, when we ship one for this model and colourway.</summary>
-    [ObservableProperty] public partial ImageSource? Picture { get; set; }
     /// <summary>The colourway's name, e.g. "Phantom Orange".</summary>
     [ObservableProperty] public partial string? Finish { get; set; }
-    /// <summary>The device's own colour; the light behind it in the header takes this hue.</summary>
-    [ObservableProperty] public partial Color Tint { get; set; } = AccentTint;
-    /// <summary>Tilt of the product shot in the header; mice are posed at an angle, headsets upright.</summary>
-    public virtual double PictureAngle => 0;
+    /// <summary>The colourway's swatch as #RRGGBB; the 3D model takes this colour.</summary>
+    [ObservableProperty] public partial string? Swatch { get; set; }
 
-    static readonly Color AccentTint = Color.FromRgb(0x3B, 0x82, 0xF6);
-
-    /// <summary>
-    /// Shows a colourway in the header: its name, its picture from Assets/<paramref name="folder"/>/ (or none),
-    /// and its swatch as the light's colour.
-    /// </summary>
-    protected void ShowSkin(string name, string swatch, string folder, string? image)
+    /// <summary>Shows the colourway the vendor app reports, or none.</summary>
+    protected void ShowSkin(string? name, string? swatch)
     {
         Finish = name;
-        Picture = image is not null ? LoadPicture($"{folder}/{image}") : null;
-        var colour = (Color)ColorConverter.ConvertFromString(swatch);
-        // Black, white and silver shells would cast a grey or white glow; keep the accent blue for those.
-        int max = Math.Max(colour.R, Math.Max(colour.G, colour.B)), min = Math.Min(colour.R, Math.Min(colour.G, colour.B));
-        Tint = max - min > 60 ? colour : AccentTint;
+        Swatch = swatch;
     }
 
-    /// <summary>Back to the generic header, for when the vendor app no longer reports a colourway we know.</summary>
-    protected void ClearSkin()
+    /// <summary>What the flyout page shows for this device; <c>settings</c> is null for devices without them.</summary>
+    public object Snapshot() => new
     {
-        Finish = null;
-        Picture = null;
-        Tint = AccentTint;
-    }
+        id = Id,
+        kind = Kind.ToString().ToLowerInvariant(),
+        name = Name,
+        detail = Detail,
+        badge = Badge,
+        status = Status,
+        busy = IsBusy,
+        loaded = IsLoaded,
+        finish = Finish is null ? null : new { name = Finish, hex = Swatch },
+        settings = SettingsSnapshot(),
+    };
 
-    static readonly Dictionary<string, ImageSource> Pictures = [];
+    protected virtual object? SettingsSnapshot() => null;
 
-    static ImageSource LoadPicture(string path)
-    {
-        if (Pictures.TryGetValue(path, out var cached)) return cached;
-        var bitmap = new BitmapImage(new Uri($"pack://application:,,,/Assets/{path}.png"));
-        bitmap.Freeze();
-        return Pictures[path] = bitmap;
-    }
+    /// <summary>Applies a change from the page. <paramref name="key"/> names a field of <see cref="SettingsSnapshot"/>.</summary>
+    public virtual void Set(string key, JsonElement value) => throw new InvalidOperationException($"{Name} has no settings");
+
+    /// <summary>Guards a value from the page against the options this device offers.</summary>
+    protected static T OneOf<T>(IEnumerable<T> options, T value) =>
+        options.Contains(value) ? value : throw new InvalidOperationException($"{value} isn't one of the options");
 
     /// <summary>True while values are being populated from the device; setters must not write back.</summary>
     protected bool Loading { get; private set; }
 
-    [RelayCommand]
     public async Task LoadAsync()
     {
         if (IsBusy) return;

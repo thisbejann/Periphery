@@ -1,35 +1,128 @@
 using System.ComponentModel;
+using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Automation;
-using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Input;
-using System.Windows.Media;
+using System.Windows.Interop;
 using System.Windows.Threading;
+using Microsoft.Web.WebView2.Core;
 using Periphery.App.ViewModels;
+using Periphery.Core;
 
 namespace Periphery.App;
 
-/// <summary>Borderless panel anchored above the notification area; hides when it loses focus.</summary>
+/// <summary>
+/// Borderless panel anchored above the notification area; hides when it loses focus. Its content is the
+/// page in Web/ (the 3D desk and every device panel) in WebView2, talking to the view models through
+/// <see cref="FlyoutBridge"/>. The page loads at startup and stays loaded while hidden, so opening is
+/// instant; hidden, the page gets no animation frames and draws nothing, and a few seconds later WebView2
+/// is suspended so Windows can reclaim its memory.
+/// </summary>
 public partial class FlyoutWindow : Window
 {
+    const string Host = "periphery.example";
+    const string Origin = $"https://{Host}/";
+    const int Gap = 12;
+
     readonly MainViewModel _main;
+    readonly FlyoutBridge _bridge;
+    readonly DispatcherTimer _suspend = new() { Interval = TimeSpan.FromSeconds(5) };
     long _hiddenAt;
-    Rect _indicatorTarget = Rect.Empty;
+    bool _warming;
 
     public FlyoutWindow(MainViewModel main)
     {
         InitializeComponent();
         _main = main;
-        DataContext = main;
-        main.PropertyChanged += (_, e) =>
+        _bridge = new FlyoutBridge(main, Post, HideFlyout);
+        Web.DefaultBackgroundColor = System.Drawing.Color.FromArgb(0x0C, 0x13, 0x22);
+        SourceInitialized += (_, _) => UseRoundCorners();
+        _suspend.Tick += (_, _) => Suspend();
+        // WebView2 only starts once its window is on screen, so show the panel off-screen while it starts;
+        // the page then loads now instead of on the first open.
+        _warming = true;
+        Left = -32000;
+        Show();
+        _ = InitializeWebAsync();
+    }
+
+    async Task InitializeWebAsync()
+    {
+        try
         {
-            if (e.PropertyName != nameof(MainViewModel.Selected)) return;
-            Scroller.ScrollToTop();
-            // Switching devices: the new cards cascade in (quick and short, it happens often).
-            if (IsVisible) Dispatcher.BeginInvoke(() => RevealCards(distance: 6, durationMs: 180, staggerMs: 35), DispatcherPriority.Loaded);
-        };
-        TabList.LayoutUpdated += (_, _) => UpdateTabIndicator();
+            var dataDir = Path.Combine(Path.GetDirectoryName(Log.LogFilePath)!, "WebView2");
+            var environment = await CoreWebView2Environment.CreateAsync(userDataFolder: dataDir);
+            await Web.EnsureCoreWebView2Async(environment);
+            var core = Web.CoreWebView2;
+
+            var settings = core.Settings;
+            settings.AreHostObjectsAllowed = false;
+            settings.AreDefaultScriptDialogsEnabled = false;
+            settings.IsStatusBarEnabled = false;
+            settings.IsZoomControlEnabled = false;
+            settings.IsPinchZoomEnabled = false;
+            settings.IsSwipeNavigationEnabled = false;
+            settings.IsGeneralAutofillEnabled = false;
+            settings.IsPasswordAutosaveEnabled = false;
+#if !DEBUG
+            settings.AreDevToolsEnabled = false;
+            settings.AreDefaultContextMenusEnabled = false;
+            settings.AreBrowserAcceleratorKeysEnabled = false;
+#endif
+
+            core.SetVirtualHostNameToFolderMapping(Host, Path.Combine(AppContext.BaseDirectory, "Web"), CoreWebView2HostResourceAccessKind.Deny);
+            core.NavigationStarting += (_, e) => e.Cancel = !e.Uri.StartsWith(Origin, StringComparison.Ordinal);
+            core.FrameNavigationStarting += (_, e) => e.Cancel = !e.Uri.StartsWith(Origin, StringComparison.Ordinal);
+            core.NewWindowRequested += (_, e) => e.Handled = true;
+            core.WebMessageReceived += (_, e) =>
+            {
+                if (e.Source.StartsWith(Origin, StringComparison.Ordinal)) _bridge.Receive(e.WebMessageAsJson);
+            };
+            core.ProcessFailed += (_, e) =>
+            {
+                Log.Warn($"WebView2 {e.ProcessFailedKind}: {e.Reason}");
+                if (e.ProcessFailedKind is CoreWebView2ProcessFailedKind.RenderProcessExited or CoreWebView2ProcessFailedKind.RenderProcessUnresponsive)
+                    core.Reload();
+            };
+            core.Navigate(Origin + "index.html");
+        }
+        catch (WebView2RuntimeNotFoundException)
+        {
+            ShowFallback("Periphery needs the Microsoft Edge WebView2 Runtime. Install it from microsoft.com/edge/webview2, then restart Periphery.");
+        }
+        catch (Exception ex)
+        {
+            Log.Error("WebView2 failed to start", ex);
+            ShowFallback($"The flyout couldn't start: {ex.Message}");
+        }
+        if (_warming) HideFlyout();
+        _warming = false;
+    }
+
+    void ShowFallback(string message)
+    {
+        Web.Visibility = Visibility.Collapsed;
+        Fallback.Text = message;
+        Fallback.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>A suspended page can't take messages; it gets a fresh snapshot when the flyout opens.</summary>
+    void Post(string json)
+    {
+        if (Web.CoreWebView2 is { IsSuspended: false } core) core.PostWebMessageAsJson(json);
+    }
+
+    async void Suspend()
+    {
+        _suspend.Stop();
+        if (IsVisible || Web.CoreWebView2 is not { IsSuspended: false } core) return;
+        try
+        {
+            await core.TrySuspendAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"WebView2 suspend failed: {ex.Message}");
+        }
     }
 
     /// <summary>True right after a focus-loss hide, so the tray click that caused it doesn't reopen us.</summary>
@@ -37,22 +130,17 @@ public partial class FlyoutWindow : Window
 
     public void ShowFlyout()
     {
-        // The window is 12px larger than the panel on each side (room for the shadow), so its edge
-        // sits flush with the work area and the panel keeps the usual 12px gap.
         var area = SystemParameters.WorkArea;
-        Height = Math.Min(724, area.Height);
-        Left = area.Right - Width;
-        Top = area.Bottom - Height;
+        Height = Math.Min(700, area.Height - 2 * Gap);
+        Left = area.Right - Width - Gap;
+        Top = area.Bottom - Height - Gap;
 
-        bool wasVisible = IsVisible;
+        _warming = false;
+        _suspend.Stop();
         Show();
         Activate();
-        if (!wasVisible)
-        {
-            // Rises out of the taskbar like the system flyouts; then the cards follow just behind it.
-            Motion.Reveal(Panel, distance: 20, durationMs: 300, ease: Motion.EaseDrawer);
-            RevealCards(distance: 8, durationMs: 240, staggerMs: 40, startMs: 60);
-        }
+        Web.Focus();
+        _bridge.Schedule();
         _ = _main.OnShownAsync();
     }
 
@@ -61,6 +149,7 @@ public partial class FlyoutWindow : Window
     {
         _hiddenAt = Environment.TickCount64;
         Hide();
+        _suspend.Start();
     }
 
     /// <summary>Alt+F4 would close the window for good; the tray reuses it, so hide instead.</summary>
@@ -72,87 +161,16 @@ public partial class FlyoutWindow : Window
         HideFlyout();
     }
 
-    void RevealCards(double distance, int durationMs, int staggerMs, int startMs = 0)
-    {
-        DeviceContent.UpdateLayout();
-        Motion.Stagger(Cards(DeviceContent), distance, durationMs, staggerMs, startMs);
-    }
-
-    static readonly string[] CardStyleKeys = ["Hero", "Tile", "Card"];
-
-    /// <summary>The visible top-level cards, tiles and hero blocks under <paramref name="root"/>, in order.</summary>
-    static IEnumerable<UIElement> Cards(DependencyObject root)
-    {
-        var styles = CardStyleKeys.Select(Application.Current.FindResource).ToHashSet();
-        return Walk(root);
-
-        IEnumerable<UIElement> Walk(DependencyObject parent)
-        {
-            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
-            {
-                var child = VisualTreeHelper.GetChild(parent, i);
-                if (child is Border { IsVisible: true } border && border.Style is { } style && styles.Contains(style)) yield return border;
-                else foreach (var nested in Walk(child)) yield return nested;
-            }
-        }
-    }
-
-    /// <summary>Glides the pill behind the tab list to the selected tab whenever its target moves.</summary>
-    void UpdateTabIndicator()
-    {
-        if (TabList.SelectedItem is null || TabList.ItemContainerGenerator.ContainerFromItem(TabList.SelectedItem) is not FrameworkElement tab
-            || !tab.IsVisible)
-        {
-            TabIndicator.Visibility = Visibility.Collapsed;
-            _indicatorTarget = Rect.Empty;
-            return;
-        }
-        var origin = tab.TranslatePoint(new System.Windows.Point(0, 0), (UIElement)TabIndicator.Parent);
-        var target = new Rect(origin.X, origin.Y, tab.ActualWidth, tab.ActualHeight);
-        if (target == _indicatorTarget) return;
-
-        bool firstPlacement = _indicatorTarget.IsEmpty || TabIndicator.Visibility != Visibility.Visible;
-        _indicatorTarget = target;
-        TabIndicator.Visibility = Visibility.Visible;
-        TabIndicator.Height = target.Height;
-        TabIndicator.VerticalAlignment = VerticalAlignment.Top;
-        TabIndicator.Margin = new Thickness(0, target.Y, 0, 0);
-        Motion.Glide(TabIndicator, target.X, target.Width, animate: !firstPlacement && IsVisible);
-    }
-
-    /// <summary>
-    /// The ScrollViewer template's scroll bars give their page-step RepeatButtons no accessible name (and the
-    /// implicit ScrollBar style doesn't reach them), so name the parts here.
-    /// </summary>
-    void OnScrollerLoaded(object sender, RoutedEventArgs e)
-    {
-        var viewer = (ScrollViewer)sender;
-        foreach (var part in new[] { "PART_VerticalScrollBar", "PART_HorizontalScrollBar" })
-        {
-            if (viewer.Template?.FindName(part, viewer) is not ScrollBar bar) continue;
-            bar.ApplyTemplate();
-            bool vertical = bar.Orientation == Orientation.Vertical;
-            AutomationProperties.SetName(bar, vertical ? "Vertical scroll bar" : "Horizontal scroll bar");
-            if (bar.Template?.FindName("PART_Track", bar) is not Track track) continue;
-            if (track.DecreaseRepeatButton is { } d) AutomationProperties.SetName(d, vertical ? "Page up" : "Page left");
-            if (track.IncreaseRepeatButton is { } i) AutomationProperties.SetName(i, vertical ? "Page down" : "Page right");
-            if (track.Thumb is { } thumb) AutomationProperties.SetName(thumb, "Scroll position");
-        }
-    }
-
     void OnDeactivated(object? sender, EventArgs e) => HideFlyout();
 
-    void OnClose(object sender, RoutedEventArgs e) => HideFlyout();
-
-    void OnKeyDown(object sender, KeyEventArgs e)
+    /// <summary>Windows 11 rounds the corners and draws the border; WebView2 can't sit in a transparent window.</summary>
+    void UseRoundCorners()
     {
-        if (e.Key == Key.Escape) HideFlyout();
+        const int DWMWA_WINDOW_CORNER_PREFERENCE = 33, DWMWCP_ROUND = 2;
+        int round = DWMWCP_ROUND;
+        _ = DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref round, sizeof(int));
     }
 
-    /// <summary>Text boxes commit on Enter as well as on focus loss.</summary>
-    void OnCommitOnEnter(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter && sender is TextBox box)
-            box.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
-    }
+    [DllImport("dwmapi.dll")]
+    static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 }

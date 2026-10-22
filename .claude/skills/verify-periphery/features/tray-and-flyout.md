@@ -1,12 +1,12 @@
 # Tray icon and flyout
 
 Periphery lives in the notification area. Left-clicking the icon toggles a flyout above the
-taskbar with one tab per detected device; right-clicking opens a menu to open the flyout, rescan,
+taskbar: a 3D desk with one card per detected device; right-clicking opens a menu to open the flyout, rescan,
 toggle start-up and exit. Starting it a second time only reopens the flyout.
 
 ## Sub-features
 
-- `tray-open` the flyout opens at the bottom-right above the taskbar, one tab per device, with battery/volume badges.
+- `tray-open` the flyout opens at the bottom-right above the taskbar, one card per device, with battery/volume status.
 - `tray-toggle` left click toggles the flyout; clicking the icon while open closes it and does not reopen it.
 - `tray-dismiss` Esc, the `Close` button, clicking elsewhere and Alt+F4 hide the flyout; the tray reopens it.
 - `tray-single` launching the exe again exits the new copy and shows the existing flyout.

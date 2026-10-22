@@ -49,10 +49,13 @@ function Get-Tabs([int]$procId) {
         (New-Object System.Windows.Automation.PropertyCondition($UIA::NameProperty, 'Periphery')))
     $win = $UIA::RootElement.FindFirst($TreeScope::Children, $cond)
     if (-not $win -or $win.Current.IsOffscreen) { return $null }
-    $list = $win.FindFirst($TreeScope::Descendants, (New-Object System.Windows.Automation.PropertyCondition($UIA::NameProperty, 'Devices')))
-    $empty = $win.FindFirst($TreeScope::Descendants, (New-Object System.Windows.Automation.PropertyCondition($UIA::NameProperty, 'No devices yet')))
-    $items = if ($list) { @($list.FindAll($TreeScope::Children, [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.HelpText, $_.Current.Name | Where-Object { $_ } | Select-Object -First 1 }) } else { @() }
-    [pscustomobject]@{ Items = $items; Empty = [bool]($empty -and -not $empty.Current.IsOffscreen) }
+    # The home view has one card per kind ("Mouse: 75%"); a connected device's card has its name as tooltip.
+    $all = @($win.FindAll($TreeScope::Descendants, [System.Windows.Automation.Condition]::TrueCondition))
+    if (-not ($all | Where-Object { $_.Current.Name -match '^(Headset|Keyboard|Mouse): ' })) { return $null }
+    if ($all | Where-Object { $_.Current.Name -eq 'Looking for devices…' }) { return $null }
+    $items = @($all | Where-Object { $_.Current.Name -match '^(Headset|Keyboard|Mouse): ' -and $_.Current.HelpText } | ForEach-Object { $_.Current.HelpText })
+    $empty = $all | Where-Object { $_.Current.Name -eq 'No devices yet' } | Select-Object -First 1
+    [pscustomobject]@{ Items = $items; Empty = [bool]$empty }
 }
 
 switch ($Command) {

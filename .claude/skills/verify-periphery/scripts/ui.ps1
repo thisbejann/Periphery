@@ -3,7 +3,7 @@ Drives the Periphery flyout through UI Automation, plus real mouse input for the
 
   ui.ps1 show                         show the flyout (the app's own ShowFlyout signal) and wait until visible
   ui.ps1 dump                         list every element in the flyout (index, type, name, state)
-  ui.ps1 tab <n|name>                 select device tab n (0-based) or the tab whose tooltip/name matches
+  ui.ps1 tab <n|name>                 open device n (0-based) or the one whose name or kind matches, and its All settings panel
   ui.ps1 select <label> <item>        pick <item> in the ComboBox that follows the row label <label>
   ui.ps1 toggle <label> [on|off]      flip (or force) the switch that follows <label>
   ui.ps1 slide <label> <value>        set the slider that follows <label>
@@ -68,7 +68,9 @@ function Get-All($root) {
 }
 
 function Describe($e) {
+    # The page redraws a control when the app echoes the change back, which retires this element.
     $c = $e.Current
+    if (-not $c.ControlType) { return '(redrawn; dump to see the new state)' }
     $state = ''
     $p = $null
     if ($e.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$p)) { $state = "toggle=$($p.Current.ToggleState)" }
@@ -96,11 +98,31 @@ function Find-AfterLabel($root, [string]$label, [string[]]$types) {
     throw "No $($types -join '/') after label '$label'"
 }
 
+# A real click at the element's centre. The flyout is a web page: a UIA Invoke or Toggle moves focus out of the
+# flyout, which then hides, while a click is what a user does and keeps it open.
+function Click-Element($e) {
+    $r = $e.Current.BoundingRectangle
+    if ($r.Width -le 0) { throw "'$($e.Current.Name)' is not on screen" }
+    [Native]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $false)
+    Start-Sleep -Milliseconds 400
+}
+
+# Setting a value through a UIA pattern (slider, list, text box) also moves focus out and hides the flyout;
+# bring it back so the next command finds it.
+function Show-Again {
+    $w = Get-Flyout
+    if ($w -and -not $w.Current.IsOffscreen) { return }
+    $signal = $null
+    if ([System.Threading.EventWaitHandle]::TryOpenExisting('Periphery.ShowFlyout', [ref]$signal)) { [void]$signal.Set() }
+    Start-Sleep -Milliseconds 500
+}
+
 function Commit-Text($e, [string]$text) {
     $e.SetFocus()
     $e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($text)
     [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
     Start-Sleep -Milliseconds 300
+    Show-Again
     Describe $e
 }
 
@@ -130,6 +152,8 @@ function Find-TrayButton {
     $hit
 }
 
+if ($Command -notin 'show', 'visible', 'tray', 'menu', 'tooltip', 'clickat') { Show-Again }
+
 switch ($Command) {
     'show' {
         # The flyout hides whenever another window takes focus. This is the signal a second launch sends.
@@ -148,39 +172,52 @@ switch ($Command) {
         for ($i = 0; $i -lt $all.Count; $i++) { '{0,3} {1}' -f $i, (Describe $all[$i]) }
     }
     'tab' {
-        $list = (Get-All (Get-Flyout)) | Where-Object { $_.Current.ControlType -eq $CT::List } | Select-Object -First 1
-        $items = @($list.FindAll($TreeScope::Children, [System.Windows.Automation.Condition]::TrueCondition))
-        $item = if ($A -match '^\d+$') { $items[[int]$A] } else { $items | Where-Object { $_.Current.Name -like "*$A*" -or $_.Current.HelpText -like "*$A*" } | Select-Object -First 1 }
-        if (-not $item) { throw "No tab '$A' (have $($items.Count))" }
-        $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
-        Start-Sleep -Milliseconds 800
-        "selected tab $A of $($items.Count)"
+        # Back twice reaches the home view from anywhere (closes a panel, then leaves the device).
+        $root = Get-Flyout
+        $back = (Get-All $root) | Where-Object { $_.Current.ControlType -eq $CT::Button -and $_.Current.Name -eq 'Back' } | Select-Object -First 1
+        1..2 | ForEach-Object { if ($back.Current.BoundingRectangle.Width -gt 0) { Click-Element $back } }
+        # The page's accessibility tree catches up with its DOM a moment later.
+        for ($i = 0; $i -lt 15; $i++) {
+            $cards = @((Get-All $root) | Where-Object { $_.Current.Name -match '^(Headset|Keyboard|Mouse): ' -and $_.Current.IsEnabled })
+            if ($cards.Count) { break }
+            Start-Sleep -Milliseconds 200
+        }
+        $card = if ($A -match '^\d+$') { $cards[[int]$A] } else { $cards | Where-Object { $_.Current.HelpText -like "*$A*" -or $_.Current.Name -like "$A*" } | Select-Object -First 1 }
+        if (-not $card) { throw "No device '$A' (have: $(($cards | ForEach-Object { $_.Current.HelpText }) -join ' | '))" }
+        $name = $card.Current.HelpText
+        Click-Element $card
+        Start-Sleep -Milliseconds 400
+        # Its All settings panel has every setting as a labelled row, like the old tab did.
+        $all = (Get-All $root) | Where-Object { $_.Current.ControlType -eq $CT::Button -and $_.Current.Name -like '*All settings*' } | Select-Object -First 1
+        if ($all) { Click-Element $all }
+        "opened $name$(if ($all) { ' · All settings' } else { ' (no settings panel: asleep, off or unsupported)' })"
     }
     'select' {
+        # The page's lists are native <select>s, whose items UIA can't reach; pick one as a user does: open the
+        # list, type the start of the item (its number for "5 · Breathing"), press Enter.
         $combo = Find-AfterLabel (Get-Flyout) $A @('ComboBox')
-        $combo.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
-        Start-Sleep -Milliseconds 300
-        $items = @($combo.FindAll($TreeScope::Descendants, (New-Object System.Windows.Automation.PropertyCondition($UIA::ControlTypeProperty, $CT::ListItem))))
-        $item = $items | Where-Object { $_.Current.Name -eq $B } | Select-Object -First 1
-        if (-not $item) { $item = $items | Where-Object { $_.Current.Name -like "$B*" } | Select-Object -First 1 }
-        if (-not $item) { throw "No item '$B' in '$A' (have: $(($items | ForEach-Object { $_.Current.Name }) -join ' | '))" }
-        $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
-        $combo.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse()
-        Start-Sleep -Milliseconds 300
-        Describe $combo
+        $typed = if ($B -match '^(\d+) ') { $Matches[1] } else { $B }
+        Click-Element $combo
+        [System.Windows.Forms.SendKeys]::SendWait(($typed -replace '[+^%~(){}\[\]]', '{$0}'))
+        [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+        Start-Sleep -Milliseconds 500
+        Show-Again
+        $now = (Find-AfterLabel (Get-Flyout) $A @('ComboBox')).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value
+        if ($now -notlike "$B*") { throw "'$A' shows '$now' after picking '$B'" }
+        "$A = $now"
     }
     'toggle' {
         $box = Find-AfterLabel (Get-Flyout) $A @('CheckBox', 'Button')
         $t = $box.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
         $want = switch ($B) { 'on' { 'On' } 'off' { 'Off' } default { $null } }
-        if (-not $want -or $t.Current.ToggleState -ne $want) { $t.Toggle() }
-        Start-Sleep -Milliseconds 300
+        if (-not $want -or $t.Current.ToggleState -ne $want) { Click-Element $box }
         Describe $box
     }
     'slide' {
         $s = Find-AfterLabel (Get-Flyout) $A @('Slider')
         $s.GetCurrentPattern([System.Windows.Automation.RangeValuePattern]::Pattern).SetValue([double]$B)
         Start-Sleep -Milliseconds 300
+        Show-Again
         Describe $s
     }
     'slidetoggle' {
@@ -191,6 +228,7 @@ switch ($Command) {
         $s.GetCurrentPattern([System.Windows.Automation.RangeValuePattern]::Pattern).SetValue([double]$C)
         $box.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
         Start-Sleep -Milliseconds 600
+        Show-Again
         Describe $s
         Describe $box
     }
@@ -198,18 +236,14 @@ switch ($Command) {
         $s = (Get-All (Get-Flyout))[[int]$A]
         $s.GetCurrentPattern([System.Windows.Automation.RangeValuePattern]::Pattern).SetValue([double]$B)
         Start-Sleep -Milliseconds 300
+        Show-Again
         Describe $s
     }
     'type' { Commit-Text (Find-AfterLabel (Get-Flyout) $A @('Edit')) $B }
     'typeat' { Commit-Text (Get-All (Get-Flyout))[[int]$A] $B }
     'press' {
         $e = (Get-All (Get-Flyout))[[int]$A]
-        $p = $null
-        if ($e.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$p)) { $p.Select() }
-        elseif ($e.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$p)) { $p.Toggle() }
-        elseif ($e.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$p)) { $p.Invoke() }
-        else { throw "Element $A has no press pattern" }
-        Start-Sleep -Milliseconds 300
+        Click-Element $e
         Describe $e
     }
     'invoke' {
@@ -217,14 +251,8 @@ switch ($Command) {
             $_.Current.ControlType -eq $CT::Button -and ($_.Current.Name -eq $A -or $_.Current.HelpText -eq $A)
         } | Select-Object -First 1
         if (-not $btn) { throw "No button '$A'" }
-        # ToggleButtons (e.g. "Mute microphone") expose Toggle, not Invoke.
-        $p = $null
-        if ($btn.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$p)) { $p.Invoke(); "invoked $A" }
-        elseif ($btn.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$p)) {
-            $p.Toggle(); Start-Sleep -Milliseconds 300; "toggled $A -> $($p.Current.ToggleState)"
-        }
-        else { throw "Button '$A' has no Invoke or Toggle pattern" }
-        Start-Sleep -Milliseconds 300
+        Click-Element $btn
+        "clicked $A"
     }
     'key' {
         $w = Get-Flyout
