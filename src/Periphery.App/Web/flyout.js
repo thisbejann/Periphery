@@ -71,7 +71,7 @@ function cardsHTML() {
       + `<small>${NAMES[k]}</small><div class="r"><b>${esc(statusOf(d))}</b>${ICON[k]}</div></button>`; }).join('');
   const d = current(), s = d.settings;
   if (!s) return card(view, 'Detected', '<em>Periphery can see this device but doesn\'t know its protocol, so there are no settings.</em>', { cls: 'wide' });
-  if (!d.loaded) return card(view, d.name, `<b>${d.busy ? 'Reading…' : 'Unavailable'}</b><button class="mini" data-retry title="Retry" aria-label="Retry">⟳</button>`);
+  if (!d.loaded) return card(view, esc(d.name), `<b>${d.busy ? 'Reading…' : 'Unavailable'}</b><button class="mini" data-retry title="Retry" aria-label="Retry">⟳</button>`);
   if (view === 'mouse') return !s.online ? away('mouse.top', 'Mouse', 'Asleep', 'Move it, then retry') : battery('mouse.rear', s.battery, s.charging ? 'charging' : '')
     + (d.finish ? card('mouse.top', 'Colourway', `<b><i class="sk" style="background:${esc(d.finish.hex)}"></i>${esc(d.finish.name)}</b>`, { attrs: 'title="Picked in ATK HUB"' }) : '')
     + choice('mouse.wheel', 'DPI', 'activeStage', s.activeStage, s.stages.map((dpi, i) => ({ value: i, label: `${dpi} DPI · stage ${i + 1}` })))
