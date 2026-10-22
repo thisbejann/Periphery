@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Periphery.Core;
 using Periphery.Core.Mouse;
@@ -14,8 +15,9 @@ if (args.Length < 2 || args[0] is not ("save" or "restore"))
 }
 
 var file = args[1];
-var hours = args.Length > 3 && args[2] == "--hours" ? double.Parse(args[3]) : 3;
+var hours = args.Length > 3 && args[2] == "--hours" ? double.Parse(args[3], CultureInfo.InvariantCulture) : 3;
 var deadline = DateTime.Now.AddHours(hours);
+var indented = new JsonSerializerOptions { WriteIndented = true };
 using var manager = new DeviceManager();
 
 while (DateTime.Now < deadline)
@@ -28,7 +30,7 @@ while (DateTime.Now < deadline)
             if (args[0] == "save")
             {
                 var current = await mouse.ReadSettingsAsync();
-                File.WriteAllText(file, JsonSerializer.Serialize(current, new JsonSerializerOptions { WriteIndented = true }));
+                File.WriteAllText(file, JsonSerializer.Serialize(current, indented));
                 Console.WriteLine($"saved {current}");
                 return 0;
             }

@@ -1,5 +1,4 @@
 using Periphery.Core;
-using Periphery.Core.Devices;
 using Periphery.Core.Headset;
 using Periphery.Core.Keyboard;
 using Periphery.Core.Mouse;
