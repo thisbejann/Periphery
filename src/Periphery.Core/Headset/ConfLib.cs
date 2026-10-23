@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
+using Periphery.Core.Interop;
 
 namespace Periphery.Core.Headset;
 
@@ -12,8 +13,8 @@ public readonly struct ConfLibDevice
 
 /// <summary>
 /// Binding for C-Media's osConfLib.dll as shipped with MCHOSE HUB (signatures recovered from
-/// MCHOSE HUB's koffi declarations). The DLL is not redistributed; it is loaded from the
-/// MCHOSE HUB install, or from next to Periphery.exe if copied there.
+/// MCHOSE HUB's koffi declarations). The DLL is not redistributed; it is loaded only from the
+/// MCHOSE HUB install, and only when Authenticode-signed by C-Media.
 ///
 /// PropertyControl(device, name, void** value, void** extra, op):
 ///   op 0 = get: *value must point to a buffer, receives a wide string ("1", "0.920000").
@@ -24,6 +25,7 @@ public sealed unsafe class ConfLib : IDisposable
     public const int Render = 0, Capture = 1;
     const byte OpGet = 0, OpSet = 1;
     const int BufferChars = 1024;
+    const string Publisher = "C-MEDIA ELECTRONICS INC.";
 
     /// <summary>Driver interface GUID registered by C-Media "BLK2025" headset drivers.</summary>
     public static readonly Guid CMediaInterface = new("19a9eee1-2ae3-44c2-98a1-019324bc0608");
@@ -50,7 +52,7 @@ public sealed unsafe class ConfLib : IDisposable
 
     public static string? FindDll()
     {
-        var candidates = new List<string> { Path.Combine(AppContext.BaseDirectory, "osConfLib.dll") };
+        var candidates = new List<string>();
         foreach (var root in new[] { @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" })
         {
             using var key = Registry.LocalMachine.OpenSubKey(root);
@@ -77,6 +79,11 @@ public sealed unsafe class ConfLib : IDisposable
         if (path is null) return null;
         try
         {
+            if (Authenticode.Verify(path, Publisher) is { } untrusted)
+            {
+                Log.Warn($"Refused to load {path}: {untrusted}");
+                return null;
+            }
             var lib = new ConfLib(NativeLibrary.Load(path));
             var rc = lib._init(CMediaInterface);
             if (rc != 0)

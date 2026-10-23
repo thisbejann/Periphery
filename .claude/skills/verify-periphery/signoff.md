@@ -20,7 +20,7 @@ Run every feature file's recipe. Also: `diag --rewrite` prints `OK, unchanged` f
 
 | ID | Check | How | Pass when |
 |---|---|---|---|
-| S1 | Native DLL search order | `ConfLib.FindDll` tries the exe's folder first. Copy the genuine `osConfLib.dll` next to the exe, rescan, read the log's `Loaded C-Media ConfLib from` line, then **delete the copy**. Also `Get-AuthenticodeSignature` on the MCHOSE DLL | Report what loads from where. Loading an unsigned DLL from the exe's folder ahead of the install is a finding (DLL planting), at least whenever the exe lives in a user-writable folder |
+| S1 | Native DLL search order | Copy the genuine `osConfLib.dll` next to the exe, rescan, read the log's `Loaded C-Media ConfLib from` line and the process's module list, then **delete the copy**. Also `Get-AuthenticodeSignature` on the MCHOSE DLL | The copy next to the exe is ignored and only the MCHOSE HUB install copy (C-Media signed) loads. Any load from the exe's folder is a finding (DLL planting) |
 | S2 | Privilege | `app.manifest` has no `requireAdministrator`; the running process isn't elevated | Runs as the standard user |
 | S3 | No network | `Get-NetTCPConnection` / `Get-NetUDPEndpoint -OwningProcess <pid>` | Empty |
 | S4 | Run key | From `startup-on`: the path is quoted and the value is under HKCU only | Quoted, per-user |
