@@ -8,6 +8,7 @@ sealed class TrayIcon : IDisposable
 {
     readonly Forms.NotifyIcon _icon;
     readonly Icon _image;
+    string _text = "Periphery";
 
     public TrayIcon(MainViewModel main, Action toggleFlyout, Action exit)
     {
@@ -23,11 +24,12 @@ sealed class TrayIcon : IDisposable
         menu.Items.Add("Exit", null, (_, _) => exit());
         // The flyout's settings can flip it too.
         menu.Opening += (_, _) => startup.Checked = StartupRegistration.IsEnabled;
+        TrayMenuRenderer.Apply(menu);
 
         _icon = new Forms.NotifyIcon
         {
             Icon = _image,
-            Text = "Periphery",
+            Text = _text,
             ContextMenuStrip = menu,
             Visible = true,
         };
@@ -35,7 +37,14 @@ sealed class TrayIcon : IDisposable
         {
             if (e.Button == Forms.MouseButtons.Left) toggleFlyout();
         };
-        main.TrayTextChanged += text => _icon.Text = text.Length > 127 ? text[..127] : text;
+        // The shell would draw the tooltip over the open menu.
+        menu.Opening += (_, _) => _icon.Text = "";
+        menu.Closed += (_, _) => _icon.Text = _text;
+        main.TrayTextChanged += text =>
+        {
+            _text = text.Length > 127 ? text[..127] : text;
+            if (!menu.Visible) _icon.Text = _text;
+        };
     }
 
     /// <summary>The app logo, at the size the notification area draws (rendered from Themes/Logo.xaml by tools/make-icon.ps1).</summary>
