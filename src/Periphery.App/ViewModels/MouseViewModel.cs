@@ -194,61 +194,72 @@ public sealed partial class MouseViewModel : DeviceViewModel
             stage.Dpi = snapped; // re-enters with the snapped value
             return;
         }
-        _rawStages[stage.Index] = CompxDpi.Encode(_mouse.Sensor, snapped);
+        int index = stage.Index;
+        var before = _rawStages[index];
+        _rawStages[index] = CompxDpi.Encode(_mouse.Sensor, snapped);
         var stages = _rawStages.ToArray();
-        ApplyDebounced("dpi", () => _mouse.SetStagesAsync(stages), "DPI", 400);
+        ApplyDebounced("dpi", () => _mouse.SetStagesAsync(stages), "DPI", () =>
+        {
+            _rawStages[index] = before;
+            RebuildStages();
+        }, 400);
     }
 
-    partial void OnPollingHzChanged(int value) => ApplyRateAndStages();
+    partial void OnPollingHzChanged(int oldValue, int newValue) => ApplyRateAndStages(() => PollingHz = oldValue);
 
-    partial void OnStageCountChanged(int value)
+    partial void OnStageCountChanged(int oldValue, int newValue)
     {
         if (Loading) return;
-        ActiveStage = Math.Min(ActiveStage, value - 1);
+        ActiveStage = Math.Min(ActiveStage, newValue - 1);
         RebuildStages();
-        ApplyRateAndStages();
+        ApplyRateAndStages(() =>
+        {
+            StageCount = oldValue;
+            RebuildStages();
+        });
     }
 
-    partial void OnActiveStageChanged(int value)
+    partial void OnActiveStageChanged(int oldValue, int newValue)
     {
-        foreach (var stage in Stages) stage.IsActive = stage.Index == value;
-        ApplyRateAndStages();
+        foreach (var stage in Stages) stage.IsActive = stage.Index == newValue;
+        ApplyRateAndStages(() => ActiveStage = oldValue);
     }
 
-    void ApplyRateAndStages()
+    void ApplyRateAndStages(Action undo)
     {
         if (Loading || StageCount == 0) return;
         int hz = PollingHz, count = StageCount, active = ActiveStage;
-        Apply(() => _mouse.SetRateAndStagesAsync(hz, count, active), "polling rate / DPI stage");
+        Apply(() => _mouse.SetRateAndStagesAsync(hz, count, active), "polling rate / DPI stage", undo);
     }
 
-    partial void OnDebounceMsChanged(int value) => ApplyFunction();
-    partial void OnMotionSyncChanged(bool value) => ApplyFunction();
-    partial void OnAngleSnappingChanged(bool value) => ApplyFunction();
-    partial void OnRippleControlChanged(bool value) => ApplyFunction();
+    partial void OnDebounceMsChanged(int oldValue, int newValue) => ApplyFunction(() => DebounceMs = oldValue);
+    partial void OnMotionSyncChanged(bool oldValue, bool newValue) => ApplyFunction(() => MotionSync = oldValue);
+    partial void OnAngleSnappingChanged(bool oldValue, bool newValue) => ApplyFunction(() => AngleSnapping = oldValue);
+    partial void OnRippleControlChanged(bool oldValue, bool newValue) => ApplyFunction(() => RippleControl = oldValue);
 
-    partial void OnSleepChanged(Option<int>? value)
+    partial void OnSleepChanged(Option<int>? oldValue, Option<int>? newValue)
     {
-        ApplyFunction();
-        if (value is null) return;
+        ApplyFunction(() => Sleep = oldValue);
+        if (newValue is null) return;
         bool enabled = _sensorSleepEnabled;
         byte mode = _sensorMode;
         // ATK HUB writes the same timeout to the sensor-sleep block.
-        Apply(() => _mouse.SetPerformanceAsync(enabled, value.Value, mode), "sleep time");
+        Apply(() => _mouse.SetPerformanceAsync(enabled, newValue.Value, mode), "sleep time", () => Sleep = oldValue);
     }
 
-    void ApplyFunction()
+    void ApplyFunction(Action undo)
     {
         if (Loading || Sleep is null) return;
         int debounce = DebounceMs, sleep = Sleep.Value;
         bool sync = MotionSync, snap = AngleSnapping, ripple = RippleControl;
-        Apply(() => _mouse.SetFunctionAsync(debounce, sync, sleep, snap, ripple), "sensor settings");
+        Apply(() => _mouse.SetFunctionAsync(debounce, sync, sleep, snap, ripple), "sensor settings", undo);
     }
 
-    partial void OnLiftOffChanged(Option<int>? value)
+    partial void OnLiftOffChanged(Option<int>? oldValue, Option<int>? newValue)
     {
-        if (value is not null) Apply(() => _mouse.SetLiftOffAsync((byte)value.Value), "lift-off distance");
+        if (newValue is not null) Apply(() => _mouse.SetLiftOffAsync((byte)newValue.Value), "lift-off distance", () => LiftOff = oldValue);
     }
 
-    partial void OnLongDistanceChanged(bool value) => Apply(() => _mouse.SetLongDistanceAsync(value), "long-distance mode");
+    partial void OnLongDistanceChanged(bool oldValue, bool newValue) =>
+        Apply(() => _mouse.SetLongDistanceAsync(newValue), "long-distance mode", () => LongDistance = oldValue);
 }

@@ -89,7 +89,7 @@ public abstract partial class DeviceViewModel(Peripheral device) : ObservableObj
     protected abstract Task LoadCoreAsync();
 
     /// <summary>Runs a device write unless values are being loaded; reports failures in <see cref="Status"/>.</summary>
-    protected async void Apply(Func<Task> write, string what)
+    protected async void Apply(Func<Task> write, string what, Action undo)
     {
         if (Loading) return;
         try
@@ -101,11 +101,26 @@ public abstract partial class DeviceViewModel(Peripheral device) : ObservableObj
         {
             Status = $"Couldn't apply {what}: {Describe(ex)}";
             Log.Warn($"Apply {what} on {Name}: {ex}");
+            UndoWithoutWriting(undo);
+        }
+    }
+
+    void UndoWithoutWriting(Action undo)
+    {
+        bool loading = Loading;
+        Loading = true;
+        try
+        {
+            undo();
+        }
+        finally
+        {
+            Loading = loading;
         }
     }
 
     /// <summary>Like <see cref="Apply"/> but coalesces rapid changes (slider drags) per key.</summary>
-    protected void ApplyDebounced(string key, Func<Task> write, string what, int delayMs = 250)
+    protected void ApplyDebounced(string key, Func<Task> write, string what, Action undo, int delayMs = 250)
     {
         if (Loading) return;
         if (!_debouncers.TryGetValue(key, out var timer))
@@ -113,8 +128,9 @@ public abstract partial class DeviceViewModel(Peripheral device) : ObservableObj
             timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(delayMs) };
             _debouncers[key] = timer;
         }
+        var undoBurst = timer.IsEnabled ? undo + ((PendingWrite)timer.Tag!).Undo : undo;
         timer.Stop();
-        timer.Tag = (write, what);
+        timer.Tag = new PendingWrite(write, what, undoBurst);
         timer.Tick -= OnDebounceTick;
         timer.Tick += OnDebounceTick;
         timer.Start();
@@ -124,9 +140,11 @@ public abstract partial class DeviceViewModel(Peripheral device) : ObservableObj
     {
         var timer = (DispatcherTimer)sender!;
         timer.Stop();
-        var (write, what) = ((Func<Task>, string))timer.Tag!;
-        Apply(write, what);
+        var (write, what, undo) = (PendingWrite)timer.Tag!;
+        Apply(write, what, undo);
     }
+
+    sealed record PendingWrite(Func<Task> Write, string What, Action Undo);
 
     protected static string Describe(Exception ex) => ex switch
     {
