@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Periphery.Core.Mouse;
 
@@ -19,11 +20,14 @@ public static class AtkMouseCatalog
     {
         using var stream = typeof(AtkMouseCatalog).Assembly.GetManifestResourceStream("Periphery.Core.atk_mice.json")
             ?? throw new InvalidOperationException("atk_mice.json resource missing");
-        var raw = JsonSerializer.Deserialize<Dictionary<string, Entry>>(stream) ?? [];
+        var raw = JsonSerializer.Deserialize(stream, AtkMouseJson.Default.DictionaryStringEntry) ?? [];
         return raw.ToDictionary(
             kv => kv.Key,
             kv => new AtkMouseModel(kv.Value.name, Enum.TryParse<MouseSensor>(kv.Value.sensor, out var s) ? s : MouseSensor.Unknown));
     }
 
-    sealed record Entry(string name, string? sensor);
+    internal sealed record Entry(string name, string? sensor);
 }
+
+[JsonSerializable(typeof(Dictionary<string, AtkMouseCatalog.Entry>))]
+sealed partial class AtkMouseJson : JsonSerializerContext;
