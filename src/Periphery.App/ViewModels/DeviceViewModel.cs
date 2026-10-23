@@ -11,6 +11,7 @@ namespace Periphery.App.ViewModels;
 public abstract partial class DeviceViewModel(Peripheral device) : ObservableObject
 {
     readonly Dictionary<string, DispatcherTimer> _debouncers = [];
+    readonly WriteRollback _rollback = new();
 
     public Peripheral Device { get; } = device;
     public string Id => Device.Id;
@@ -92,17 +93,21 @@ public abstract partial class DeviceViewModel(Peripheral device) : ObservableObj
     protected async void Apply(Func<Task> write, string what, Action undo)
     {
         if (Loading) return;
+        int pending = _rollback.Begin(what);
+        Action? rollback;
         try
         {
             await write();
-            Status = null;
+            rollback = _rollback.Succeeded(what, pending);
+            if (rollback is null) Status = null;
         }
         catch (Exception ex)
         {
             Status = $"Couldn't apply {what}: {Describe(ex)}";
             Log.Warn($"Apply {what} on {Name}: {ex}");
-            UndoWithoutWriting(undo);
+            rollback = _rollback.Failed(what, pending, undo);
         }
+        if (rollback is not null) UndoWithoutWriting(rollback);
     }
 
     void UndoWithoutWriting(Action undo)
