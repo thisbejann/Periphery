@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Periphery.Core.Keyboard;
 using Periphery.Core.Mouse;
 
@@ -103,6 +104,30 @@ public class CompxDpiTests
     public void Catalog_knows_the_A9_Air()
     {
         Assert.Equal(new AtkMouseModel("ATK A9 Air", MouseSensor.PAW3950Ultra), AtkMouseCatalog.Find(1, 21));
+    }
+
+    [Fact]
+    public void Catalog_resolves_every_entry_in_atk_mice_json()
+    {
+        using var stream = typeof(AtkMouseCatalog).Assembly.GetManifestResourceStream("Periphery.Core.atk_mice.json")!;
+        using var doc = JsonDocument.Parse(stream);
+
+        var entries = doc.RootElement.EnumerateObject().ToList();
+        Assert.Equal(103, entries.Count);
+        foreach (var entry in entries)
+        {
+            var ids = entry.Name.Split(',').Select(byte.Parse).ToArray();
+            var expected = new AtkMouseModel(
+                entry.Value.GetProperty("name").GetString()!,
+                Enum.Parse<MouseSensor>(entry.Value.GetProperty("sensor").GetString()!));
+            Assert.Equal(expected, AtkMouseCatalog.Find(ids[0], ids[1]));
+        }
+    }
+
+    [Fact]
+    public void Catalog_returns_null_for_an_unknown_mouse()
+    {
+        Assert.Null(AtkMouseCatalog.Find(0, 0));
     }
 }
 
