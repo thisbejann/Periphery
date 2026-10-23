@@ -30,6 +30,7 @@ public static unsafe class Authenticode
                 var status = WinVerifyTrust(-1, &action, &data);
                 if (status != 0) return $"signature not trusted (WinVerifyTrust 0x{status:X8})";
                 var signer = WTHelperGetProvSignerFromChain(WTHelperProvDataFromStateData(data.StateData), 0, false, 0);
+                if (signer is null || signer->CertChainLength == 0 || signer->CertChain is null) return "no signer certificate";
                 using var cert = new X509Certificate2(signer->CertChain[0].Cert);
                 var name = cert.GetNameInfo(X509NameType.SimpleName, false);
                 return name == publisher ? null : $"signed by \"{name}\", expected \"{publisher}\"";

@@ -77,13 +77,13 @@ public sealed unsafe class ConfLib : IDisposable
     {
         var path = FindDll();
         if (path is null) return null;
-        if (Authenticode.Verify(path, Publisher) is { } untrusted)
-        {
-            Log.Warn($"Refused to load {path}: {untrusted}");
-            return null;
-        }
         try
         {
+            if (Authenticode.Verify(path, Publisher) is { } untrusted)
+            {
+                Log.Warn($"Refused to load {path}: {untrusted}");
+                return null;
+            }
             var lib = new ConfLib(NativeLibrary.Load(path));
             var rc = lib._init(CMediaInterface);
             if (rc != 0)
