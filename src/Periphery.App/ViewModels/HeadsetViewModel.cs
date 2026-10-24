@@ -197,7 +197,7 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
     partial void OnMutedChanged(bool oldValue, bool newValue)
     {
         UpdateBadge();
-        if (_headset.Speaker is { } s) Apply(() => EndpointAudio.SetMuteAsync(s.Id, newValue), "mute", () => Muted = oldValue);
+        if (_headset.Speaker is { } s) Apply("mute", () => EndpointAudio.SetMuteAsync(s.Id, newValue), "mute", () => Muted = oldValue);
     }
 
     partial void OnMicVolumeChanged(int oldValue, int newValue)
@@ -208,13 +208,14 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
 
     partial void OnMicMutedChanged(bool oldValue, bool newValue)
     {
-        if (_headset.Mic is { } m) Apply(() => EndpointAudio.SetMuteAsync(m.Id, newValue), "mic mute", () => MicMuted = oldValue);
+        if (_headset.Mic is { } m) Apply("micMute", () => EndpointAudio.SetMuteAsync(m.Id, newValue), "mic mute", () => MicMuted = oldValue);
     }
 
     partial void OnEqEnabledChanged(bool oldValue, bool newValue)
     {
         if (_cmedia is { } c)
-            Apply(() => c.SetToggleAsync(CMediaHeadset.EqEnabled, CMediaTarget.Speaker, newValue), "EQ", () => EqEnabled = oldValue);
+            Apply($"{CMediaTarget.Speaker}/{CMediaHeadset.EqEnabled}",
+                () => c.SetToggleAsync(CMediaHeadset.EqEnabled, CMediaTarget.Speaker, newValue), "EQ", () => EqEnabled = oldValue);
     }
 
     partial void OnEqPresetChanged(Option<int[]>? value)
@@ -239,6 +240,6 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
         if (_cmedia is not { } c) return;
         var t = effect.Toggle;
         bool on = effect.IsOn;
-        Apply(() => c.SetToggleAsync(t.Property, t.Target, on), t.Label, () => effect.IsOn = wasOn);
+        Apply($"{t.Target}/{t.Property}", () => c.SetToggleAsync(t.Property, t.Target, on), t.Label, () => effect.IsOn = wasOn);
     }
 }

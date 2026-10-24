@@ -114,8 +114,8 @@ public sealed partial class KeyboardViewModel(EvisionKeyboard keyboard) : Device
                 if (before[i] != after[i]) config[i] = before[i];
             Show(config);
         }
-        if (debounce) ApplyDebounced(what, () => keyboard.WriteConfigAsync(config.Clone()), what, RevertOwnBytes);
-        else Apply(() => keyboard.WriteConfigAsync(after), what, RevertOwnBytes);
+        if (debounce) ApplyDebounced("config", () => keyboard.WriteConfigAsync(config.Clone()), what, RevertOwnBytes);
+        else Apply("config", () => keyboard.WriteConfigAsync(after), what, RevertOwnBytes);
     }
 
     partial void OnEffectChanged(Option<int>? value)

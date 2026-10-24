@@ -1,8 +1,13 @@
 namespace Periphery.Core;
 
-public sealed class WriteRollback
+/// <summary>
+/// Runs device writes and undoes the failed ones in the UI. Writes are grouped by target, the state one write
+/// sends in full, so a newer success of a target overwrites every older write of it on the device.
+/// </summary>
+public sealed class WriteRollback(Action<string, Exception> failed, Action cleared)
 {
-    readonly Dictionary<string, Writes> _keys = [];
+    readonly Dictionary<string, Writes> _targets = [];
+    string? _errorTarget;
 
     sealed class Writes
     {
@@ -10,36 +15,38 @@ public sealed class WriteRollback
         public readonly SortedList<int, Action> Failed = [];
     }
 
-    public int Begin(string key)
+    /// <summary>
+    /// Runs <paramref name="write"/> and reports a failure as <paramref name="what"/>. Once every write of
+    /// <paramref name="target"/> settles, undoes the failures newer than the newest success, newest first;
+    /// with nothing to undo, clears the error if this target reported the last one.
+    /// </summary>
+    public async Task RunAsync(string target, string what, Func<Task> write, Action undo)
     {
-        if (!_keys.TryGetValue(key, out var writes)) _keys[key] = writes = new();
+        if (!_targets.TryGetValue(target, out var writes)) _targets[target] = writes = new();
         writes.Pending++;
-        return ++writes.Started;
-    }
+        int id = ++writes.Started;
+        try
+        {
+            await write();
+            writes.NewestSucceeded = Math.Max(writes.NewestSucceeded, id);
+        }
+        catch (Exception ex)
+        {
+            writes.Failed[id] = undo;
+            _errorTarget = target;
+            failed(what, ex);
+        }
 
-    /// <summary>Returns the undo to run now, or null when nothing needs undoing yet.</summary>
-    public Action? Succeeded(string key, int write)
-    {
-        var writes = _keys[key];
-        writes.NewestSucceeded = Math.Max(writes.NewestSucceeded, write);
-        return Settle(key, writes);
-    }
-
-    /// <summary>Returns the undo to run now, or null while other writes of <paramref name="key"/> are pending.</summary>
-    public Action? Failed(string key, int write, Action undo)
-    {
-        var writes = _keys[key];
-        writes.Failed[write] = undo;
-        return Settle(key, writes);
-    }
-
-    Action? Settle(string key, Writes writes)
-    {
-        if (--writes.Pending > 0) return null;
-        _keys.Remove(key);
+        if (--writes.Pending > 0) return;
+        _targets.Remove(target);
         Action? rollback = null;
-        foreach (var (write, undo) in writes.Failed)
-            if (write > writes.NewestSucceeded) rollback = undo + rollback;
-        return rollback;
+        foreach (var (failure, undoFailure) in writes.Failed)
+            if (failure > writes.NewestSucceeded) rollback = undoFailure + rollback;
+        if (rollback is not null) rollback();
+        else if (_errorTarget is null || _errorTarget == target)
+        {
+            _errorTarget = null;
+            cleared();
+        }
     }
 }

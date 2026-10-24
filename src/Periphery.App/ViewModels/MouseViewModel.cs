@@ -229,7 +229,7 @@ public sealed partial class MouseViewModel : DeviceViewModel
     {
         if (Loading || StageCount == 0) return;
         int hz = PollingHz, count = StageCount, active = ActiveStage;
-        Apply(() => _mouse.SetRateAndStagesAsync(hz, count, active), "polling rate / DPI stage", undo);
+        Apply("rateAndStages", () => _mouse.SetRateAndStagesAsync(hz, count, active), "polling rate / DPI stage", undo);
     }
 
     partial void OnDebounceMsChanged(int oldValue, int newValue) => ApplyFunction(() => DebounceMs = oldValue);
@@ -237,29 +237,30 @@ public sealed partial class MouseViewModel : DeviceViewModel
     partial void OnAngleSnappingChanged(bool oldValue, bool newValue) => ApplyFunction(() => AngleSnapping = oldValue);
     partial void OnRippleControlChanged(bool oldValue, bool newValue) => ApplyFunction(() => RippleControl = oldValue);
 
-    partial void OnSleepChanged(Option<int>? oldValue, Option<int>? newValue)
-    {
-        ApplyFunction(() => Sleep = oldValue);
-        if (newValue is null) return;
-        bool enabled = _sensorSleepEnabled;
-        byte mode = _sensorMode;
-        // ATK HUB writes the same timeout to the sensor-sleep block.
-        Apply(() => _mouse.SetPerformanceAsync(enabled, newValue.Value, mode), "sleep time", () => Sleep = oldValue);
-    }
+    partial void OnSleepChanged(Option<int>? oldValue, Option<int>? newValue) => ApplyFunction(() => Sleep = oldValue);
 
+    /// <summary>
+    /// ATK HUB writes the sleep time to the sensor-sleep block too, so each write sends both blocks
+    /// and a failure can't leave them disagreeing about it.
+    /// </summary>
     void ApplyFunction(Action undo)
     {
         if (Loading || Sleep is null) return;
         int debounce = DebounceMs, sleep = Sleep.Value;
-        bool sync = MotionSync, snap = AngleSnapping, ripple = RippleControl;
-        Apply(() => _mouse.SetFunctionAsync(debounce, sync, sleep, snap, ripple), "sensor settings", undo);
+        bool sync = MotionSync, snap = AngleSnapping, ripple = RippleControl, sensorSleep = _sensorSleepEnabled;
+        byte mode = _sensorMode;
+        Apply("function", async () =>
+        {
+            await _mouse.SetFunctionAsync(debounce, sync, sleep, snap, ripple);
+            await _mouse.SetPerformanceAsync(sensorSleep, sleep, mode);
+        }, "sensor settings", undo);
     }
 
     partial void OnLiftOffChanged(Option<int>? oldValue, Option<int>? newValue)
     {
-        if (newValue is not null) Apply(() => _mouse.SetLiftOffAsync((byte)newValue.Value), "lift-off distance", () => LiftOff = oldValue);
+        if (newValue is not null) Apply("liftOff", () => _mouse.SetLiftOffAsync((byte)newValue.Value), "lift-off distance", () => LiftOff = oldValue);
     }
 
     partial void OnLongDistanceChanged(bool oldValue, bool newValue) =>
-        Apply(() => _mouse.SetLongDistanceAsync(newValue), "long-distance mode", () => LongDistance = oldValue);
+        Apply("longDistance", () => _mouse.SetLongDistanceAsync(newValue), "long-distance mode", () => LongDistance = oldValue);
 }
