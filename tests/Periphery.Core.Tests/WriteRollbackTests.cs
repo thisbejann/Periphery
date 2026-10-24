@@ -141,6 +141,17 @@ public class WriteRollbackTests
     }
 
     [Fact]
+    public async Task An_older_failure_that_settles_after_a_newer_success_clears_its_error()
+    {
+        var first = Change(30);
+        var second = Change(40);
+        await Succeed(second);
+        await Fail(first);
+
+        Assert.Null(_error);
+    }
+
+    [Fact]
     public async Task A_success_does_not_clear_the_error_of_another_target()
     {
         await Fail(Change(2, "mute"));
