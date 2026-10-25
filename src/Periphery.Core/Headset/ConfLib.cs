@@ -145,7 +145,8 @@ public sealed unsafe class ConfLib : IDisposable
 
     public static string ReadTerminated(ReadOnlySpan<char> buffer)
     {
-        fixed (char* p = buffer) return new string(p);
+        var end = buffer.IndexOf('\0');
+        return new string(end < 0 ? buffer : buffer[..end]);
     }
 
     public int? GetInt(ConfLibDevice device, string property) =>
