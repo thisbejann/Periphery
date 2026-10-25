@@ -79,7 +79,6 @@ public sealed partial class MouseViewModel : DeviceViewModel
         if (!status.Online || status.Settings is not { } s)
         {
             Badge = "asleep";
-            Status = "Mouse is asleep or out of range. Move it, then press refresh.";
             return;
         }
 
