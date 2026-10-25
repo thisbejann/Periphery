@@ -126,29 +126,32 @@ function Commit-Text($e, [string]$text) {
     Describe $e
 }
 
+function Find-ShellButton([string]$hostClass, [string]$automationId, [string]$namePattern) {
+    $host_ = $UIA::RootElement.FindFirst($TreeScope::Children,
+        (New-Object System.Windows.Automation.PropertyCondition($UIA::ClassNameProperty, $hostClass)))
+    if (-not $host_) { return }
+    $cond = New-Object System.Windows.Automation.AndCondition(
+        (New-Object System.Windows.Automation.PropertyCondition($UIA::ControlTypeProperty, $CT::Button)),
+        (New-Object System.Windows.Automation.PropertyCondition($UIA::AutomationIdProperty, $automationId)))
+    $host_.FindAll($TreeScope::Descendants, $cond) | Where-Object { $_.Current.Name -like $namePattern } | Select-Object -First 1
+}
+
+# Notification-area icons carry AutomationId NotifyItemIcon, in the taskbar and in the hidden-icons flyout.
+# Taskbar buttons ("Periphery - 1 running window") share the name, so never match on the name alone.
 function Find-TrayButton {
-    # Searches the taskbar and, if it's open, the hidden-icons overflow window.
-    $buttonCond = New-Object System.Windows.Automation.PropertyCondition($UIA::ControlTypeProperty, $CT::Button)
-    foreach ($class in 'Shell_TrayWnd', 'TopLevelWindowForOverflowXamlIsland') {
-        $host_ = $UIA::RootElement.FindFirst($TreeScope::Children,
-            (New-Object System.Windows.Automation.PropertyCondition($UIA::ClassNameProperty, $class)))
-        if (-not $host_) { continue }
-        $hit = $host_.FindAll($TreeScope::Descendants, $buttonCond) | Where-Object { $_.Current.Name -like 'Periphery*' } | Select-Object -First 1
-        if ($hit -and -not $hit.Current.IsOffscreen) { return $hit }
-    }
-    $tray = $UIA::RootElement.FindFirst($TreeScope::Children,
-        (New-Object System.Windows.Automation.PropertyCondition($UIA::ClassNameProperty, 'Shell_TrayWnd')))
-    $buttons = $tray.FindAll($TreeScope::Descendants, $buttonCond)
-    # Not pinned and overflow closed: open the overflow ("Show hidden icons") and look there.
-    $chevron = $buttons | Where-Object { $_.Current.Name -like '*hidden icons*' } | Select-Object -First 1
-    if (-not $chevron) { throw 'Periphery tray icon not found' }
+    $overflow = 'TopLevelWindowForOverflowXamlIsland', 'NotifyItemIcon', 'Periphery*'
+    $hit = Find-ShellButton 'Shell_TrayWnd' 'NotifyItemIcon' 'Periphery*'
+    if (-not $hit) { $hit = Find-ShellButton @overflow }
+    if ($hit) { return $hit }
+    $chevron = Find-ShellButton 'Shell_TrayWnd' 'SystemTrayIcon' '*Hidden Icons*'
+    if (-not $chevron) { throw 'Periphery tray icon is not in the notification area, and there is no "Show Hidden Icons" button' }
     $r = $chevron.Current.BoundingRectangle
     [Native]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $false)
-    Start-Sleep -Milliseconds 700
-    $hit = $UIA::RootElement.FindAll($TreeScope::Descendants,
-        (New-Object System.Windows.Automation.PropertyCondition($UIA::ControlTypeProperty, $CT::Button))) |
-        Where-Object { $_.Current.Name -like 'Periphery*' } | Select-Object -First 1
-    if (-not $hit) { throw 'Periphery tray icon not found in overflow either' }
+    for ($i = 0; $i -lt 10 -and -not $hit; $i++) {
+        Start-Sleep -Milliseconds 200
+        $hit = Find-ShellButton @overflow
+    }
+    if (-not $hit) { throw 'Periphery tray icon is in neither the notification area nor the hidden-icons flyout. Is Periphery running?' }
     $hit
 }
 
