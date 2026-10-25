@@ -136,7 +136,6 @@ function Find-ShellButton([string]$hostClass, [string]$automationId, [string]$na
     $host_.FindAll($TreeScope::Descendants, $cond) | Where-Object { $_.Current.Name -like $namePattern } | Select-Object -First 1
 }
 
-# Notification-area icons carry AutomationId NotifyItemIcon, in the taskbar and in the hidden-icons flyout.
 # Taskbar buttons ("Periphery - 1 running window") share the name, so never match on the name alone.
 function Find-TrayButton {
     $overflow = 'TopLevelWindowForOverflowXamlIsland', 'NotifyItemIcon', 'Periphery*'
