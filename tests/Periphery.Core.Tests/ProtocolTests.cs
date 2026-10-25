@@ -131,6 +131,48 @@ public class CompxDpiTests
     }
 }
 
+public class CompxLiftOffTests
+{
+    [Fact]
+    public void PAW3950_Ultra_offers_every_level_of_ATK_HUBs_slider()
+    {
+        var levels = CompxLiftOff.Levels(MouseSensor.PAW3950Ultra);
+
+        Assert.Equal(Enumerable.Range(1, 11).Select(n => (byte)n), levels.Select(l => l.Value));
+        Assert.Equal("0.7 mm", levels[0].Label);
+        Assert.Equal("1.0 mm", levels.Single(l => l.Value == 4).Label);
+        Assert.Equal("1.7 mm", levels[^1].Label);
+    }
+
+    [Fact]
+    public void PAW3950_adds_0_7_mm_to_the_1_and_2_mm_levels()
+    {
+        Assert.Equal([(3, "0.7 mm"), (1, "1 mm"), (2, "2 mm")], CompxLiftOff.Levels(MouseSensor.PAW3950));
+    }
+
+    [Fact]
+    public void Other_sensors_offer_1_and_2_mm()
+    {
+        Assert.Equal([(1, "1 mm"), (2, "2 mm")], CompxLiftOff.Levels(MouseSensor.PAW3395));
+    }
+}
+
+public class KeyboardCatalogTests
+{
+    [Fact]
+    public void Names_the_FEKER_IK75_from_its_generic_product_string()
+    {
+        Assert.Equal("FEKER IK75", KeyboardCatalog.Find(0x320F, 0x5055, "RGB Keyboard"));
+    }
+
+    [Fact]
+    public void Leaves_other_boards_on_the_shared_product_id_alone()
+    {
+        Assert.Null(KeyboardCatalog.Find(0x320F, 0x5055, "ATK V75X"));
+        Assert.Null(KeyboardCatalog.Find(0x320F, 0x5055, null));
+    }
+}
+
 public class EvisionProtocolTests
 {
     [Fact]

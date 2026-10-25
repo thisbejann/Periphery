@@ -30,7 +30,15 @@ public sealed class EvisionKeyboard : Peripheral
 
     public override string Id { get; }
     public override PeripheralKind Kind => PeripheralKind.Keyboard;
-    public override string Name => _channel.Device.GetProductName();
+    public override string Name
+    {
+        get
+        {
+            var device = _channel.Device;
+            var product = device.GetProductName();
+            return KeyboardCatalog.Find(device.VendorID, device.ProductID, product) ?? product;
+        }
+    }
     public override string Detail => "EVision protocol · wired";
 
     public static bool IsCandidate(HidDevice device)

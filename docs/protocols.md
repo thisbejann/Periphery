@@ -32,7 +32,7 @@ EEPROM values are stored as `(value, 0x55 - value)` pairs:
 | Addr | Contents |
 |---|---|
 | 0 | report rate code (1=1k, 2=500, 4=250, 8=125, 16=2k, 32=4k, 64=8k), stage count, active stage |
-| 10 | lift-off |
+| 10 | lift-off: PAW3950 Ultra 1–11 = 0.7–1.7 mm in 0.1 mm steps; other sensors 1 = 1 mm, 2 = 2 mm, 3 = 0.7 mm (PAW3950 only) |
 | 12/20/28/36 | DPI stages, two per block as `x, y, ex, 0x55-(x+y+ex)` |
 | 169 | debounce ms, motion sync, LED-off ÷10 s, angle snapping, ripple control |
 | 181 | sensor sleep enabled, sensor sleep ÷10 s, sensor mode |
@@ -113,4 +113,3 @@ renderer is remote); not yet confirmed by changing the colour in MCHOSE HUB.
 - Keyboard effect numbering: names come from ATK's list for EVision boards (1–20 and 29 in ATK HUB's
   `main/app.asar`). This keyboard reports effect 21, which ATK never offers and names nowhere, so it is
   shown as "Unlisted" and only kept in the list while it's the current effect.
-- Lift-off value 4 on the A9 Air is outside ATK's documented options (1 mm, 2 mm, 0.7 mm).

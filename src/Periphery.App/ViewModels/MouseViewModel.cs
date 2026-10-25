@@ -38,9 +38,7 @@ public sealed partial class MouseViewModel : DeviceViewModel
         _mouse = mouse;
         var (min, max) = CompxDpi.Range(mouse.Sensor);
         DpiHint = CanEditDpi ? $"{min}–{max} DPI" : "DPI editing not supported for this sensor";
-        LiftOffOptions = mouse.Sensor == MouseSensor.PAW3950
-            ? [new(3, "0.7 mm"), new(1, "1 mm"), new(2, "2 mm")]
-            : [new(1, "1 mm"), new(2, "2 mm")];
+        LiftOffOptions = [.. CompxLiftOff.Levels(mouse.Sensor).Select(l => new Option<int>(l.Value, l.Label))];
     }
 
     public bool CanEditDpi => CompxDpi.CanEncode(_mouse.Sensor);
