@@ -144,14 +144,17 @@ function Find-TrayButton {
     if (-not $hit) { $hit = Find-ShellButton @overflow }
     if ($hit) { return $hit }
     $chevron = Find-ShellButton 'Shell_TrayWnd' 'SystemTrayIcon' '*Hidden Icons*'
-    if (-not $chevron) { throw 'Periphery tray icon is not in the notification area, and there is no "Show Hidden Icons" button' }
+    if (-not $chevron) { throw 'No Periphery icon and no "Show Hidden Icons" button in the taskbar. Is a full-screen app hiding it?' }
     $r = $chevron.Current.BoundingRectangle
     [Native]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $false)
     for ($i = 0; $i -lt 10 -and -not $hit; $i++) {
         Start-Sleep -Milliseconds 200
         $hit = Find-ShellButton @overflow
     }
-    if (-not $hit) { throw 'Periphery tray icon is in neither the notification area nor the hidden-icons flyout. Is Periphery running?' }
+    if (-not $hit) {
+        [Native]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $false)
+        throw 'Periphery tray icon is in neither the notification area nor the hidden-icons flyout. Is Periphery running?'
+    }
     $hit
 }
 
