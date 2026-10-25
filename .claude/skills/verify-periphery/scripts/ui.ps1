@@ -133,7 +133,7 @@ function Find-ShellButton([string]$hostClass, [string]$automationId, [string]$na
     $cond = New-Object System.Windows.Automation.AndCondition(
         (New-Object System.Windows.Automation.PropertyCondition($UIA::ControlTypeProperty, $CT::Button)),
         (New-Object System.Windows.Automation.PropertyCondition($UIA::AutomationIdProperty, $automationId)))
-    $host_.FindAll($TreeScope::Descendants, $cond) | Where-Object { $_.Current.Name -like $namePattern } | Select-Object -First 1
+    $host_.FindAll($TreeScope::Descendants, $cond) | Where-Object { $_.Current.Name -like $namePattern -and -not $_.Current.IsOffscreen } | Select-Object -First 1
 }
 
 # Taskbar buttons ("Periphery - 1 running window") share the name, so never match on the name alone.
