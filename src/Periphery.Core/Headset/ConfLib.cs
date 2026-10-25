@@ -132,7 +132,7 @@ public sealed unsafe class ConfLib : IDisposable
                 fixed (char* name = property)
                 {
                     var rc = _propertyControl(device, name, &valueSlot, &extraSlot, OpGet);
-                    return rc == 0 ? new string(buffer) : null;
+                    return rc == 0 ? ReadTerminated(new ReadOnlySpan<char>(buffer, BufferChars)) : null;
                 }
             }
             finally
@@ -141,6 +141,12 @@ public sealed unsafe class ConfLib : IDisposable
                 NativeMemory.Free(extra);
             }
         }
+    }
+
+    public static string ReadTerminated(ReadOnlySpan<char> buffer)
+    {
+        var end = buffer.IndexOf('\0');
+        return new string(end < 0 ? buffer : buffer[..end]);
     }
 
     public int? GetInt(ConfLibDevice device, string property) =>
