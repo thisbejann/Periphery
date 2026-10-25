@@ -46,7 +46,7 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
     readonly ICMediaHeadset? _cmedia;
     bool _applyingPreset;
 
-    public HeadsetViewModel(AudioHeadset headset) : base(headset)
+    public HeadsetViewModel(AudioHeadset headset, TimeProvider time) : base(headset, time)
     {
         _headset = headset;
         _cmedia = headset as ICMediaHeadset;

@@ -1,5 +1,5 @@
 using System.Collections.ObjectModel;
-using System.Windows.Threading;
+using System.Diagnostics.CodeAnalysis;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Periphery.Core;
@@ -13,17 +13,18 @@ namespace Periphery.App.ViewModels;
 public sealed partial class MainViewModel : ObservableObject
 {
     readonly DeviceManager _manager;
-    readonly Dispatcher _dispatcher;
-    readonly DispatcherTimer _batteryTimer;
+    readonly TimeProvider _time;
+    [SuppressMessage("Style", "IDE0052", Justification = "Holds the timer so it isn't collected.")]
+    readonly ITimer _batteryTimer;
 
-    public MainViewModel(DeviceManager manager, Dispatcher dispatcher)
+    /// <summary><paramref name="ui"/> and <paramref name="time"/> run their callbacks on the UI thread.</summary>
+    public MainViewModel(DeviceManager manager, TimeProvider time, SynchronizationContext ui)
     {
         _manager = manager;
-        _dispatcher = dispatcher;
-        _manager.DevicesChanged += (_, _) => _dispatcher.BeginInvoke(Sync);
-        _batteryTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(5) };
-        _batteryTimer.Tick += async (_, _) => await RefreshBatteryBadgesAsync();
-        _batteryTimer.Start();
+        _time = time;
+        _manager.DevicesChanged += (_, _) => ui.Post(_ => Sync(), null);
+        var interval = TimeSpan.FromMinutes(5);
+        _batteryTimer = time.CreateTimer(async _ => await RefreshBatteryBadgesAsync(), null, interval, interval);
     }
 
     public ObservableCollection<DeviceViewModel> Devices { get; } = [];
@@ -104,12 +105,12 @@ public sealed partial class MainViewModel : ObservableObject
         UpdateTrayText();
     }
 
-    static DeviceViewModel Create(Peripheral device) => device switch
+    DeviceViewModel Create(Peripheral device) => device switch
     {
-        CompxMouse m => new MouseViewModel(m, m),
-        EvisionKeyboard k => new KeyboardViewModel(k, k),
-        AudioHeadset h => new HeadsetViewModel(h),
-        _ => new UnsupportedViewModel(device),
+        CompxMouse m => new MouseViewModel(m, m, _time),
+        EvisionKeyboard k => new KeyboardViewModel(k, k, _time),
+        AudioHeadset h => new HeadsetViewModel(h, _time),
+        _ => new UnsupportedViewModel(device, _time),
     };
 
     async Task RefreshBatteryBadgesAsync()

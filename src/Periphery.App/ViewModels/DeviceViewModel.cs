@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Periphery.Core;
 using Periphery.Core.Devices;
@@ -10,12 +9,15 @@ namespace Periphery.App.ViewModels;
 /// <summary>Base for a device panel: load/apply plumbing, status line, and change suppression while loading.</summary>
 public abstract partial class DeviceViewModel : ObservableObject
 {
-    readonly Dictionary<string, DispatcherTimer> _debouncers = [];
+    readonly Dictionary<string, ITimer> _debouncers = [];
+    readonly Dictionary<string, PendingWrite> _pending = [];
+    readonly TimeProvider _time;
     readonly WriteRollback _rollback;
 
-    protected DeviceViewModel(Peripheral device)
+    protected DeviceViewModel(Peripheral device, TimeProvider time)
     {
         Device = device;
+        _time = time;
         _rollback = new(OnWriteFailed, () => Status = null);
     }
 
@@ -108,10 +110,10 @@ public abstract partial class DeviceViewModel : ObservableObject
     protected async void Apply(string target, Func<Task> write, string what, Action undo)
     {
         if (Loading) return;
-        if (_debouncers.TryGetValue(target, out var timer) && timer.IsEnabled)
+        if (_pending.Remove(target, out var pending))
         {
-            timer.Stop();
-            undo += ((PendingWrite)timer.Tag!).Undo;
+            _debouncers[target].Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+            undo += pending.Undo;
         }
         await _rollback.RunAsync(target, what, write, () => UndoWithoutWriting(undo));
     }
@@ -134,28 +136,19 @@ public abstract partial class DeviceViewModel : ObservableObject
     protected void ApplyDebounced(string target, Func<Task> write, string what, Action undo, int delayMs = 250)
     {
         if (Loading) return;
+        if (_pending.Remove(target, out var pending)) undo += pending.Undo;
+        _pending[target] = new PendingWrite(write, what, undo);
         if (!_debouncers.TryGetValue(target, out var timer))
-        {
-            timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(delayMs) };
-            _debouncers[target] = timer;
-        }
-        var undoBurst = timer.IsEnabled ? undo + ((PendingWrite)timer.Tag!).Undo : undo;
-        timer.Stop();
-        timer.Tag = new PendingWrite(target, write, what, undoBurst);
-        timer.Tick -= OnDebounceTick;
-        timer.Tick += OnDebounceTick;
-        timer.Start();
+            _debouncers[target] = timer = _time.CreateTimer(_ => OnDebounceElapsed(target), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        timer.Change(TimeSpan.FromMilliseconds(delayMs), Timeout.InfiniteTimeSpan);
     }
 
-    void OnDebounceTick(object? sender, EventArgs e)
+    void OnDebounceElapsed(string target)
     {
-        var timer = (DispatcherTimer)sender!;
-        timer.Stop();
-        var (target, write, what, undo) = (PendingWrite)timer.Tag!;
-        Apply(target, write, what, undo);
+        if (_pending.Remove(target, out var pending)) Apply(target, pending.Write, pending.What, pending.Undo);
     }
 
-    sealed record PendingWrite(string Target, Func<Task> Write, string What, Action Undo);
+    sealed record PendingWrite(Func<Task> Write, string What, Action Undo);
 
     protected static string Describe(Exception ex) => ex switch
     {
@@ -165,7 +158,7 @@ public abstract partial class DeviceViewModel : ObservableObject
     };
 }
 
-public sealed class UnsupportedViewModel(Peripheral device) : DeviceViewModel(device)
+public sealed class UnsupportedViewModel(Peripheral device, TimeProvider time) : DeviceViewModel(device, time)
 {
     protected override Task LoadCoreAsync() => Task.CompletedTask;
 }

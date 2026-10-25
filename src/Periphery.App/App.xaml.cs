@@ -34,7 +34,7 @@ public partial class App : Application
         Log.Info("Periphery starting");
 
         _devices = new DeviceManager();
-        var main = new MainViewModel(_devices, Dispatcher);
+        var main = new MainViewModel(_devices, new DispatcherTimeProvider(Dispatcher), new DispatcherSynchronizationContext(Dispatcher));
         _flyout = new FlyoutWindow(main);
         _tray = new TrayIcon(main, ToggleFlyout, ExitApp);
 

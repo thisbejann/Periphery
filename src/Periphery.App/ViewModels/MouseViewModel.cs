@@ -34,7 +34,7 @@ public sealed partial class MouseViewModel : DeviceViewModel
     bool _sensorSleepEnabled;
     byte _sensorMode;
 
-    public MouseViewModel(Peripheral device, ICompxMouse mouse) : base(device)
+    public MouseViewModel(Peripheral device, ICompxMouse mouse, TimeProvider time) : base(device, time)
     {
         _mouse = mouse;
         var (min, max) = CompxDpi.Range(mouse.Sensor);
