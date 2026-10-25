@@ -76,8 +76,13 @@ public sealed partial class KeyboardViewModel(EvisionKeyboard keyboard) : Device
 
     protected override async Task LoadCoreAsync()
     {
-        var c = await keyboard.ReadConfigAsync();
-        _config = c;
+        _config = await keyboard.ReadConfigAsync();
+        Show(_config);
+        Badge = null;
+    }
+
+    void Show(EvisionConfig c)
+    {
         EffectOptions = BuildEffects(c[LedMode]);
         OnPropertyChanged(nameof(EffectOptions));
         Effect = EffectOptions.First(o => o.Value == c[LedMode]);
@@ -89,7 +94,6 @@ public sealed partial class KeyboardViewModel(EvisionKeyboard keyboard) : Device
         WinLock = c[EvisionConfig.WinLock] != 0;
         WasdSwap = c[EvisionConfig.WasdSwap] != 0;
         Polling = PollingOptions.ElementAtOrDefault(c[PollingRate]);
-        Badge = null;
     }
 
     /// <summary>
@@ -99,14 +103,19 @@ public sealed partial class KeyboardViewModel(EvisionKeyboard keyboard) : Device
     void Update(Action<EvisionConfig> change, string what, bool debounce = false)
     {
         if (Loading || _config is null) return;
-        change(_config);
         var config = _config;
-        if (debounce) ApplyDebounced(what, () => keyboard.WriteConfigAsync(config.Clone()), what);
-        else
+        var before = config.Clone();
+        change(config);
+        var after = config.Clone();
+        void RevertOwnBytes()
         {
-            var snapshot = config.Clone();
-            Apply(() => keyboard.WriteConfigAsync(snapshot), what);
+            if (config != _config) return;
+            for (int i = 0; i < EvisionProtocol.DataLength; i++)
+                if (before[i] != after[i]) config[i] = before[i];
+            Show(config);
         }
+        if (debounce) ApplyDebounced("config", () => keyboard.WriteConfigAsync(config.Clone()), what, RevertOwnBytes);
+        else Apply("config", () => keyboard.WriteConfigAsync(after), what, RevertOwnBytes);
     }
 
     partial void OnEffectChanged(Option<int>? value)

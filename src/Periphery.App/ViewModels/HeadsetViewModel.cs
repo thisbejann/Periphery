@@ -13,7 +13,7 @@ public sealed partial class EqBandViewModel(HeadsetViewModel owner, int index, s
 
     [ObservableProperty] public partial int Gain { get; set; }
 
-    partial void OnGainChanged(int value) => owner.OnBandChanged(this);
+    partial void OnGainChanged(int oldValue, int newValue) => owner.OnBandChanged(this, oldValue);
 
     public override string ToString() => $"{Label} band";
 }
@@ -25,7 +25,7 @@ public sealed partial class EffectToggleViewModel(HeadsetViewModel owner, CMedia
 
     [ObservableProperty] public partial bool IsOn { get; set; }
 
-    partial void OnIsOnChanged(bool value) => owner.OnToggleChanged(this);
+    partial void OnIsOnChanged(bool oldValue, bool newValue) => owner.OnToggleChanged(this, oldValue);
 
     public override string ToString() => Label;
 }
@@ -187,31 +187,35 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
         : BatteryPercent is { } battery ? $"{battery}%"
         : Muted ? "muted" : $"{Volume}%";
 
-    partial void OnVolumeChanged(int value)
+    partial void OnVolumeChanged(int oldValue, int newValue)
     {
         UpdateBadge();
-        if (_headset.Speaker is { } s) ApplyDebounced("volume", () => EndpointAudio.SetVolumeAsync(s.Id, value), "volume", 60);
+        if (_headset.Speaker is { } s)
+            ApplyDebounced("volume", () => EndpointAudio.SetVolumeAsync(s.Id, newValue), "volume", () => Volume = oldValue, 60);
     }
 
-    partial void OnMutedChanged(bool value)
+    partial void OnMutedChanged(bool oldValue, bool newValue)
     {
         UpdateBadge();
-        if (_headset.Speaker is { } s) Apply(() => EndpointAudio.SetMuteAsync(s.Id, value), "mute");
+        if (_headset.Speaker is { } s) Apply("mute", () => EndpointAudio.SetMuteAsync(s.Id, newValue), "mute", () => Muted = oldValue);
     }
 
-    partial void OnMicVolumeChanged(int value)
+    partial void OnMicVolumeChanged(int oldValue, int newValue)
     {
-        if (_headset.Mic is { } m) ApplyDebounced("micVolume", () => EndpointAudio.SetVolumeAsync(m.Id, value), "mic volume", 60);
+        if (_headset.Mic is { } m)
+            ApplyDebounced("micVolume", () => EndpointAudio.SetVolumeAsync(m.Id, newValue), "mic volume", () => MicVolume = oldValue, 60);
     }
 
-    partial void OnMicMutedChanged(bool value)
+    partial void OnMicMutedChanged(bool oldValue, bool newValue)
     {
-        if (_headset.Mic is { } m) Apply(() => EndpointAudio.SetMuteAsync(m.Id, value), "mic mute");
+        if (_headset.Mic is { } m) Apply("micMute", () => EndpointAudio.SetMuteAsync(m.Id, newValue), "mic mute", () => MicMuted = oldValue);
     }
 
-    partial void OnEqEnabledChanged(bool value)
+    partial void OnEqEnabledChanged(bool oldValue, bool newValue)
     {
-        if (_cmedia is { } c) Apply(() => c.SetToggleAsync(CMediaHeadset.EqEnabled, CMediaTarget.Speaker, value), "EQ");
+        if (_cmedia is { } c)
+            Apply($"{CMediaTarget.Speaker}/{CMediaHeadset.EqEnabled}",
+                () => c.SetToggleAsync(CMediaHeadset.EqEnabled, CMediaTarget.Speaker, newValue), "EQ", () => EqEnabled = oldValue);
     }
 
     partial void OnEqPresetChanged(Option<int[]>? value)
@@ -223,19 +227,19 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
         if (!EqEnabled) EqEnabled = true;
     }
 
-    internal void OnBandChanged(EqBandViewModel band)
+    internal void OnBandChanged(EqBandViewModel band, int oldGain)
     {
         if (_cmedia is not { } c) return;
         if (!_applyingPreset && EqPreset is { } p && p.Value[band.Index] != band.Gain) EqPreset = null;
         int index = band.Index, gain = band.Gain;
-        ApplyDebounced($"eq{index}", () => c.SetEqBandAsync(index, gain), "EQ band", 120);
+        ApplyDebounced($"eq{index}", () => c.SetEqBandAsync(index, gain), "EQ band", () => band.Gain = oldGain, 120);
     }
 
-    internal void OnToggleChanged(EffectToggleViewModel effect)
+    internal void OnToggleChanged(EffectToggleViewModel effect, bool wasOn)
     {
         if (_cmedia is not { } c) return;
         var t = effect.Toggle;
         bool on = effect.IsOn;
-        Apply(() => c.SetToggleAsync(t.Property, t.Target, on), t.Label);
+        Apply($"{t.Target}/{t.Property}", () => c.SetToggleAsync(t.Property, t.Target, on), t.Label, () => effect.IsOn = wasOn);
     }
 }
