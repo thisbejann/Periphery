@@ -110,4 +110,24 @@ public sealed class KeyboardViewModelTests : IDisposable
         Assert.Equal(0, write[Colorful]);
         Assert.Equal((0xFF, 0, 0), (write[Red], write[Green], write[Blue]));
     }
+
+    [Fact]
+    public void A_picked_colour_is_written_and_shown_as_red_green_blue()
+    {
+        _vm.Set("color", Json("#123456"));
+        Wait(250);
+
+        var write = _keyboard.Writes[^1];
+        Assert.Equal((0x12, 0x34, 0x56), (write[Red], write[Green], write[Blue]));
+        Assert.Equal("#123456", _vm.ColorHex);
+    }
+
+    [Fact]
+    public void A_colour_that_is_not_hex_is_rejected()
+    {
+        Assert.Throws<FormatException>(() => _vm.Set("color", Json("zz")));
+        Wait(250);
+
+        Assert.Empty(_keyboard.Writes);
+    }
 }

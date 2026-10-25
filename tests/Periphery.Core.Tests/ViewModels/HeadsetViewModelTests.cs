@@ -106,6 +106,21 @@ public sealed class HeadsetViewModelTests : IDisposable
     }
 
     [Fact]
+    public void A_failed_drag_rolls_the_band_back_to_where_it_started()
+    {
+        _headset.Results.Fail();
+        MoveBand(0, 3);
+        Wait(50);
+        MoveBand(0, 5);
+        Wait(50);
+        MoveBand(0, 7);
+        Wait(120);
+
+        Assert.Equal([(0, 7)], _headset.EqWrites);
+        Assert.Equal(0, _vm.Bands[0].Gain);
+    }
+
+    [Fact]
     public void A_newer_write_of_the_same_band_covers_a_failed_one()
     {
         var first = _headset.Results.Hold();
