@@ -241,7 +241,9 @@ public sealed partial class MouseViewModel : DeviceViewModel
 
     /// <summary>
     /// ATK HUB writes the sleep time to the sensor-sleep block too, so each write sends both blocks
-    /// and a failure can't leave them disagreeing about it.
+    /// and a failure can't leave them disagreeing about it. The sensor-sleep block goes first: the
+    /// flyout shows only function-block values, so if only the first write lands the undo
+    /// still matches the device.
     /// </summary>
     void ApplyFunction(Action undo)
     {
@@ -251,8 +253,8 @@ public sealed partial class MouseViewModel : DeviceViewModel
         byte mode = _sensorMode;
         Apply("function", async () =>
         {
-            await _mouse.SetFunctionAsync(debounce, sync, sleep, snap, ripple);
             await _mouse.SetPerformanceAsync(sensorSleep, sleep, mode);
+            await _mouse.SetFunctionAsync(debounce, sync, sleep, snap, ripple);
         }, "sensor settings", undo);
     }
 
