@@ -106,8 +106,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     static DeviceViewModel Create(Peripheral device) => device switch
     {
-        CompxMouse m => new MouseViewModel(m),
-        EvisionKeyboard k => new KeyboardViewModel(k),
+        CompxMouse m => new MouseViewModel(m, m),
+        EvisionKeyboard k => new KeyboardViewModel(k, k),
         AudioHeadset h => new HeadsetViewModel(h),
         _ => new UnsupportedViewModel(device),
     };
@@ -116,7 +116,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         foreach (var mouse in Devices.OfType<MouseViewModel>())
         {
-            if (mouse.Device is not CompxMouse device || mouse.IsBusy) continue;
+            if (mouse.Device is not ICompxMouse device || mouse.IsBusy) continue;
             try
             {
                 if (await device.IsOnlineAsync() && await device.ReadBatteryAsync() is { } battery)

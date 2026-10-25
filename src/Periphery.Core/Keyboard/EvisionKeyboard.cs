@@ -5,8 +5,15 @@ using static Periphery.Core.Keyboard.EvisionProtocol;
 
 namespace Periphery.Core.Keyboard;
 
+/// <summary>What the app reads from and writes to an EVision keyboard.</summary>
+public interface IEvisionKeyboard
+{
+    Task<EvisionConfig> ReadConfigAsync();
+    Task WriteConfigAsync(EvisionConfig config);
+}
+
 /// <summary>A keyboard built on an EVision controller (wired mode).</summary>
-public sealed class EvisionKeyboard : Peripheral
+public sealed class EvisionKeyboard : Peripheral, IEvisionKeyboard
 {
     /// <summary>
     /// The effects ATK HUB offers for EVision boards (its full list: 1–20 and 29); numbering is firmware specific.

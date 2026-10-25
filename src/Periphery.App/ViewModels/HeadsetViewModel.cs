@@ -43,13 +43,13 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
     ];
 
     readonly AudioHeadset _headset;
-    readonly CMediaHeadset? _cmedia;
+    readonly ICMediaHeadset? _cmedia;
     bool _applyingPreset;
 
     public HeadsetViewModel(AudioHeadset headset) : base(headset)
     {
         _headset = headset;
-        _cmedia = headset as CMediaHeadset;
+        _cmedia = headset as ICMediaHeadset;
         if (_cmedia is not null)
         {
             for (int i = 0; i < CMediaHeadset.EqBands; i++) Bands.Add(new EqBandViewModel(this, i, CMediaHeadset.EqBandLabels[i]));

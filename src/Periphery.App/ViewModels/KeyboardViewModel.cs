@@ -2,12 +2,13 @@ using System.Globalization;
 using System.Text.Json;
 using Color = System.Windows.Media.Color;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Periphery.Core.Devices;
 using Periphery.Core.Keyboard;
 using static Periphery.Core.Keyboard.EvisionConfig;
 
 namespace Periphery.App.ViewModels;
 
-public sealed partial class KeyboardViewModel(EvisionKeyboard keyboard) : DeviceViewModel(keyboard)
+public sealed partial class KeyboardViewModel(Peripheral device, IEvisionKeyboard keyboard) : DeviceViewModel(device)
 {
     EvisionConfig? _config;
 

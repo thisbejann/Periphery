@@ -29,8 +29,23 @@ public sealed record MouseSettings
 
 public sealed record MouseStatus(bool Online, MouseBattery? Battery, MouseSettings? Settings, string? FirmwareVersion);
 
+/// <summary>What the app reads from and writes to a Compx-based mouse.</summary>
+public interface ICompxMouse
+{
+    MouseSensor Sensor { get; }
+    Task<bool> IsOnlineAsync();
+    Task<MouseStatus> ReadStatusAsync();
+    Task<MouseBattery?> ReadBatteryAsync();
+    Task SetRateAndStagesAsync(int pollingHz, int stageCount, int activeStage);
+    Task SetStagesAsync(IReadOnlyList<RawDpi> stages);
+    Task SetFunctionAsync(int debounceMs, bool motionSync, int ledOffSeconds, bool angleSnapping, bool rippleControl);
+    Task SetPerformanceAsync(bool sensorSleepEnabled, int sensorSleepSeconds, byte sensorMode);
+    Task SetLiftOffAsync(byte height);
+    Task SetLongDistanceAsync(bool enabled);
+}
+
 /// <summary>An ATK (or other Compx-based) mouse reached through its wireless dongle or cable.</summary>
-public sealed class CompxMouse : Peripheral
+public sealed class CompxMouse : Peripheral, ICompxMouse
 {
     public const int StageSlots = 8;
     static readonly ushort[] DpiBlocks = [Address.Dpi1, 20, 28, 36];
