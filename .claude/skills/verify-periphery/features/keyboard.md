@@ -17,7 +17,7 @@ Every write sends the keyboard's whole config block.
 
 ## How to get to it (user POV)
 
-- Open the flyout and select the keyboard tab (`RGB Keyboard`).
+- Open the flyout and select the keyboard tab (`FEKER IK75`).
 
 ## Driving it with ui.ps1
 
@@ -25,8 +25,8 @@ Preconditions:
 
 - The keyboard tab exists and Diag prints an `effect=` line for it.
 
-- **Effect.** `ui show; ui tab "RGB Keyboard"; ui select Effect Breathing; diag`. Diag's `effect=` changes to Breathing's number (5).
-- **Brightness.** `ui show; ui tab "RGB Keyboard"; ui slide Brightness 2; diag`, then `ui show; ui invoke Back; ui invoke "Brightness up"; diag` (the card on the desk). `brightness=` reads 2 then 3. Restore with `ui show; ui slide Brightness <baseline>`.
+- **Effect.** `ui show; ui tab "FEKER IK75"; ui select Effect Breathing; diag`. Diag's `effect=` changes to Breathing's number (5).
+- **Brightness.** `ui show; ui tab "FEKER IK75"; ui slide Brightness 2; diag`, then `ui show; ui invoke Back; ui invoke "Brightness up"; diag` (the card on the desk). `brightness=` reads 2 then 3. Restore with `ui show; ui slide Brightness <baseline>`.
 - **Colour.** `ui type "Hex" "#FF8800"; diag`. `color=#FF8800`. Then pick a swatch with `ui dump` / `ui press <index>` and read back again.
 - **Win-lock and WASD.** `ui toggle "Lock Windows key"; diag` and `ui toggle "Swap WASD and arrows"; diag`. `winLock=` and `wasdSwap=` flip.
 - **Debounce race.** `ui slidetoggle Brightness "Lock Windows key" 1; diag`. Diag shows **both** the new brightness and the flipped `winLock=`.

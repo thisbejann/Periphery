@@ -41,5 +41,5 @@ Each step runs the change and its Diag read-back in one shell command, right aft
 
 - The mouse sleeps within seconds of not being moved, and synthetic cursor moves don't wake it. `online=False` means unverified, not failed.
 - Stage boxes and active-stage buttons have no row label; their dump indexes shift when a status line appears.
-- Lift-off shows `Level N` for a value outside the sensor's named list; that's a U5 finding, not a crash.
+- Lift-off shows `Level N` only for a value outside the sensor's list in ATK HUB; that's a U5 finding, not a crash.
 - `mouse-asleep` needs the mouse to fall asleep with the flyout open; `Retry` needs the user to move it.
