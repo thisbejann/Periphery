@@ -29,7 +29,6 @@ public sealed record MouseSettings
 
 public sealed record MouseStatus(bool Online, MouseBattery? Battery, MouseSettings? Settings, string? FirmwareVersion);
 
-/// <summary>What the app reads from and writes to a Compx-based mouse.</summary>
 public interface ICompxMouse
 {
     MouseSensor Sensor { get; }

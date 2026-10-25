@@ -11,7 +11,6 @@ static class Fakes
     public static JsonElement Json(object value) => JsonSerializer.SerializeToElement(value);
 }
 
-/// <summary>Hands out the result of each write; by default every write succeeds at once.</summary>
 sealed class WriteResults
 {
     readonly Queue<Task> _next = [];

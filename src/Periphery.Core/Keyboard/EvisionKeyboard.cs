@@ -5,7 +5,6 @@ using static Periphery.Core.Keyboard.EvisionProtocol;
 
 namespace Periphery.Core.Keyboard;
 
-/// <summary>What the app reads from and writes to an EVision keyboard.</summary>
 public interface IEvisionKeyboard
 {
     Task<EvisionConfig> ReadConfigAsync();
