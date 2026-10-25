@@ -1,0 +1,109 @@
+using System.Text.Json;
+using Periphery.Core.Devices;
+using Periphery.Core.Headset;
+using Periphery.Core.Keyboard;
+using Periphery.Core.Mouse;
+
+namespace Periphery.Core.Tests.ViewModels;
+
+static class Fakes
+{
+    public static JsonElement Json(object value) => JsonSerializer.SerializeToElement(value);
+}
+
+sealed class WriteResults
+{
+    readonly Queue<Task> _next = [];
+
+    public TaskCompletionSource Hold()
+    {
+        var write = new TaskCompletionSource();
+        _next.Enqueue(write.Task);
+        return write;
+    }
+
+    public void Fail() => _next.Enqueue(Task.FromException(new TimeoutException("asleep")));
+
+    public Task Next() => _next.TryDequeue(out var write) ? write : Task.CompletedTask;
+}
+
+sealed class FakeMouse(MouseSettings settings) : Peripheral, ICompxMouse
+{
+    public const MouseSensor TestSensor = MouseSensor.PAW3395;
+
+    public WriteResults Results { get; } = new();
+    public List<IReadOnlyList<RawDpi>> StageWrites { get; } = [];
+    public List<(int Hz, int Count, int Active)> RateWrites { get; } = [];
+
+    public override string Id => "mouse";
+    public override PeripheralKind Kind => PeripheralKind.Mouse;
+    public override string Name => "Test mouse";
+    public override string Detail => "";
+    public MouseSensor Sensor => TestSensor;
+
+    public Task<bool> IsOnlineAsync() => Task.FromResult(true);
+    public Task<MouseStatus> ReadStatusAsync() => Task.FromResult(new MouseStatus(true, null, settings, "1.0"));
+    public Task<MouseBattery?> ReadBatteryAsync() => Task.FromResult<MouseBattery?>(null);
+
+    public Task SetRateAndStagesAsync(int pollingHz, int stageCount, int activeStage)
+    {
+        RateWrites.Add((pollingHz, stageCount, activeStage));
+        return Results.Next();
+    }
+
+    public Task SetStagesAsync(IReadOnlyList<RawDpi> stages)
+    {
+        StageWrites.Add(stages);
+        return Results.Next();
+    }
+
+    public Task SetFunctionAsync(int debounceMs, bool motionSync, int ledOffSeconds, bool angleSnapping, bool rippleControl) => Results.Next();
+    public Task SetPerformanceAsync(bool sensorSleepEnabled, int sensorSleepSeconds, byte sensorMode) => Results.Next();
+    public Task SetLiftOffAsync(byte height) => Results.Next();
+    public Task SetLongDistanceAsync(bool enabled) => Results.Next();
+    public override void Dispose() { }
+}
+
+sealed class FakeKeyboard(EvisionConfig config) : Peripheral, IEvisionKeyboard
+{
+    public WriteResults Results { get; } = new();
+    public List<EvisionConfig> Writes { get; } = [];
+
+    public override string Id => "keyboard";
+    public override PeripheralKind Kind => PeripheralKind.Keyboard;
+    public override string Name => "Test keyboard";
+    public override string Detail => "";
+
+    public Task<EvisionConfig> ReadConfigAsync() => Task.FromResult(config.Clone());
+
+    public Task WriteConfigAsync(EvisionConfig config)
+    {
+        Writes.Add(config.Clone());
+        return Results.Next();
+    }
+
+    public override void Dispose() { }
+}
+
+sealed class FakeHeadset() : AudioHeadset("Test headset", null, null, ""), ICMediaHeadset
+{
+    public WriteResults Results { get; } = new();
+    public List<(int Band, int Db)> EqWrites { get; } = [];
+    public List<(string Property, bool On)> ToggleWrites { get; } = [];
+    public Task<int[]> Eq { get; set; } = Task.FromResult(new int[CMediaHeadset.EqBands]);
+
+    public Task<bool?> GetToggleAsync(string property, CMediaTarget target) => Task.FromResult<bool?>(false);
+    public Task<int[]> GetEqAsync() => Eq;
+
+    public Task SetToggleAsync(string property, CMediaTarget target, bool enabled)
+    {
+        ToggleWrites.Add((property, enabled));
+        return Results.Next();
+    }
+
+    public Task SetEqBandAsync(int band, int db)
+    {
+        EqWrites.Add((band, db));
+        return Results.Next();
+    }
+}

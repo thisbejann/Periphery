@@ -1,4 +1,4 @@
-using Periphery.App.ViewModels;
+using Periphery.ViewModels;
 using Forms = System.Windows.Forms;
 
 namespace Periphery.App;

@@ -34,11 +34,20 @@ public enum CMediaTarget { Speaker, Mic }
 
 public sealed record CMediaToggle(string Property, string Label, CMediaTarget Target);
 
+/// <summary>The driver-side DSP settings of a C-Media headset.</summary>
+public interface ICMediaHeadset
+{
+    Task<bool?> GetToggleAsync(string property, CMediaTarget target);
+    Task SetToggleAsync(string property, CMediaTarget target, bool enabled);
+    Task<int[]> GetEqAsync();
+    Task SetEqBandAsync(int band, int db);
+}
+
 /// <summary>Headset on a C-Media chip with driver-side DSP (EQ, Xear surround, voice effects) via osConfLib.</summary>
 public sealed class CMediaHeadset(
     ConfLib lib, ConfLibDevice speakerDevice, ConfLibDevice? micDevice, string name, EndpointInfo? speaker, EndpointInfo? mic,
     McHoseDongle? dongle)
-    : AudioHeadset(name, speaker, mic, "C-Media driver (MCHOSE HUB SDK)", dongle)
+    : AudioHeadset(name, speaker, mic, "C-Media driver (MCHOSE HUB SDK)", dongle), ICMediaHeadset
 {
     public const int EqBands = 10;
     public const int EqMinDb = -12, EqMaxDb = 12;

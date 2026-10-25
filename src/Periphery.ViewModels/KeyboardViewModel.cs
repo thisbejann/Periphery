@@ -1,13 +1,13 @@
 using System.Globalization;
 using System.Text.Json;
-using Color = System.Windows.Media.Color;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Periphery.Core.Devices;
 using Periphery.Core.Keyboard;
 using static Periphery.Core.Keyboard.EvisionConfig;
 
-namespace Periphery.App.ViewModels;
+namespace Periphery.ViewModels;
 
-public sealed partial class KeyboardViewModel(EvisionKeyboard keyboard) : DeviceViewModel(keyboard)
+public sealed partial class KeyboardViewModel(Peripheral device, IEvisionKeyboard keyboard, TimeProvider time) : DeviceViewModel(device, time)
 {
     EvisionConfig? _config;
 
@@ -147,17 +147,17 @@ public sealed partial class KeyboardViewModel(EvisionKeyboard keyboard) : Device
     }
 
     /// <summary>Picking a colour turns rainbow off, or the colour wouldn't show.</summary>
-    void PickColor(Color color)
+    void PickColor((byte R, byte G, byte B) color)
     {
         Rainbow = false;
         ColorHex = $"#{color.R:X2}{color.G:X2}{color.B:X2}";
     }
 
-    static Color? TryParseColor(string? hex)
+    static (byte R, byte G, byte B)? TryParseColor(string? hex)
     {
         if (hex is null) return null;
         var s = hex.Trim().TrimStart('#');
         if (s.Length != 6 || !uint.TryParse(s, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb)) return null;
-        return Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
+        return ((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
     }
 }

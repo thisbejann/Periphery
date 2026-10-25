@@ -1,6 +1,9 @@
 namespace Periphery.Core;
 
-/// <summary>Tiny append-only file logger at %LOCALAPPDATA%\Periphery\periphery.log.</summary>
+/// <summary>
+/// Tiny append-only file logger at %LOCALAPPDATA%\Periphery\periphery.log.
+/// PERIPHERY_DATA_DIR replaces that folder, so tests keep their fake devices out of the real log.
+/// </summary>
 public static class Log
 {
     static readonly object Gate = new();
@@ -8,7 +11,8 @@ public static class Log
 
     static Log()
     {
-        var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Periphery");
+        var dir = Environment.GetEnvironmentVariable("PERIPHERY_DATA_DIR")
+            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Periphery");
         Directory.CreateDirectory(dir);
         FilePath = Path.Combine(dir, "periphery.log");
         try

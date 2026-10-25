@@ -1,9 +1,10 @@
 using System.Collections.ObjectModel;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Periphery.Core.Devices;
 using Periphery.Core.Mouse;
 
-namespace Periphery.App.ViewModels;
+namespace Periphery.ViewModels;
 
 public sealed partial class DpiStageViewModel(MouseViewModel owner, int index) : ObservableObject
 {
@@ -28,12 +29,12 @@ public sealed record Option<T>(T Value, string Label)
 
 public sealed partial class MouseViewModel : DeviceViewModel
 {
-    readonly CompxMouse _mouse;
+    readonly ICompxMouse _mouse;
     RawDpi[] _rawStages = [];
     bool _sensorSleepEnabled;
     byte _sensorMode;
 
-    public MouseViewModel(CompxMouse mouse) : base(mouse)
+    public MouseViewModel(Peripheral device, ICompxMouse mouse, TimeProvider time) : base(device, time)
     {
         _mouse = mouse;
         var (min, max) = CompxDpi.Range(mouse.Sensor);
@@ -113,7 +114,7 @@ public sealed partial class MouseViewModel : DeviceViewModel
     /// </summary>
     void ApplySkin()
     {
-        var skin = AtkMouseSkins.Find(_mouse.Name);
+        var skin = AtkMouseSkins.Find(Name);
         ShowSkin(skin?.Name, skin?.Swatch);
     }
 

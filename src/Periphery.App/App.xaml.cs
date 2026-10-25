@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Threading;
-using Periphery.App.ViewModels;
+using Periphery.ViewModels;
 using Periphery.Core;
 
 namespace Periphery.App;
@@ -34,7 +34,7 @@ public partial class App : Application
         Log.Info("Periphery starting");
 
         _devices = new DeviceManager();
-        var main = new MainViewModel(_devices, Dispatcher);
+        var main = new MainViewModel(_devices, new DispatcherTimeProvider(Dispatcher), new DispatcherSynchronizationContext(Dispatcher));
         _flyout = new FlyoutWindow(main);
         _tray = new TrayIcon(main, ToggleFlyout, ExitApp);
 

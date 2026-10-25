@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using Microsoft.Web.WebView2.Core;
-using Periphery.App.ViewModels;
+using Periphery.ViewModels;
 using Periphery.Core;
 
 namespace Periphery.App;

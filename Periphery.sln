@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Periphery.Diag", "src\Perip
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Periphery.Core.Tests", "tests\Periphery.Core.Tests\Periphery.Core.Tests.csproj", "{3491D601-858B-41FF-B8F0-84EEC5831885}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Periphery.ViewModels", "src\Periphery.ViewModels\Periphery.ViewModels.csproj", "{6D6B08CD-5432-43C8-BB76-0587C04E0C86}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -71,6 +73,18 @@ Global
 		{3491D601-858B-41FF-B8F0-84EEC5831885}.Release|x64.Build.0 = Release|Any CPU
 		{3491D601-858B-41FF-B8F0-84EEC5831885}.Release|x86.ActiveCfg = Release|Any CPU
 		{3491D601-858B-41FF-B8F0-84EEC5831885}.Release|x86.Build.0 = Release|Any CPU
+		{6D6B08CD-5432-43C8-BB76-0587C04E0C86}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D6B08CD-5432-43C8-BB76-0587C04E0C86}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6D6B08CD-5432-43C8-BB76-0587C04E0C86}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{6D6B08CD-5432-43C8-BB76-0587C04E0C86}.Debug|x64.Build.0 = Debug|Any CPU
+		{6D6B08CD-5432-43C8-BB76-0587C04E0C86}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{6D6B08CD-5432-43C8-BB76-0587C04E0C86}.Debug|x86.Build.0 = Debug|Any CPU
+		{6D6B08CD-5432-43C8-BB76-0587C04E0C86}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6D6B08CD-5432-43C8-BB76-0587C04E0C86}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6D6B08CD-5432-43C8-BB76-0587C04E0C86}.Release|x64.ActiveCfg = Release|Any CPU
+		{6D6B08CD-5432-43C8-BB76-0587C04E0C86}.Release|x64.Build.0 = Release|Any CPU
+		{6D6B08CD-5432-43C8-BB76-0587C04E0C86}.Release|x86.ActiveCfg = Release|Any CPU
+		{6D6B08CD-5432-43C8-BB76-0587C04E0C86}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -80,5 +94,6 @@ Global
 		{E45D5C33-274B-4A2B-BE51-4A00572638B4} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{F88FC786-90E8-4651-B625-BC032DBAA08F} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{3491D601-858B-41FF-B8F0-84EEC5831885} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{6D6B08CD-5432-43C8-BB76-0587C04E0C86} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

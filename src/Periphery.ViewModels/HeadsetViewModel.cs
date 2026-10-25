@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Periphery.Core;
 using Periphery.Core.Headset;
 
-namespace Periphery.App.ViewModels;
+namespace Periphery.ViewModels;
 
 public sealed partial class EqBandViewModel(HeadsetViewModel owner, int index, string label) : ObservableObject
 {
@@ -43,13 +43,13 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
     ];
 
     readonly AudioHeadset _headset;
-    readonly CMediaHeadset? _cmedia;
+    readonly ICMediaHeadset? _cmedia;
     bool _applyingPreset;
 
-    public HeadsetViewModel(AudioHeadset headset) : base(headset)
+    public HeadsetViewModel(AudioHeadset headset, TimeProvider time) : base(headset, time)
     {
         _headset = headset;
-        _cmedia = headset as CMediaHeadset;
+        _cmedia = headset as ICMediaHeadset;
         if (_cmedia is not null)
         {
             for (int i = 0; i < CMediaHeadset.EqBands; i++) Bands.Add(new EqBandViewModel(this, i, CMediaHeadset.EqBandLabels[i]));

@@ -2,7 +2,7 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Text.Json;
 using System.Windows.Threading;
-using Periphery.App.ViewModels;
+using Periphery.ViewModels;
 using Periphery.Core;
 
 namespace Periphery.App;
