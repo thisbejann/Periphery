@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Threading;
-using Periphery.App.ViewModels;
+using Periphery.ViewModels;
 using Periphery.Core;
 
 namespace Periphery.App;

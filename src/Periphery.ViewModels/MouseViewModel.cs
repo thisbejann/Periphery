@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Periphery.Core.Devices;
 using Periphery.Core.Mouse;
 
-namespace Periphery.App.ViewModels;
+namespace Periphery.ViewModels;
 
 public sealed partial class DpiStageViewModel(MouseViewModel owner, int index) : ObservableObject
 {

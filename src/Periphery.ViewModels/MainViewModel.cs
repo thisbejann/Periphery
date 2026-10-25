@@ -8,7 +8,7 @@ using Periphery.Core.Headset;
 using Periphery.Core.Keyboard;
 using Periphery.Core.Mouse;
 
-namespace Periphery.App.ViewModels;
+namespace Periphery.ViewModels;
 
 public sealed partial class MainViewModel : ObservableObject
 {

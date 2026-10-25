@@ -5,7 +5,7 @@ using Periphery.Core.Devices;
 using Periphery.Core.Keyboard;
 using static Periphery.Core.Keyboard.EvisionConfig;
 
-namespace Periphery.App.ViewModels;
+namespace Periphery.ViewModels;
 
 public sealed partial class KeyboardViewModel(Peripheral device, IEvisionKeyboard keyboard, TimeProvider time) : DeviceViewModel(device, time)
 {

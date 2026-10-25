@@ -4,7 +4,7 @@ using Periphery.Core;
 using Periphery.Core.Devices;
 using Periphery.Core.Hid;
 
-namespace Periphery.App.ViewModels;
+namespace Periphery.ViewModels;
 
 /// <summary>Base for a device panel: load/apply plumbing, status line, and change suppression while loading.</summary>
 public abstract partial class DeviceViewModel : ObservableObject

@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Periphery.Core;
 using Periphery.Core.Headset;
 
-namespace Periphery.App.ViewModels;
+namespace Periphery.ViewModels;
 
 public sealed partial class EqBandViewModel(HeadsetViewModel owner, int index, string label) : ObservableObject
 {

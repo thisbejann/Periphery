@@ -23,10 +23,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Periphery.Core\Periphery.Core.csproj" />
+    <ProjectReference Include="..\Periphery.ViewModels\Periphery.ViewModels.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4258.31" />
   </ItemGroup>
 
