@@ -1,0 +1,94 @@
+  0 Pane name='' 
+  1 Pane name='' 
+  2 Pane name='Periphery' 
+  3 Pane name=''  disabled
+  4 Pane name='Periphery - Web content' 
+  5 Pane name='' 
+  6 Pane name='' 
+  7 Pane name='' 
+  8 Pane name='' 
+  9 Document name='Periphery' value='https://periphery.example/index.html'
+ 10 Group name='' 
+ 11 Button name='Back' help='Back' 
+ 12 Text name='Periphery' 
+ 13 Text name='3 devices connected' 
+ 14 Button name='Settings' help='Settings' 
+ 15 Image name='' 
+ 16 Button name='Close' help='Close' 
+ 17 Button name='Rescan devices and reload' help='Rescan devices and reload' 
+ 18 Group name='' 
+ 19 Group name='' 
+ 20 Image name='' 
+ 21 Image name='' 
+ 22 Text name='MCHOSE V9 PRO' 
+ 23 Text name='C-Media driver (MCHOSE HUB SDK)' 
+ 24 Text name='MCHOSE V9 PRO' 
+ 25 Image name='' 
+ 26 Text name='HEADPHONES' 
+ 27 Text name='Volume' 
+ 28 Slider name='Volume' value=100
+ 29 Text name='100%' 
+ 30 Text name='Mute headphones' 
+ 31 Button name='Mute headphones' toggle=Off
+ 32 Text name='MICROPHONE' 
+ 33 Text name='Mic level' 
+ 34 Slider name='Mic level' value=92
+ 35 Text name='92%' 
+ 36 Text name='Mute microphone' 
+ 37 Button name='Mute microphone' toggle=Off
+ 38 Text name='EQUALIZER' 
+ 39 Text name='Equalizer' 
+ 40 Button name='Equalizer' toggle=Off
+ 41 Text name='Preset' 
+ 42 ComboBox name='Equalizer preset' value='Flat'
+ 43 Text name='0' 
+ 44 Slider name='31 band' value=0 disabled
+ 45 Text name='31' 
+ 46 Text name='0' 
+ 47 Slider name='62 band' value=0 disabled
+ 48 Text name='62' 
+ 49 Text name='0' 
+ 50 Slider name='125 band' value=0 disabled
+ 51 Text name='125' 
+ 52 Text name='0' 
+ 53 Slider name='250 band' value=0 disabled
+ 54 Text name='250' 
+ 55 Text name='0' 
+ 56 Slider name='500 band' value=0 disabled
+ 57 Text name='500' 
+ 58 Text name='0' 
+ 59 Slider name='1k band' value=0 disabled
+ 60 Text name='1k' 
+ 61 Text name='0' 
+ 62 Slider name='2k band' value=0 disabled
+ 63 Text name='2k' 
+ 64 Text name='0' 
+ 65 Slider name='4k band' value=0 disabled
+ 66 Text name='4k' 
+ 67 Text name='0' 
+ 68 Slider name='8k band' value=0 disabled
+ 69 Text name='8k' 
+ 70 Text name='0' 
+ 71 Slider name='16k band' value=0 disabled
+ 72 Text name='16k' 
+ 73 Text name='Band gains in dB (ñ12).' 
+ 74 Text name='EFFECTS' 
+ 75 Text name='Virtual 7.1 surround' 
+ 76 Button name='Virtual 7.1 surround' toggle=Off
+ 77 Text name='Virtual bass' 
+ 78 Button name='Virtual bass' toggle=Off
+ 79 Text name='Voice clarity' 
+ 80 Button name='Voice clarity' toggle=Off
+ 81 Text name='Audio brilliance' 
+ 82 Button name='Audio brilliance' toggle=Off
+ 83 Text name='Adaptive volume' 
+ 84 Button name='Adaptive volume' toggle=Off
+ 85 Text name='MICROPHONE EFFECTS' 
+ 86 Text name='AI noise reduction' 
+ 87 Button name='AI noise reduction' toggle=Off
+ 88 Text name='Mic noise reduction' 
+ 89 Button name='Mic noise reduction' toggle=Off
+ 90 Text name='Battery 20% ú On battery' 
+ 91 Text name='û ' 
+ 92 Text name='Changes are written to the device as you make them.' 
+ 93 Pane name='' 
