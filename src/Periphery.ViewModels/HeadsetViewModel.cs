@@ -107,7 +107,7 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
         micEffects = MicEffects.Select(e => new { label = e.Label, on = e.IsOn }),
     };
 
-    public override void Set(string key, JsonElement value)
+    protected override void SetCore(string key, JsonElement value)
     {
         switch (key)
         {

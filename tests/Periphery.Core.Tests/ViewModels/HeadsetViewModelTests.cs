@@ -38,7 +38,7 @@ public sealed class HeadsetViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Changes_while_loading_are_not_written()
+    public void Changes_while_loading_are_applied_and_written_once_it_finishes()
     {
         var eq = new TaskCompletionSource<int[]>();
         _headset.Eq = eq.Task;
@@ -46,11 +46,14 @@ public sealed class HeadsetViewModelTests : IDisposable
 
         MoveBand(0, 4);
         _vm.Set("effect", Json(new { index = 0, on = true }));
-        eq.SetResult(new int[10]);
+        Assert.Empty(_headset.ToggleWrites);
+        eq.SetResult(Gains(6));
         Wait(1000);
 
-        Assert.Empty(_headset.EqWrites);
-        Assert.Empty(_headset.ToggleWrites);
+        Assert.Equal(4, _vm.Bands[0].Gain);
+        Assert.True(_vm.SoundEffects[0].IsOn);
+        Assert.Equal([(0, 4)], _headset.EqWrites);
+        Assert.Equal([(_vm.SoundEffects[0].Toggle.Property, true)], _headset.ToggleWrites);
     }
 
     [Fact]

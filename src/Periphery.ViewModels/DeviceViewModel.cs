@@ -16,6 +16,7 @@ public abstract partial class DeviceViewModel : ObservableObject
     int _writesInFlight;
     bool _reloadWhenWritesSettle;
     bool _statusFromLoad;
+    readonly List<(string Key, JsonElement Value)> _setsDuringLoad = [];
 
     protected DeviceViewModel(Peripheral device, TimeProvider time)
     {
@@ -72,8 +73,35 @@ public abstract partial class DeviceViewModel : ObservableObject
 
     protected virtual object? SettingsSnapshot() => null;
 
-    /// <summary>Applies a change from the page. <paramref name="key"/> names a field of <see cref="SettingsSnapshot"/>.</summary>
-    public virtual void Set(string key, JsonElement value) => throw new InvalidOperationException($"{Name} has no settings");
+    /// <summary>
+    /// Applies a change from the page. <paramref name="key"/> names a field of <see cref="SettingsSnapshot"/>.
+    /// A change that arrives while values are being loaded is applied once the load finishes, so the load
+    /// can't overwrite it and it still gets written.
+    /// </summary>
+    public void Set(string key, JsonElement value)
+    {
+        if (Loading) _setsDuringLoad.Add((key, value.Clone()));
+        else SetCore(key, value);
+    }
+
+    protected virtual void SetCore(string key, JsonElement value) => throw new InvalidOperationException($"{Name} has no settings");
+
+    void ApplySetsFromLoad()
+    {
+        var sets = _setsDuringLoad.ToArray();
+        _setsDuringLoad.Clear();
+        foreach (var (key, value) in sets)
+        {
+            try
+            {
+                SetCore(key, value);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or KeyNotFoundException or FormatException or ArgumentException)
+            {
+                Log.Warn($"Ignored {key} change on {Name}: {ex.Message}");
+            }
+        }
+    }
 
     /// <summary>Guards a value from the page against the options this device offers.</summary>
     protected static T OneOf<T>(IEnumerable<T> options, T value) =>
@@ -116,6 +144,7 @@ public abstract partial class DeviceViewModel : ObservableObject
             Loading = false;
             IsBusy = false;
         }
+        ApplySetsFromLoad();
     }
 
     protected abstract Task LoadCoreAsync();
