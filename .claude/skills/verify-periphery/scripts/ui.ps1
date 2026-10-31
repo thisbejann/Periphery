@@ -154,8 +154,11 @@ function Click-HiddenIconsButton {
     [Native]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $false)
 }
 
+# The hidden-icons flyout's window exists only while it's open.
 function Close-Overflow {
-    if (Find-ShellButton @Overflow) { Click-HiddenIconsButton; Start-Sleep -Milliseconds 300 }
+    $open = $UIA::RootElement.FindFirst($TreeScope::Children,
+        (New-Object System.Windows.Automation.PropertyCondition($UIA::ClassNameProperty, $Overflow[0])))
+    if ($open) { Click-HiddenIconsButton; Start-Sleep -Milliseconds 300 }
 }
 
 # Taskbar buttons ("Periphery - 1 running window") share the name, so never match on the name alone.
@@ -311,8 +314,13 @@ switch ($Command) {
             # The tray menu closes when the hidden-icons flyout does, so `menu` closes it after picking an item.
             if ($A -eq 'right') { [void](New-Item -ItemType File -Force $OverflowMarker) }
             else {
-                # Closing it takes focus, which hides the Periphery flyout this click may have opened.
-                $shown = (Get-Flyout) -and -not (Get-Flyout).Current.IsOffscreen
+                # A flyout this click opened covers the hidden-icons button when the taskbar auto-hides,
+                # so close the flyout first and bring it back after.
+                $w = Get-Flyout
+                $shown = $w -and -not $w.Current.IsOffscreen
+                if ($shown) {
+                    Click-Element ((Get-All $w) | Where-Object { $_.Current.ControlType -eq $CT::Button -and $_.Current.Name -eq 'Close' } | Select-Object -First 1)
+                }
                 Close-Overflow
                 if ($shown) { Show-Again }
             }
