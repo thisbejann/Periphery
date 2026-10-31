@@ -22,6 +22,8 @@ sealed class WriteResults
         return write;
     }
 
+    public void Succeed() => _next.Enqueue(Task.CompletedTask);
+
     public void Fail() => _next.Enqueue(Task.FromException(new TimeoutException("asleep")));
 
     public Task Next() => _next.TryDequeue(out var write) ? write : Task.CompletedTask;
@@ -32,7 +34,7 @@ sealed class FakeMouse(MouseSettings settings) : Peripheral, ICompxMouse
     public const MouseSensor TestSensor = MouseSensor.PAW3395;
 
     public WriteResults Results { get; } = new();
-    public List<IReadOnlyList<RawDpi>> StageWrites { get; } = [];
+    public List<(int Block, RawDpi First, RawDpi Second)> StageWrites { get; } = [];
     public List<(int Hz, int Count, int Active)> RateWrites { get; } = [];
 
     public override string Id => "mouse";
@@ -51,9 +53,9 @@ sealed class FakeMouse(MouseSettings settings) : Peripheral, ICompxMouse
         return Results.Next();
     }
 
-    public Task SetStagesAsync(IReadOnlyList<RawDpi> stages)
+    public Task SetStageBlockAsync(int block, RawDpi first, RawDpi second)
     {
-        StageWrites.Add(stages);
+        StageWrites.Add((block, first, second));
         return Results.Next();
     }
 
