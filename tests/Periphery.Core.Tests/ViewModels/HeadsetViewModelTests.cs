@@ -38,7 +38,7 @@ public sealed class HeadsetViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Changes_while_loading_are_not_written()
+    public void Changes_while_loading_are_applied_and_written_once_it_finishes()
     {
         var eq = new TaskCompletionSource<int[]>();
         _headset.Eq = eq.Task;
@@ -46,26 +46,78 @@ public sealed class HeadsetViewModelTests : IDisposable
 
         MoveBand(0, 4);
         _vm.Set("effect", Json(new { index = 0, on = true }));
-        eq.SetResult(new int[10]);
+        Assert.Empty(_headset.ToggleWrites);
+        eq.SetResult(Gains(6));
         Wait(1000);
 
-        Assert.Empty(_headset.EqWrites);
-        Assert.Empty(_headset.ToggleWrites);
+        Assert.Equal(4, _vm.Bands[0].Gain);
+        Assert.True(_vm.SoundEffects[0].IsOn);
+        Assert.Equal([(0, 4)], _headset.EqWrites);
+        Assert.Equal([(_vm.SoundEffects[0].Toggle.Property, true)], _headset.ToggleWrites);
     }
 
     [Fact]
-    public void A_debounced_write_that_comes_due_while_loading_is_dropped()
+    public void A_reload_waits_for_a_debounced_write_to_be_sent()
     {
         MoveBand(0, 4);
-        var eq = new TaskCompletionSource<int[]>();
-        _headset.Eq = eq.Task;
+        int reads = _headset.EqReads;
         _ = _vm.LoadAsync();
-        Wait(120);
-        eq.SetResult(new int[10]);
-        Wait(1000);
+        Assert.Equal(reads, _headset.EqReads);
 
-        Assert.Empty(_headset.EqWrites);
+        _headset.Eq = Task.FromResult(Gains(4));
+        Wait(120);
+
+        Assert.Equal([(0, 4)], _headset.EqWrites);
+        Assert.Equal(reads + 1, _headset.EqReads);
+        Assert.Equal(4, _vm.Bands[0].Gain);
     }
+
+    [Fact]
+    public void A_reload_during_an_in_flight_write_reads_the_device_after_it_lands()
+    {
+        var write = _headset.Results.Hold();
+        MoveBand(0, 4);
+        Wait(120);
+        int reads = _headset.EqReads;
+
+        _ = _vm.LoadAsync();
+        Assert.Equal(4, _vm.Bands[0].Gain);
+        Assert.Equal(reads, _headset.EqReads);
+
+        _headset.Eq = Task.FromResult(Gains(4));
+        write.SetResult();
+
+        Assert.Equal(reads + 1, _headset.EqReads);
+        Assert.Equal(4, _vm.Bands[0].Gain);
+    }
+
+    [Fact]
+    public void A_reload_keeps_the_couldnt_apply_line()
+    {
+        _headset.Results.Fail();
+        MoveBand(0, 4);
+        Wait(120);
+        Assert.StartsWith("Couldn't apply EQ band", _vm.Status);
+
+        _ = _vm.LoadAsync();
+
+        Assert.StartsWith("Couldn't apply EQ band", _vm.Status);
+    }
+
+    [Fact]
+    public void A_reload_clears_the_previous_load_failure()
+    {
+        _headset.Eq = Task.FromException<int[]>(new TimeoutException("no reply"));
+        _ = _vm.LoadAsync();
+        Assert.Equal("no reply", _vm.Status);
+
+        _headset.Eq = Task.FromResult(Gains(0));
+        _ = _vm.LoadAsync();
+
+        Assert.Null(_vm.Status);
+    }
+
+    static int[] Gains(int first) => [first, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
     [Fact]
     public void A_preset_sets_its_bands_and_turns_the_eq_on()

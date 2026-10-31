@@ -76,7 +76,15 @@ sealed class FakeKeyboard(EvisionConfig config) : Peripheral, IEvisionKeyboard
     public override string Name => "Test keyboard";
     public override string Detail => "";
 
-    public Task<EvisionConfig> ReadConfigAsync() => Task.FromResult(config.Clone());
+    /// <summary>Returned by the next read instead of the config, e.g. a read that fails.</summary>
+    public Task<EvisionConfig>? NextRead { get; set; }
+
+    public Task<EvisionConfig> ReadConfigAsync()
+    {
+        var read = NextRead ?? Task.FromResult(config.Clone());
+        NextRead = null;
+        return read;
+    }
 
     public Task WriteConfigAsync(EvisionConfig config)
     {
@@ -95,7 +103,13 @@ sealed class FakeHeadset() : AudioHeadset("Test headset", null, null, ""), ICMed
     public Task<int[]> Eq { get; set; } = Task.FromResult(new int[CMediaHeadset.EqBands]);
 
     public Task<bool?> GetToggleAsync(string property, CMediaTarget target) => Task.FromResult<bool?>(false);
-    public Task<int[]> GetEqAsync() => Eq;
+    public int EqReads { get; private set; }
+
+    public Task<int[]> GetEqAsync()
+    {
+        EqReads++;
+        return Eq;
+    }
 
     public Task SetToggleAsync(string property, CMediaTarget target, bool enabled)
     {

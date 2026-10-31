@@ -13,6 +13,10 @@ public abstract partial class DeviceViewModel : ObservableObject
     readonly Dictionary<string, PendingWrite> _pending = [];
     readonly TimeProvider _time;
     readonly WriteRollback _rollback;
+    int _writesInFlight;
+    bool _reloadWhenWritesSettle;
+    bool _statusFromLoad;
+    readonly List<(string Key, JsonElement Value)> _setsDuringLoad = [];
 
     protected DeviceViewModel(Peripheral device, TimeProvider time)
     {
@@ -24,6 +28,7 @@ public abstract partial class DeviceViewModel : ObservableObject
     void OnWriteFailed(string what, Exception ex)
     {
         Status = $"Couldn't apply {what}: {Describe(ex)}";
+        _statusFromLoad = false;
         Log.Warn($"Apply {what} on {Name}: {ex}");
     }
 
@@ -68,8 +73,44 @@ public abstract partial class DeviceViewModel : ObservableObject
 
     protected virtual object? SettingsSnapshot() => null;
 
-    /// <summary>Applies a change from the page. <paramref name="key"/> names a field of <see cref="SettingsSnapshot"/>.</summary>
-    public virtual void Set(string key, JsonElement value) => throw new InvalidOperationException($"{Name} has no settings");
+    /// <summary>
+    /// Applies a change from the page. <paramref name="key"/> names a field of <see cref="SettingsSnapshot"/>.
+    /// A change that arrives while values are being loaded is applied once the load succeeds, so the load
+    /// can't overwrite it and it still gets written.
+    /// </summary>
+    public void Set(string key, JsonElement value)
+    {
+        if (Loading) _setsDuringLoad.Add((key, value.Clone()));
+        else SetCore(key, value);
+    }
+
+    protected virtual void SetCore(string key, JsonElement value) => throw new InvalidOperationException($"{Name} has no settings");
+
+    /// <summary>
+    /// After a failed load the device's values are unknown and a set may have nothing to write, so the queued
+    /// changes are dropped; they never changed the UI, which keeps showing what was last loaded.
+    /// </summary>
+    void ApplySetsFromLoad(bool loaded)
+    {
+        var sets = _setsDuringLoad.ToArray();
+        _setsDuringLoad.Clear();
+        if (!loaded)
+        {
+            if (sets.Length > 0) Log.Warn($"Dropped {sets.Length} change(s) to {Name} made while a failed load ran");
+            return;
+        }
+        foreach (var (key, value) in sets)
+        {
+            try
+            {
+                SetCore(key, value);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or KeyNotFoundException or FormatException or ArgumentException)
+            {
+                Log.Warn($"Ignored {key} change on {Name}: {ex.Message}");
+            }
+        }
+    }
 
     /// <summary>Guards a value from the page against the options this device offers.</summary>
     protected static T OneOf<T>(IEnumerable<T> options, T value) =>
@@ -78,20 +119,34 @@ public abstract partial class DeviceViewModel : ObservableObject
     /// <summary>True while values are being populated from the device; setters must not write back.</summary>
     protected bool Loading { get; private set; }
 
+    bool WritesSettled => _writesInFlight == 0 && _pending.Count == 0;
+
+    /// <summary>
+    /// Reads every value from the device. While writes are pending or in flight the read would return the old
+    /// values, so the load waits until they settle. A "Couldn't apply" line stays; only a load error is cleared.
+    /// </summary>
     public async Task LoadAsync()
     {
         if (IsBusy) return;
+        if (!WritesSettled)
+        {
+            _reloadWhenWritesSettle = true;
+            return;
+        }
         IsBusy = true;
         Loading = true;
+        bool loaded = false;
         try
         {
-            Status = null;
+            if (_statusFromLoad) Status = null;
+            _statusFromLoad = false;
             await LoadCoreAsync();
-            IsLoaded = true;
+            IsLoaded = loaded = true;
         }
         catch (Exception ex)
         {
             Status = Describe(ex);
+            _statusFromLoad = true;
             Log.Warn($"Load {Name}: {ex.Message}");
         }
         finally
@@ -99,6 +154,7 @@ public abstract partial class DeviceViewModel : ObservableObject
             Loading = false;
             IsBusy = false;
         }
+        ApplySetsFromLoad(loaded);
     }
 
     protected abstract Task LoadCoreAsync();
@@ -115,7 +171,20 @@ public abstract partial class DeviceViewModel : ObservableObject
             _debouncers[target].Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
             undo += pending.Undo;
         }
-        await _rollback.RunAsync(target, what, write, () => UndoWithoutWriting(undo));
+        _writesInFlight++;
+        try
+        {
+            await _rollback.RunAsync(target, what, write, () => UndoWithoutWriting(undo));
+        }
+        finally
+        {
+            _writesInFlight--;
+            if (_reloadWhenWritesSettle && WritesSettled)
+            {
+                _reloadWhenWritesSettle = false;
+                _ = LoadAsync();
+            }
+        }
     }
 
     void UndoWithoutWriting(Action undo)

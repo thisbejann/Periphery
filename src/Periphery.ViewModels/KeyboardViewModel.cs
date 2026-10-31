@@ -57,7 +57,7 @@ public sealed partial class KeyboardViewModel(Peripheral device, IEvisionKeyboar
         pollingOptions = PollingOptions,
     };
 
-    public override void Set(string key, JsonElement value)
+    protected override void SetCore(string key, JsonElement value)
     {
         switch (key)
         {

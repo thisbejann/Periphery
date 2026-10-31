@@ -145,7 +145,7 @@ public sealed partial class MouseViewModel : DeviceViewModel
         dpiHint = DpiHint,
     };
 
-    public override void Set(string key, JsonElement value)
+    protected override void SetCore(string key, JsonElement value)
     {
         switch (key)
         {
