@@ -26,8 +26,14 @@ Drives the Periphery flyout through UI Automation, plus real mouse input for the
 Row labels are matched exactly against the TextBlock that precedes the control (e.g. "Polling rate").
 When the same label appears twice in the flyout, the first one wins; use typeat / dump indexes instead.
 #>
-param([Parameter(Mandatory)][string]$Command, [string]$A, [string]$B, [string]$C)
+param([string]$Command, [string]$A, [string]$B, [string]$C)
 $ErrorActionPreference = 'Stop'
+
+if (-not $Command) {
+    $usage = (Get-Content -LiteralPath $PSCommandPath -Raw) -replace '(?s)^<#\s*(.*?)#>.*', '$1'
+    Write-Output "Usage: ui.ps1 <command> [args]`n`n$usage"
+    exit 0
+}
 
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms
 Add-Type @'
@@ -136,22 +142,52 @@ function Find-ShellButton([string]$hostClass, [string]$automationId, [string]$na
     $host_.FindAll($TreeScope::Descendants, $cond) | Where-Object { $_.Current.Name -like $namePattern -and -not $_.Current.IsOffscreen } | Select-Object -First 1
 }
 
-# Taskbar buttons ("Periphery - 1 running window") share the name, so never match on the name alone.
-function Find-TrayButton {
-    $overflow = 'TopLevelWindowForOverflowXamlIsland', 'NotifyItemIcon', 'Periphery*'
-    $hit = Find-ShellButton 'Shell_TrayWnd' 'NotifyItemIcon' 'Periphery*'
-    if (-not $hit) { $hit = Find-ShellButton @overflow }
-    if ($hit) { return $hit }
+$Overflow = 'TopLevelWindowForOverflowXamlIsland', 'NotifyItemIcon', 'Periphery*'
+# Set when `tray right` opened the hidden-icons flyout, so the `menu` call that follows closes it.
+$OverflowMarker = Join-Path $env:TEMP 'periphery-ui-opened-overflow'
+$script:OpenedOverflow = $false
+
+function Click-HiddenIconsButton {
     $chevron = Find-ShellButton 'Shell_TrayWnd' 'SystemTrayIcon' '*Hidden Icons*'
-    if (-not $chevron) { throw 'No Periphery icon and no "Show Hidden Icons" button in the taskbar. Is a full-screen app hiding it?' }
+    if (-not $chevron) { throw 'No Periphery icon and no "Show Hidden Icons" button in the taskbar. Is the taskbar hidden (full-screen app or auto-hide)?' }
     $r = $chevron.Current.BoundingRectangle
     [Native]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $false)
+}
+
+# The hidden-icons flyout's window exists only while it's open.
+function Close-Overflow {
+    $open = $UIA::RootElement.FindFirst($TreeScope::Children,
+        (New-Object System.Windows.Automation.PropertyCondition($UIA::ClassNameProperty, $Overflow[0])))
+    if ($open) { Click-HiddenIconsButton; Start-Sleep -Milliseconds 300 }
+}
+
+# With an auto-hidden taskbar, a visible Periphery flyout covers the hidden-icons button,
+# so close the flyout first and bring it back after.
+function Close-OverflowUnderFlyout {
+    $visible = { $f = if (Get-Process Periphery -ErrorAction SilentlyContinue) { Get-Flyout }; $f -and -not $f.Current.IsOffscreen }
+    $shown = & $visible
+    if ($shown) {
+        $close = (Get-All (Get-Flyout)) | Where-Object { $_.Current.ControlType -eq $CT::Button -and $_.Current.Name -eq 'Close' } | Select-Object -First 1
+        # A click right after the flyout opens can be lost, so click until it's gone.
+        for ($i = 0; $i -lt 3 -and (& $visible); $i++) { Click-Element $close }
+    }
+    Close-Overflow
+    if ($shown) { Show-Again }
+}
+
+# Taskbar buttons ("Periphery - 1 running window") share the name, so never match on the name alone.
+function Find-TrayButton {
+    $hit = Find-ShellButton 'Shell_TrayWnd' 'NotifyItemIcon' 'Periphery*'
+    if (-not $hit) { $hit = Find-ShellButton @Overflow }
+    if ($hit) { return $hit }
+    Click-HiddenIconsButton
+    $script:OpenedOverflow = $true
     for ($i = 0; $i -lt 10 -and -not $hit; $i++) {
         Start-Sleep -Milliseconds 200
-        $hit = Find-ShellButton @overflow
+        $hit = Find-ShellButton @Overflow
     }
     if (-not $hit) {
-        [Native]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $false)
+        Close-Overflow
         throw 'Periphery tray icon is in neither the notification area nor the hidden-icons flyout. Is Periphery running?'
     }
     $hit
@@ -288,6 +324,11 @@ switch ($Command) {
         $r = $btn.Current.BoundingRectangle
         [Native]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $A -eq 'right')
         Start-Sleep -Milliseconds 600
+        if ($script:OpenedOverflow) {
+            # The tray menu closes when the hidden-icons flyout does, so `menu` closes it after picking an item.
+            if ($A -eq 'right') { [void](New-Item -ItemType File -Force $OverflowMarker) }
+            else { Close-OverflowUnderFlyout }
+        }
         "clicked tray icon ($A) at $([int]($r.X + $r.Width / 2)),$([int]($r.Y + $r.Height / 2))"
     }
     'menu' {
@@ -298,9 +339,17 @@ switch ($Command) {
         if (-not $item) { throw "No open menu item '$A'" }
         $item.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         Start-Sleep -Milliseconds 500
+        if (Test-Path $OverflowMarker) {
+            Remove-Item $OverflowMarker
+            Close-OverflowUnderFlyout  # "Open Periphery" shows the flyout
+        }
         "invoked menu item $A"
     }
-    'tooltip' { (Find-TrayButton).Current.Name }
+    'tooltip' {
+        $name = (Find-TrayButton).Current.Name
+        if ($script:OpenedOverflow) { Close-Overflow }
+        $name
+    }
     'clickat' { [Native]::Click([int]$A, [int]$B, $false); Start-Sleep -Milliseconds 400; "clicked $A,$B" }
     default { throw "Unknown command '$Command'" }
 }
