@@ -75,7 +75,7 @@ public abstract partial class DeviceViewModel : ObservableObject
 
     /// <summary>
     /// Applies a change from the page. <paramref name="key"/> names a field of <see cref="SettingsSnapshot"/>.
-    /// A change that arrives while values are being loaded is applied once the load finishes, so the load
+    /// A change that arrives while values are being loaded is applied once the load succeeds, so the load
     /// can't overwrite it and it still gets written.
     /// </summary>
     public void Set(string key, JsonElement value)
@@ -86,10 +86,19 @@ public abstract partial class DeviceViewModel : ObservableObject
 
     protected virtual void SetCore(string key, JsonElement value) => throw new InvalidOperationException($"{Name} has no settings");
 
-    void ApplySetsFromLoad()
+    /// <summary>
+    /// After a failed load the device's values are unknown and a set may have nothing to write, so the queued
+    /// changes are dropped; they never changed the UI, which keeps showing what was last loaded.
+    /// </summary>
+    void ApplySetsFromLoad(bool loaded)
     {
         var sets = _setsDuringLoad.ToArray();
         _setsDuringLoad.Clear();
+        if (!loaded)
+        {
+            if (sets.Length > 0) Log.Warn($"Dropped {sets.Length} change(s) to {Name} made while a failed load ran");
+            return;
+        }
         foreach (var (key, value) in sets)
         {
             try
@@ -126,12 +135,13 @@ public abstract partial class DeviceViewModel : ObservableObject
         }
         IsBusy = true;
         Loading = true;
+        bool loaded = false;
         try
         {
             if (_statusFromLoad) Status = null;
             _statusFromLoad = false;
             await LoadCoreAsync();
-            IsLoaded = true;
+            IsLoaded = loaded = true;
         }
         catch (Exception ex)
         {
@@ -144,7 +154,7 @@ public abstract partial class DeviceViewModel : ObservableObject
             Loading = false;
             IsBusy = false;
         }
-        ApplySetsFromLoad();
+        ApplySetsFromLoad(loaded);
     }
 
     protected abstract Task LoadCoreAsync();

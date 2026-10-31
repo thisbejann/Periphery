@@ -28,6 +28,24 @@ public sealed class KeyboardViewModelTests : IDisposable
     void Wait(int ms) => _time.Advance(TimeSpan.FromMilliseconds(ms));
 
     [Fact]
+    public void Changes_made_during_a_failed_first_load_are_dropped()
+    {
+        using var keyboard = new FakeKeyboard(new EvisionConfig(new byte[EvisionProtocol.DataLength]));
+        var read = new TaskCompletionSource<EvisionConfig>();
+        keyboard.NextRead = read.Task;
+        var vm = new KeyboardViewModel(keyboard, keyboard, _time);
+        _ = vm.LoadAsync();
+
+        vm.Set("brightness", Json(3));
+        read.SetException(new TimeoutException("no reply"));
+        Wait(1000);
+
+        Assert.Equal(0, vm.Brightness);
+        Assert.Empty(keyboard.Writes);
+        Assert.Equal("no reply", vm.Status);
+    }
+
+    [Fact]
     public void Slider_changes_within_the_debounce_send_one_config_with_both()
     {
         _vm.Set("brightness", Json(3));
