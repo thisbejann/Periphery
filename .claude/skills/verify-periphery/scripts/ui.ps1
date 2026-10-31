@@ -161,6 +161,20 @@ function Close-Overflow {
     if ($open) { Click-HiddenIconsButton; Start-Sleep -Milliseconds 300 }
 }
 
+# With an auto-hidden taskbar, a visible Periphery flyout covers the hidden-icons button,
+# so close the flyout first and bring it back after.
+function Close-OverflowUnderFlyout {
+    $visible = { $f = if (Get-Process Periphery -ErrorAction SilentlyContinue) { Get-Flyout }; $f -and -not $f.Current.IsOffscreen }
+    $shown = & $visible
+    if ($shown) {
+        $close = (Get-All (Get-Flyout)) | Where-Object { $_.Current.ControlType -eq $CT::Button -and $_.Current.Name -eq 'Close' } | Select-Object -First 1
+        # A click right after the flyout opens can be lost, so click until it's gone.
+        for ($i = 0; $i -lt 3 -and (& $visible); $i++) { Click-Element $close }
+    }
+    Close-Overflow
+    if ($shown) { Show-Again }
+}
+
 # Taskbar buttons ("Periphery - 1 running window") share the name, so never match on the name alone.
 function Find-TrayButton {
     $hit = Find-ShellButton 'Shell_TrayWnd' 'NotifyItemIcon' 'Periphery*'
@@ -313,17 +327,7 @@ switch ($Command) {
         if ($script:OpenedOverflow) {
             # The tray menu closes when the hidden-icons flyout does, so `menu` closes it after picking an item.
             if ($A -eq 'right') { [void](New-Item -ItemType File -Force $OverflowMarker) }
-            else {
-                # A flyout this click opened covers the hidden-icons button when the taskbar auto-hides,
-                # so close the flyout first and bring it back after.
-                $w = Get-Flyout
-                $shown = $w -and -not $w.Current.IsOffscreen
-                if ($shown) {
-                    Click-Element ((Get-All $w) | Where-Object { $_.Current.ControlType -eq $CT::Button -and $_.Current.Name -eq 'Close' } | Select-Object -First 1)
-                }
-                Close-Overflow
-                if ($shown) { Show-Again }
-            }
+            else { Close-OverflowUnderFlyout }
         }
         "clicked tray icon ($A) at $([int]($r.X + $r.Width / 2)),$([int]($r.Y + $r.Height / 2))"
     }
@@ -337,7 +341,7 @@ switch ($Command) {
         Start-Sleep -Milliseconds 500
         if (Test-Path $OverflowMarker) {
             Remove-Item $OverflowMarker
-            Close-Overflow
+            Close-OverflowUnderFlyout  # "Open Periphery" shows the flyout
         }
         "invoked menu item $A"
     }
