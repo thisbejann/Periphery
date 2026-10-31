@@ -36,7 +36,8 @@ public interface ICompxMouse
     Task<MouseStatus> ReadStatusAsync();
     Task<MouseBattery?> ReadBatteryAsync();
     Task SetRateAndStagesAsync(int pollingHz, int stageCount, int activeStage);
-    Task SetStagesAsync(IReadOnlyList<RawDpi> stages);
+    /// <summary>Writes DPI slots <c>2 * block</c> and <c>2 * block + 1</c>, which share one EEPROM block.</summary>
+    Task SetStageBlockAsync(int block, RawDpi first, RawDpi second);
     Task SetFunctionAsync(int debounceMs, bool motionSync, int ledOffSeconds, bool angleSnapping, bool rippleControl);
     Task SetPerformanceAsync(bool sensorSleepEnabled, int sensorSleepSeconds, byte sensorMode);
     Task SetLiftOffAsync(byte height);
@@ -47,6 +48,7 @@ public interface ICompxMouse
 public sealed class CompxMouse : Peripheral, ICompxMouse
 {
     public const int StageSlots = 8;
+    public const int StagesPerBlock = 2;
     static readonly ushort[] DpiBlocks = [Address.Dpi1, 20, 28, 36];
 
     readonly HidChannel _channel;
@@ -184,23 +186,29 @@ public sealed class CompxMouse : Peripheral, ICompxMouse
             (byte)Math.Clamp(stageCount, 1, StageSlots),
             (byte)Math.Clamp(activeStage, 0, StageSlots - 1)));
 
-    /// <summary>Writes all 8 DPI slots (two per EEPROM block).</summary>
+    /// <summary>Writes all 8 DPI slots, one EEPROM block at a time.</summary>
     public async Task SetStagesAsync(IReadOnlyList<RawDpi> stages)
     {
         if (stages.Count != StageSlots) throw new ArgumentException($"Exactly {StageSlots} stages required", nameof(stages));
         for (int block = 0; block < DpiBlocks.Length; block++)
+            await SetStageBlockAsync(block, stages[block * StagesPerBlock], stages[block * StagesPerBlock + 1]);
+    }
+
+    public Task SetStageBlockAsync(int block, RawDpi first, RawDpi second)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(block);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(block, DpiBlocks.Length);
+        var data = new byte[8];
+        ReadOnlySpan<RawDpi> pair = [first, second];
+        for (int k = 0; k < pair.Length; k++)
         {
-            var data = new byte[8];
-            for (int k = 0; k < 2; k++)
-            {
-                var s = stages[block * 2 + k];
-                data[4 * k] = s.X;
-                data[4 * k + 1] = s.Y;
-                data[4 * k + 2] = s.Ex;
-                data[4 * k + 3] = Check(s.X + s.Y + s.Ex);
-            }
-            await WriteAsync(Build(Command.SetEeprom, DpiBlocks[block], 8, data));
+            var s = pair[k];
+            data[4 * k] = s.X;
+            data[4 * k + 1] = s.Y;
+            data[4 * k + 2] = s.Ex;
+            data[4 * k + 3] = Check(s.X + s.Y + s.Ex);
         }
+        return WriteAsync(Build(Command.SetEeprom, DpiBlocks[block], 8, data));
     }
 
     public Task SetFunctionAsync(int debounceMs, bool motionSync, int ledOffSeconds, bool angleSnapping, bool rippleControl) =>

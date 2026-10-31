@@ -54,8 +54,37 @@ public sealed class MouseViewModelTests : IDisposable
         Wait(399);
         Assert.Empty(_mouse.StageWrites);
         Wait(1);
-        var stages = Assert.Single(_mouse.StageWrites);
-        Assert.Equal([400, 1250, 1600, 3200, 6400], stages.Take(5).Select(Dpi));
+        var (block, first, second) = Assert.Single(_mouse.StageWrites);
+        Assert.Equal(0, block);
+        Assert.Equal([400, 1250], [Dpi(first), Dpi(second)]);
+    }
+
+    [Fact]
+    public void A_stage_edit_writes_only_the_block_holding_that_stage()
+    {
+        SetStageDpi(3, 6400);
+        Wait(400);
+
+        var (block, first, second) = Assert.Single(_mouse.StageWrites);
+        Assert.Equal(1, block);
+        Assert.Equal([1600, 6400], [Dpi(first), Dpi(second)]);
+    }
+
+    [Fact]
+    public void A_failed_block_write_keeps_the_edits_that_landed_in_other_blocks()
+    {
+        _mouse.Results.Succeed();
+        _mouse.Results.Fail();
+        SetStageDpi(1, 1250);
+        Wait(200);
+        SetStageDpi(3, 6400);
+        Wait(200);
+        Wait(200);
+
+        Assert.Equal(2, _mouse.StageWrites.Count);
+        Assert.Equal(1250, _vm.Stages[1].Dpi);
+        Assert.Equal(3200, _vm.Stages[3].Dpi);
+        Assert.StartsWith("Couldn't apply DPI", _vm.Status);
     }
 
     [Fact]

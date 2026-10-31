@@ -192,11 +192,12 @@ public sealed partial class MouseViewModel : DeviceViewModel
             stage.Dpi = snapped; // re-enters with the snapped value
             return;
         }
-        int index = stage.Index;
+        // Each EEPROM block holds two stages and is its own write, so a failed block rolls back only its stages.
+        int index = stage.Index, block = index / CompxMouse.StagesPerBlock;
         var before = _rawStages[index];
         _rawStages[index] = CompxDpi.Encode(_mouse.Sensor, snapped);
-        var stages = _rawStages.ToArray();
-        ApplyDebounced("dpi", () => _mouse.SetStagesAsync(stages), "DPI", () =>
+        RawDpi first = _rawStages[block * CompxMouse.StagesPerBlock], second = _rawStages[block * CompxMouse.StagesPerBlock + 1];
+        ApplyDebounced($"dpi{block}", () => _mouse.SetStageBlockAsync(block, first, second), "DPI", () =>
         {
             _rawStages[index] = before;
             RebuildStages();
