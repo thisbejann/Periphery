@@ -44,7 +44,6 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
 
     readonly AudioHeadset _headset;
     readonly ICMediaHeadset? _cmedia;
-    bool _applyingPreset;
 
     public HeadsetViewModel(AudioHeadset headset, TimeProvider time) : base(headset, time)
     {
@@ -221,16 +220,14 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
     partial void OnEqPresetChanged(Option<int[]>? value)
     {
         if (Loading || value is null) return;
-        _applyingPreset = true;
         foreach (var band in Bands) band.Gain = value.Value[band.Index];
-        _applyingPreset = false;
         if (!EqEnabled) EqEnabled = true;
     }
 
     internal void OnBandChanged(EqBandViewModel band, int oldGain)
     {
         if (_cmedia is not { } c) return;
-        if (!_applyingPreset && EqPreset is { } p && p.Value[band.Index] != band.Gain) EqPreset = null;
+        if (EqPreset is { } p && p.Value[band.Index] != band.Gain) EqPreset = null;
         int index = band.Index, gain = band.Gain;
         ApplyDebounced($"eq{index}", () => c.SetEqBandAsync(index, gain), "EQ band", () => band.Gain = oldGain, 120);
     }
