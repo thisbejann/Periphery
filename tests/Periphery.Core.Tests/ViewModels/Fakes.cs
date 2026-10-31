@@ -93,7 +93,13 @@ sealed class FakeHeadset() : AudioHeadset("Test headset", null, null, ""), ICMed
     public Task<int[]> Eq { get; set; } = Task.FromResult(new int[CMediaHeadset.EqBands]);
 
     public Task<bool?> GetToggleAsync(string property, CMediaTarget target) => Task.FromResult<bool?>(false);
-    public Task<int[]> GetEqAsync() => Eq;
+    public int EqReads { get; private set; }
+
+    public Task<int[]> GetEqAsync()
+    {
+        EqReads++;
+        return Eq;
+    }
 
     public Task SetToggleAsync(string property, CMediaTarget target, bool enabled)
     {

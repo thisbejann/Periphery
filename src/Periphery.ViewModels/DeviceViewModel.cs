@@ -13,6 +13,9 @@ public abstract partial class DeviceViewModel : ObservableObject
     readonly Dictionary<string, PendingWrite> _pending = [];
     readonly TimeProvider _time;
     readonly WriteRollback _rollback;
+    int _writesInFlight;
+    bool _reloadWhenWritesSettle;
+    bool _statusFromLoad;
 
     protected DeviceViewModel(Peripheral device, TimeProvider time)
     {
@@ -24,6 +27,7 @@ public abstract partial class DeviceViewModel : ObservableObject
     void OnWriteFailed(string what, Exception ex)
     {
         Status = $"Couldn't apply {what}: {Describe(ex)}";
+        _statusFromLoad = false;
         Log.Warn($"Apply {what} on {Name}: {ex}");
     }
 
@@ -78,20 +82,33 @@ public abstract partial class DeviceViewModel : ObservableObject
     /// <summary>True while values are being populated from the device; setters must not write back.</summary>
     protected bool Loading { get; private set; }
 
+    bool WritesSettled => _writesInFlight == 0 && _pending.Count == 0;
+
+    /// <summary>
+    /// Reads every value from the device. While writes are pending or in flight the read would return the old
+    /// values, so the load waits until they settle. A "Couldn't apply" line stays; only a load error is cleared.
+    /// </summary>
     public async Task LoadAsync()
     {
         if (IsBusy) return;
+        if (!WritesSettled)
+        {
+            _reloadWhenWritesSettle = true;
+            return;
+        }
         IsBusy = true;
         Loading = true;
         try
         {
-            Status = null;
+            if (_statusFromLoad) Status = null;
+            _statusFromLoad = false;
             await LoadCoreAsync();
             IsLoaded = true;
         }
         catch (Exception ex)
         {
             Status = Describe(ex);
+            _statusFromLoad = true;
             Log.Warn($"Load {Name}: {ex.Message}");
         }
         finally
@@ -115,7 +132,20 @@ public abstract partial class DeviceViewModel : ObservableObject
             _debouncers[target].Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
             undo += pending.Undo;
         }
-        await _rollback.RunAsync(target, what, write, () => UndoWithoutWriting(undo));
+        _writesInFlight++;
+        try
+        {
+            await _rollback.RunAsync(target, what, write, () => UndoWithoutWriting(undo));
+        }
+        finally
+        {
+            _writesInFlight--;
+            if (_reloadWhenWritesSettle && WritesSettled)
+            {
+                _reloadWhenWritesSettle = false;
+                _ = LoadAsync();
+            }
+        }
     }
 
     void UndoWithoutWriting(Action undo)
