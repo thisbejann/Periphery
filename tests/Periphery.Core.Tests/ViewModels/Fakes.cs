@@ -95,7 +95,7 @@ sealed class FakeKeyboard(EvisionConfig config) : Peripheral, IEvisionKeyboard
     public override void Dispose() { }
 }
 
-sealed class FakeHeadset() : AudioHeadset("Test headset", null, null, ""), ICMediaHeadset
+sealed class FakeHeadset(EndpointInfo? speaker = null, EndpointInfo? mic = null) : AudioHeadset("Test headset", speaker, mic, ""), ICMediaHeadset
 {
     public WriteResults Results { get; } = new();
     public List<(int Band, int Db)> EqWrites { get; } = [];

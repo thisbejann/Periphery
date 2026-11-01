@@ -15,6 +15,12 @@ jobs:
         with:
           global-json-file: global.json
 
+      # The flyout page tests install Chromium on first run (tests/Periphery.Flyout.Tests/Flyout.cs).
+      - uses: actions/cache@v4
+        with:
+          path: ~\AppData\Local\ms-playwright
+          key: playwright-${{ hashFiles('tests/Periphery.Flyout.Tests/Periphery.Flyout.Tests.csproj') }}
+
       - run: dotnet build Periphery.sln -c Release
 
       - run: dotnet build .claude/skills/verify-periphery/scripts/mouse-state -c Release
