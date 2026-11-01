@@ -41,17 +41,8 @@ public sealed partial class FlyoutPageTests(Browser browser)
     [GeneratedRegex(@"^\s*- (button|checkbox|combobox|img|link|radio|slider|spinbutton|switch|textbox)\b(?! "")", RegexOptions.Multiline)]
     private static partial Regex Unnamed();
 
-    const string UnnamedIcons = "The decorative SVG icons aren't aria-hidden yet";
-
     [Theory]
-    [InlineData("home", Skip = UnnamedIcons)]
-    [InlineData("mouse", Skip = UnnamedIcons)]
-    [InlineData("keyboard", Skip = UnnamedIcons)]
-    [InlineData("headset", Skip = UnnamedIcons)]
-    [InlineData("mouse/all", Skip = UnnamedIcons)]
-    [InlineData("keyboard/all", Skip = UnnamedIcons)]
-    [InlineData("headset/all", Skip = UnnamedIcons)]
-    [InlineData("prefs", Skip = UnnamedIcons)]
+    [MemberData(nameof(Views))]
     public async Task Every_control_and_image_has_an_accessible_name(string view)
     {
         using var devices = await Devices.LoadAsync();
