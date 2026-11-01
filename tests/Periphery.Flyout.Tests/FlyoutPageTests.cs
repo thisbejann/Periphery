@@ -145,11 +145,9 @@ public sealed partial class FlyoutPageTests(Browser browser)
         await Each("input.hex:enabled", async box => { await box.FillAsync("#FF0000"); await box.PressAsync("Enter"); });
     }
 
-    const string NullPresetShowsFlat = "The EQ preset select shows its first option, Flat, when the preset is null";
-
     [Theory]
-    [InlineData("headset", Skip = NullPresetShowsFlat)]
-    [InlineData("headset/all", Skip = NullPresetShowsFlat)]
+    [InlineData("headset")]
+    [InlineData("headset/all")]
     public async Task Gains_that_match_no_preset_show_no_preset_selected(string view)
     {
         using var devices = await Devices.LoadAsync(eqGains: [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]);

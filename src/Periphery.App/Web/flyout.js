@@ -52,7 +52,7 @@ const card = (anchor, label, inner, { attrs = '', tag = 'div', cls = '', foot = 
 const toggle = (anchor, label, key, on) =>
   card(anchor, label, `<b>${on ? 'On' : 'Off'}</b><span class="sw"></span>`, { tag: 'button', cls: on ? 'on' : '', attrs: `data-set="${key}" data-value="${val(!on)}" aria-label="${label}" aria-pressed="${on}"` });
 const options = (key, value, list, label) =>
-  `<select data-set="${key}" aria-label="${label}">${value == null || list.some(o => o.value === value) ? '' : '<option disabled selected>—</option>'}`
+  `<select data-set="${key}" aria-label="${label}">${list.some(o => o.value === value) ? '' : '<option disabled selected>—</option>'}`
   + list.map(o => `<option value="${val(o.value)}"${o.value === value ? ' selected' : ''}>${esc(o.label)}</option>`).join('') + '</select>';
 const choice = (anchor, label, key, value, list) =>
   card(anchor, label, `<b>${esc(list.find(o => o.value === value)?.label ?? 'Custom')}</b><i class="ch">›</i>${options(key, value, list, label)}`, { cls: 'choice' });
