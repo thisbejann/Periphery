@@ -163,7 +163,7 @@ function allHTML(d) {
 // ───────────────────────── the page ─────────────────────────
 const flyout = $('flyout'), body = $('body'), backBtn = $('back'), gearBtn = $('gear'), refreshBtn = $('refresh'), summary = $('summary');
 gearBtn.innerHTML = ICON.prefs;
-body.innerHTML = `<div class="vbx"><div class="stage"></div><div class="strip-frame"></div><svg class="leaders" aria-hidden="true"></svg><div class="cos"></div>
+body.innerHTML = `<div class="vbx"><div class="stage" aria-hidden="true"></div><div class="strip-frame"></div><svg class="leaders" aria-hidden="true"></svg><div class="cos"></div>
   <div class="vbx-cap"></div><div class="vbx-pop scroll"></div></div>`;
 const root = body.firstElementChild, cos = root.querySelector('.cos'), svg = root.querySelector('.leaders'), popEl = root.querySelector('.vbx-pop'), cap = root.querySelector('.vbx-cap');
 

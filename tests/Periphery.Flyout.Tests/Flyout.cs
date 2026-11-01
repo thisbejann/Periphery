@@ -52,12 +52,14 @@ sealed class Flyout(IPage page) : IAsyncDisposable
         window.__push = json => { const data = JSON.parse(json); listeners.forEach(f => f({ data })); };
         """;
 
-    // DEVICES comes from the real desk.js, so the stub can't drift from the list the page lays out.
+    // DEVICES comes from the real desk.js, so the stub can't drift from the list the page lays out. Like the
+    // real engine, attach puts a canvas in the stage, so the accessibility checks see it.
     static readonly string StubDesk = Regex.Match(File.ReadAllText(Path.Combine(WebDir, "desk.js")), @"export const DEVICES = .*;").Value + """
 
         export function createEngine() {
           const noop = () => {};
-          return { attach: noop, invalidate: noop, project: () => null, setFocus: noop, setInsets: noop, setMode: noop, setScene: noop };
+          return { attach: el => el.appendChild(document.createElement('canvas')), invalidate: noop, project: () => null,
+            setFocus: noop, setInsets: noop, setMode: noop, setScene: noop };
         }
         """;
 

@@ -51,6 +51,14 @@ public sealed partial class FlyoutPageTests(Browser browser)
 
         var tree = await flyout.Page.Locator("body").AriaSnapshotAsync();
         Assert.False(Unnamed().IsMatch(tree), $"An unnamed control or image in {view}:\n{tree}");
+
+        // The aria snapshot leaves out a canvas, which WebView2 still reports to UI Automation as an unnamed image.
+        var graphics = await flyout.Page.EvaluateAsync<string[]>("""
+            () => [...document.querySelectorAll('svg, canvas, img')]
+              .filter(e => !e.closest('[aria-hidden="true"], [inert]') && !e.getAttribute('aria-label') && !e.getAttribute('alt'))
+              .map(e => e.outerHTML.slice(0, 80))
+            """);
+        Assert.True(graphics.Length == 0, $"Unnamed graphics in {view}:\n{string.Join('\n', graphics)}");
     }
 
     [Theory]
