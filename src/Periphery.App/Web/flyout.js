@@ -14,15 +14,15 @@ let pop = null;     // null, 'prefs' (the gear) or 'all' (every setting of the o
 
 const NAMES = { headset: 'Headset', keyboard: 'Keyboard', mouse: 'Mouse' };
 const ICON = {
-  mouse: '<svg class="i" viewBox="0 0 24 24"><rect x="6.5" y="3" width="11" height="18" rx="5.5"/><path d="M12 3v6"/></svg>',
-  keyboard: '<svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7.5 14h9"/></svg>',
-  headset: '<svg class="i" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6.5" rx="1.5"/><rect x="17" y="14" width="4" height="6.5" rx="1.5"/></svg>',
-  prefs: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  mouse: '<svg aria-hidden="true" class="i" viewBox="0 0 24 24"><rect x="6.5" y="3" width="11" height="18" rx="5.5"/><path d="M12 3v6"/></svg>',
+  keyboard: '<svg aria-hidden="true" class="i" viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7.5 14h9"/></svg>',
+  headset: '<svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6.5" rx="1.5"/><rect x="17" y="14" width="4" height="6.5" rx="1.5"/></svg>',
+  prefs: '<svg aria-hidden="true" class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
 };
 const THUMB = {
-  '3d': '<svg viewBox="0 0 80 40"><path d="M10 33 L70 33 L60 21 L20 21Z" fill="rgba(125,178,255,.22)" stroke="#7DB2FF" stroke-width="1.2"/><rect x="31" y="7" width="18" height="11" rx="1.5" fill="#7DB2FF" opacity=".75"/><path d="M38 18v3" stroke="#7DB2FF"/><rect x="62" y="12" width="5" height="12" rx="1" fill="#7DB2FF" opacity=".5"/><rect x="26" y="25" width="22" height="4" rx="1" fill="#7DB2FF" opacity=".8"/><ellipse cx="54" cy="27" rx="2.2" ry="3" fill="#F28A2E"/></svg>',
-  iso: '<svg viewBox="0 0 80 40"><path d="M40 10 L68 22 L40 34 L12 22Z" fill="rgba(125,178,255,.22)" stroke="#7DB2FF" stroke-width="1.2"/><path d="M34 8 L46 13 L46 4 L34 -1Z" transform="translate(0 6)" fill="#7DB2FF" opacity=".75"/><path d="M30 22 L42 27 L48 24 L36 19Z" fill="#7DB2FF" opacity=".85"/><ellipse cx="52" cy="23" rx="2.2" ry="1.5" fill="#F28A2E"/></svg>',
-  strip: '<svg viewBox="0 0 80 40"><rect x="5" y="12" width="70" height="17" rx="5" fill="rgba(125,178,255,.22)" stroke="#7DB2FF" stroke-width="1.2"/><rect x="31" y="15" width="18" height="8" rx="1" fill="#7DB2FF" opacity=".75"/><rect x="27" y="24" width="20" height="2.4" rx="1" fill="#7DB2FF"/><rect x="11" y="17" width="7" height="9" rx="3" fill="none" stroke="#7DB2FF"/><ellipse cx="55" cy="25" rx="2.4" ry="1.4" fill="#F28A2E"/><rect x="64" y="15" width="5" height="11" rx="1" fill="#7DB2FF" opacity=".5"/></svg>',
+  '3d': '<svg aria-hidden="true" viewBox="0 0 80 40"><path d="M10 33 L70 33 L60 21 L20 21Z" fill="rgba(125,178,255,.22)" stroke="#7DB2FF" stroke-width="1.2"/><rect x="31" y="7" width="18" height="11" rx="1.5" fill="#7DB2FF" opacity=".75"/><path d="M38 18v3" stroke="#7DB2FF"/><rect x="62" y="12" width="5" height="12" rx="1" fill="#7DB2FF" opacity=".5"/><rect x="26" y="25" width="22" height="4" rx="1" fill="#7DB2FF" opacity=".8"/><ellipse cx="54" cy="27" rx="2.2" ry="3" fill="#F28A2E"/></svg>',
+  iso: '<svg aria-hidden="true" viewBox="0 0 80 40"><path d="M40 10 L68 22 L40 34 L12 22Z" fill="rgba(125,178,255,.22)" stroke="#7DB2FF" stroke-width="1.2"/><path d="M34 8 L46 13 L46 4 L34 -1Z" transform="translate(0 6)" fill="#7DB2FF" opacity=".75"/><path d="M30 22 L42 27 L48 24 L36 19Z" fill="#7DB2FF" opacity=".85"/><ellipse cx="52" cy="23" rx="2.2" ry="1.5" fill="#F28A2E"/></svg>',
+  strip: '<svg aria-hidden="true" viewBox="0 0 80 40"><rect x="5" y="12" width="70" height="17" rx="5" fill="rgba(125,178,255,.22)" stroke="#7DB2FF" stroke-width="1.2"/><rect x="31" y="15" width="18" height="8" rx="1" fill="#7DB2FF" opacity=".75"/><rect x="27" y="24" width="20" height="2.4" rx="1" fill="#7DB2FF"/><rect x="11" y="17" width="7" height="9" rx="3" fill="none" stroke="#7DB2FF"/><ellipse cx="55" cy="25" rx="2.4" ry="1.4" fill="#F28A2E"/><rect x="64" y="15" width="5" height="11" rx="1" fill="#7DB2FF" opacity=".5"/></svg>',
 };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -163,7 +163,7 @@ function allHTML(d) {
 // ───────────────────────── the page ─────────────────────────
 const flyout = $('flyout'), body = $('body'), backBtn = $('back'), gearBtn = $('gear'), refreshBtn = $('refresh'), summary = $('summary');
 gearBtn.innerHTML = ICON.prefs;
-body.innerHTML = `<div class="vbx"><div class="stage"></div><div class="strip-frame"></div><svg class="leaders"></svg><div class="cos"></div>
+body.innerHTML = `<div class="vbx"><div class="stage" aria-hidden="true"></div><div class="strip-frame"></div><svg class="leaders" aria-hidden="true"></svg><div class="cos"></div>
   <div class="vbx-cap"></div><div class="vbx-pop scroll"></div></div>`;
 const root = body.firstElementChild, cos = root.querySelector('.cos'), svg = root.querySelector('.leaders'), popEl = root.querySelector('.vbx-pop'), cap = root.querySelector('.vbx-cap');
 
