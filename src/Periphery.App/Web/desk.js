@@ -7,20 +7,14 @@ import { mergeGeometries } from './vendor/three/addons/BufferGeometryUtils.js';
 
 export const DEVICES = ['headset', 'keyboard', 'mouse'];
 
-// EVision effect ids (EvisionKeyboard.KnownEffects) → the look the 3D keys simulate. The keyboard reports
-// only effect, colour, brightness, speed and direction, never per-key colours, so these approximate the
-// firmware's patterns. Ids not listed here (Custom, unlisted modes) show the colour steadily.
-const FX = {
-  1: 'wave', 2: 'clouds', 3: 'bars', 4: 'snow', 5: 'breathe', 6: 'static', 7: 'snow', 8: 'ripple', 9: 'scan', 10: 'ripple',
-  11: 'ripple', 12: 'breathe', 13: 'scan', 14: 'wave', 15: 'rain', 16: 'ripple', 18: 'wave', 20: 'off', 29: 'bars',
-};
-
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export function createEngine() {
   const V3 = THREE.Vector3, PI = Math.PI;
   // What the scene shows. A null device isn't connected: its model dims.
-  //   keyboard { effect, brightness 0–4, speed 0–4, rainbow, reverse, color }, mouse { hex }, headset { hex, micMuted, volume }
+  //   keyboard { pattern, level 0–1, speed 0–1, rainbow, reverse, color }, mouse { hex }, headset { hex, micMuted, volume }
+  // A keyboard reports its effect, never per-key colours, so a pattern only approximates what the firmware draws:
+  // wave, clouds, bars, snow, breathe, ripple, scan, rain or off. Anything else shows the colour steadily.
   let sc = { fps: '60', reduceMotion: false, keyboard: null, mouse: null, headset: null };
 
   const canvas = document.createElement('canvas');
@@ -421,11 +415,11 @@ export function createEngine() {
   const hash = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
   // Pure black or white swatches would read as a hole or a blown-out blob; keep shells in a visible range.
   const shell = (out, hex, fallback) => { out.set(hex || fallback); const hsl = out.getHSL({}); return out.setHSL(hsl.h, hsl.s, clamp(hsl.l, 0.08, 0.8)); };
-  const fxOf = K => K.brightness ? FX[K.effect] || 'static' : 'off';
+  const fxOf = K => K.level ? K.pattern : 'off';
   let tRGB = 0, hover = null, rimMoving = false;
   function keyColor(k, t, now, out) {
     const K = sc.keyboard; if (!K) return out.setRGB(0, 0, 0);
-    const fx = fxOf(K), lit = K.brightness / 4, spd = 0.35 + K.speed * 0.35, nx0 = (k.x + 3.6) / 7.2, nx = K.reverse ? 1 - nx0 : nx0;
+    const fx = fxOf(K), lit = K.level, spd = 0.35 + K.speed * 1.4, nx0 = (k.x + 3.6) / 7.2, nx = K.reverse ? 1 - nx0 : nx0;
     let inten = 1;
     if (fx === 'off') inten = 0;
     else if (fx === 'breathe') inten = 0.1 + 0.9 * (0.5 + 0.5 * Math.sin(t * spd * 2.2));
@@ -444,7 +438,7 @@ export function createEngine() {
     return out;
   }
   function updateWorld(now, dt) {
-    const animOK = sc.fps !== 'demand', K = sc.keyboard, lit = K ? K.brightness / 4 : 0.6, ns = now / 1000;
+    const animOK = sc.fps !== 'demand', K = sc.keyboard, lit = K ? K.level : 0.6, ns = now / 1000;
     if (animOK) tRGB += dt;
     for (let i = ripples.length - 1; i >= 0; i--) if (ns - ripples[i].t0 > 1.2) ripples.splice(i, 1);
     avg.setRGB(0, 0, 0);
@@ -461,7 +455,7 @@ export function createEngine() {
       if (k.leg) { dummy.position.set(k.legX, k.legY + dy, k.z); dummy.updateMatrix(); live.leg.setMatrixAt(k.leg[1], dummy.matrix); live.leg.instanceMatrix.needsUpdate = true; }
       if (a >= 1) pressed.delete(led); }
     // PC, LED strip and bias light follow the keyboard colour
-    K?.rainbow ? sync.setHSL((tRGB * (0.05 + K.speed * 0.03)) % 1, 0.9, 0.55) : sync.set(K?.color || '#3B82F6');
+    K?.rainbow ? sync.setHSL((tRGB * (0.05 + K.speed * 0.12)) % 1, 0.9, 0.55) : sync.set(K?.color || '#3B82F6');
     const pcLvl = 0.35 + 0.65 * lit;
     live.fanRing.color.copy(sync).multiplyScalar(1.4 * pcLvl); live.blade.emissive.copy(sync).multiplyScalar(0.55 * pcLvl);
     live.pcStrip.color.copy(sync).multiplyScalar(1.3 * pcLvl); live.strip.color.copy(sync).multiplyScalar(1.3 * pcLvl);

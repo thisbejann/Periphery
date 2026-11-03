@@ -118,6 +118,10 @@ public sealed partial class MouseViewModel : DeviceViewModel
         ShowSkin(skin?.Name, skin?.Swatch);
     }
 
+    protected override string LoadedSummary => !IsOnline ? "Asleep"
+        : BatteryPercent is { } battery ? $"{battery}%{(Charging ? " · charging" : "")}"
+        : "Online";
+
     protected override object SettingsSnapshot() => new
     {
         online = IsOnline,

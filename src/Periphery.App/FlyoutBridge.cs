@@ -15,7 +15,7 @@ namespace Periphery.App;
 ///             { type: "select" | "retry", device: id }
 ///             { type: "set", device: id, key: "brightness", value: 3 }
 ///             { type: "pref", key: "viewMode", value: "iso" }
-/// app → page  { type: "state", prefs: {…}, devices: [{ id, kind, name, …, settings: {…} }], … }
+/// app → page  { type: "state", prefs: {…}, devices: [{ id, kind, name, …, summary, look, cards: [control], sections: [{ title, controls: [control] }] }], … }
 /// </code>
 /// The view models stay the source of truth; their setters do the device writes as before.
 /// </summary>

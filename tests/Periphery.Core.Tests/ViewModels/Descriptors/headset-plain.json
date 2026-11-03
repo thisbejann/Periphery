@@ -1,0 +1,69 @@
+{
+  "id": "audio:{test-speaker}",
+  "kind": "headset",
+  "name": "Plain headset",
+  "detail": "",
+  "badge": "0%",
+  "status": null,
+  "busy": false,
+  "loaded": true,
+  "finish": null,
+  "summary": "0%",
+  "rank": 1,
+  "look": {
+    "hex": null,
+    "micMuted": false,
+    "volume": 0
+  },
+  "cards": [
+    {
+      "type": "range",
+      "value": 0,
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "lead": {
+        "value": false,
+        "icons": [
+          "\uD83C\uDFA7",
+          "\uD83D\uDD07"
+        ],
+        "key": "muted",
+        "label": "Mute headphones",
+        "name": "Mute headphones"
+      },
+      "key": "volume",
+      "label": "Volume",
+      "name": "Volume",
+      "anchor": "hs.plateR"
+    },
+    {
+      "type": "range",
+      "value": 0,
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "key": "micVolume",
+      "label": "Mic level",
+      "name": "Mic level",
+      "anchor": "hs.mic"
+    },
+    {
+      "type": "toggle",
+      "value": false,
+      "text": [
+        "Live",
+        "Muted"
+      ],
+      "mute": true,
+      "key": "micMuted",
+      "label": "Microphone",
+      "name": "Mute microphone",
+      "anchor": "hs.led"
+    }
+  ],
+  "more": false,
+  "sections": [],
+  "footer": null,
+  "settings": null
+}

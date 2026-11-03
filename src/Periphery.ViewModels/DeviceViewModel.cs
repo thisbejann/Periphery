@@ -68,8 +68,45 @@ public abstract partial class DeviceViewModel : ObservableObject
         busy = IsBusy,
         loaded = IsLoaded,
         finish = Finish is null ? null : new { name = Finish, hex = Swatch },
+        summary = Summary,
+        rank = Rank,
+        look = Look,
+        cards = Cards(),
+        more = HasPanel,
+        sections = Sections(),
+        footer = Footer,
         settings = SettingsSnapshot(),
     };
+
+    /// <summary>The device's line on the home view.</summary>
+    public string Summary => Rank == 0 ? "Detected"
+        : !IsLoaded ? IsBusy ? "Reading…" : Status is null ? "…" : "Unavailable"
+        : LoadedSummary;
+
+    protected abstract string LoadedSummary { get; }
+
+    /// <summary>Which device of a kind takes its place on the desk: the highest. 0 means it has no settings at all.</summary>
+    protected virtual int Rank => 1;
+
+    /// <summary>What the device's 3D model shows.</summary>
+    protected virtual object Look => Kind switch
+    {
+        PeripheralKind.Keyboard => new KeyboardLook("static", 0.5, 0.5, false, false, "#3B82F6"),
+        PeripheralKind.Headset => new HeadsetLook(Swatch, false, 60),
+        _ => new MouseLook(Swatch),
+    };
+
+    /// <summary>The cards on the desk, in order; null until this device has moved to controls.</summary>
+    protected virtual IReadOnlyList<Control>? Cards() => null;
+
+    /// <summary>Whether the cards end in a way into the "All settings" panel.</summary>
+    protected virtual bool HasPanel => false;
+
+    /// <summary>The "All settings" panel.</summary>
+    protected virtual IReadOnlyList<ControlSection> Sections() => [];
+
+    /// <summary>The small print at the bottom of the panel.</summary>
+    protected virtual string? Footer => null;
 
     protected virtual object? SettingsSnapshot() => null;
 
@@ -229,5 +266,7 @@ public abstract partial class DeviceViewModel : ObservableObject
 
 public sealed class UnsupportedViewModel(Peripheral device, TimeProvider time) : DeviceViewModel(device, time)
 {
+    protected override string LoadedSummary => "Detected";
+    protected override int Rank => 0;
     protected override Task LoadCoreAsync() => Task.CompletedTask;
 }

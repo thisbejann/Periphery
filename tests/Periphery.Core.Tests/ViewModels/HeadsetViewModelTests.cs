@@ -45,7 +45,7 @@ public sealed class HeadsetViewModelTests : IDisposable
         _ = _vm.LoadAsync();
 
         MoveBand(0, 4);
-        _vm.Set("effect", Json(new { index = 0, on = true }));
+        _vm.Set("effect.0", Json(true));
         Assert.Empty(_headset.ToggleWrites);
         eq.SetResult(Gains(6));
         Wait(1000);

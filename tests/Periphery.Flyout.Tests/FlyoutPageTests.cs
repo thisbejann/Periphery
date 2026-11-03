@@ -100,7 +100,7 @@ public sealed partial class FlyoutPageTests(Browser browser)
                 Assert.Equal(device.Id, message.GetProperty("device").GetString());
                 var key = message.GetProperty("key").GetString()!;
                 var value = message.GetProperty("value");
-                keys.Add(key);
+                keys.Add(key.Split('.')[0]);
                 try
                 {
                     device.Set(key, value);

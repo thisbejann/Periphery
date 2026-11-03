@@ -3,6 +3,7 @@
 // the app as one snapshot (FlyoutBridge.cs); every change goes back as a message and the next snapshot
 // redraws the cards, so the view models stay the only source of truth.
 import { createEngine, DEVICES } from './desk.js';
+import { esc, val, card, options, choiceCard, toggleCard, sliderCard, batteryCard, awayCard, moreCard, line, setSw, sw, range, controlCard, sectionsHTML } from './controls.js';
 
 const webview = window.chrome?.webview;
 const send = msg => webview?.postMessage(msg);
@@ -25,53 +26,29 @@ const THUMB = {
   strip: '<svg aria-hidden="true" viewBox="0 0 80 40"><rect x="5" y="12" width="70" height="17" rx="5" fill="rgba(125,178,255,.22)" stroke="#7DB2FF" stroke-width="1.2"/><rect x="31" y="15" width="18" height="8" rx="1" fill="#7DB2FF" opacity=".75"/><rect x="27" y="24" width="20" height="2.4" rx="1" fill="#7DB2FF"/><rect x="11" y="17" width="7" height="9" rx="3" fill="none" stroke="#7DB2FF"/><ellipse cx="55" cy="25" rx="2.4" ry="1.4" fill="#F28A2E"/><rect x="64" y="15" width="5" height="11" rx="1" fill="#7DB2FF" opacity=".5"/></svg>',
 };
 
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-// Every control carries the value it sends as JSON, so one handler serves toggles, swatches and steppers.
-const val = v => esc(JSON.stringify(v));
 const reduced = () => app?.prefs.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// One model per kind on the desk: prefer a device we can configure, and a C-Media headset over a plain one.
+// One model per kind on the desk: the one whose view model ranks highest.
 const slot = kind => (app?.devices ?? []).filter(d => d.kind === kind)
-  .sort((a, b) => !!b.settings - !!a.settings || !!b.settings?.hasDsp - !!a.settings?.hasDsp)[0] ?? null;
+  .sort((a, b) => b.rank - a.rank)[0] ?? null;
 const current = () => view === 'home' ? null : slot(view);
 
-function statusOf(d) {
-  if (!d) return 'Not connected';
-  const s = d.settings;
-  if (!s) return 'Detected';
-  if (!d.loaded) return d.busy ? 'Reading…' : d.status ? 'Unavailable' : '…';
-  if (d.kind === 'mouse') return !s.online ? 'Asleep' : s.battery == null ? 'Online' : `${s.battery}%${s.charging ? ' · charging' : ''}`;
-  if (d.kind === 'headset') return !s.on ? 'Off' : s.battery != null ? `${s.battery}%` : s.muted ? 'Muted' : `${s.volume}%`;
-  return s.brightness ? `${s.rainbow ? 'Rainbow ' : ''}${effectName(s)}` : 'Lights off';
-}
-const effectName = s => { const label = s.effectOptions.find(o => o.value === s.effect)?.label ?? ''; return label.split(' · ')[1] ?? label; };
-
 // ───────────────────────── callout cards ─────────────────────────
-const card = (anchor, label, inner, { attrs = '', tag = 'div', cls = '', foot = '' } = {}) =>
-  `<${tag} class="co ${cls}" data-anchor="${anchor}" ${attrs}><small>${label}</small><div class="r">${inner}</div>${foot}</${tag}>`;
-const toggle = (anchor, label, key, on) =>
-  card(anchor, label, `<b>${on ? 'On' : 'Off'}</b><span class="sw"></span>`, { tag: 'button', cls: on ? 'on' : '', attrs: `data-set="${key}" data-value="${val(!on)}" aria-label="${label}" aria-pressed="${on}"` });
-const options = (key, value, list, label) =>
-  `<select data-set="${key}" aria-label="${label}">${list.some(o => o.value === value) ? '' : '<option disabled selected>—</option>'}`
-  + list.map(o => `<option value="${val(o.value)}"${o.value === value ? ' selected' : ''}>${esc(o.label)}</option>`).join('') + '</select>';
-const choice = (anchor, label, key, value, list) =>
-  card(anchor, label, `<b>${esc(list.find(o => o.value === value)?.label ?? 'Custom')}</b><i class="ch">›</i>${options(key, value, list, label)}`, { cls: 'choice' });
-const slider = (anchor, label, key, value, max, unit, lead = '') =>
-  card(anchor, label, `${lead}<input type="range" class="thin" data-set="${key}" min="0" max="${max}" value="${value}" style="--p:${value / max * 100}%" aria-label="${label}">`
-    + `<b data-show="${key}" data-unit="${unit}" style="min-width:34px;text-align:right">${value}${unit}</b>`);
-const battery = (anchor, pct, note) =>
-  card(anchor, 'Battery', `<b>${pct == null ? '—' : pct + '%'}</b>${note ? `<em>${note}</em>` : ''}<span class="bat"><i style="width:${pct ?? 0}%"></i></span>`);
-const away = (anchor, label, state, hint) =>
-  card(anchor, label, `<b>${state}</b><button class="mini" data-retry title="Retry" aria-label="Retry">⟳</button>`, { cls: 'warn', foot: `<em>${hint}</em>` });
-const more = () => `<button class="co" data-all><small>More</small><div class="r"><b>All settings</b><i class="ch">›</i></div></button>`;
+const toggle = (anchor, label, key, on) => toggleCard(anchor, label, key, on);
+const choice = (anchor, label, key, value, list) => choiceCard(anchor, label, key, value, list);
+const slider = (anchor, label, key, value, max, unit) => sliderCard(anchor, label, key, value, 0, max, unit);
+const battery = (anchor, pct, note) => batteryCard(anchor, 'Battery', pct, note);
+const away = awayCard;
+const more = moreCard;
 
 function cardsHTML() {
   if (view === 'home') return DEVICES.map(k => { const d = slot(k);
-    return `<button class="co home ${d ? '' : 'off'}" data-open="${k}" data-anchor="${k}" ${d ? `title="${esc(d.name)}"` : 'disabled'} aria-label="${NAMES[k]}: ${esc(statusOf(d))}">`
-      + `<small>${NAMES[k]}</small><div class="r"><b>${esc(statusOf(d))}</b>${ICON[k]}</div></button>`; }).join('');
+    return `<button class="co home ${d ? '' : 'off'}" data-open="${k}" data-anchor="${k}" ${d ? `title="${esc(d.name)}"` : 'disabled'} aria-label="${NAMES[k]}: ${esc(d?.summary ?? 'Not connected')}">`
+      + `<small>${NAMES[k]}</small><div class="r"><b>${esc(d?.summary ?? 'Not connected')}</b>${ICON[k]}</div></button>`; }).join('');
   const d = current(), s = d.settings;
-  if (!s) return card(view, 'Detected', '<em>Periphery can see this device but doesn\'t know its protocol, so there are no settings.</em>', { cls: 'wide' });
+  if (!d.rank) return card(view, 'Detected', '<em>Periphery can see this device but doesn\'t know its protocol, so there are no settings.</em>', { cls: 'wide' });
   if (!d.loaded) return card(view, esc(d.name), `<b>${d.busy ? 'Reading…' : 'Unavailable'}</b><button class="mini" data-retry title="Retry" aria-label="Retry">⟳</button>`);
+  if (d.cards) return d.cards.map(controlCard).join('') + (d.more ? more() : '');
   if (view === 'mouse') return !s.online ? away('mouse.top', 'Mouse', 'Asleep', 'Move it, then retry') : battery('mouse.rear', s.battery, s.charging ? 'charging' : '')
     + (d.finish ? card('mouse.top', 'Colourway', `<b><i class="sk" style="background:${esc(d.finish.hex)}"></i>${esc(d.finish.name)}</b>`, { attrs: 'title="Picked in ATK HUB"' }) : '')
     + choice('mouse.wheel', 'DPI', 'activeStage', s.activeStage, s.stages.map((dpi, i) => ({ value: i, label: `${dpi} DPI · stage ${i + 1}` })))
@@ -87,23 +64,10 @@ function cardsHTML() {
     + slider('kb.arrows', 'Speed', 'speed', s.speed, 4, '')
     + choice('kb.space', 'Effect', 'effect', s.effect, s.effectOptions)
     + choice('kb.port', 'Polling rate', 'polling', s.polling, s.pollingOptions) + more();
-  const presets = s.eqPresets.map(p => ({ value: p, label: p }));
-  return (s.on ? (s.hasBattery ? battery('hs.cupR', s.battery, s.power === 'On battery' ? '' : s.power.toLowerCase()) : '') : away('hs.cupR', 'Headset', 'Off', 'Turn it on, then retry'))
-    + (s.hasSpeaker ? slider('hs.plateR', 'Volume', 'volume', s.volume, 100, '%',
-      `<button class="mini ${s.muted ? 'muted' : ''}" data-set="muted" data-value="${val(!s.muted)}" title="Mute headphones" aria-label="Mute headphones" aria-pressed="${s.muted}">${s.muted ? '🔇' : '🎧'}</button>`) : '')
-    + (s.hasMic ? slider('hs.mic', 'Mic level', 'micVolume', s.micVolume, 100, '%')
-      + card('hs.led', 'Microphone', `<b>${s.micMuted ? 'Muted' : 'Live'}</b><span class="sw"></span>`,
-        { tag: 'button', cls: s.micMuted ? 'muted' : 'on', attrs: `data-set="micMuted" data-value="${val(!s.micMuted)}" aria-label="Mute microphone" aria-pressed="${s.micMuted}"` }) : '')
-    + (s.hasDsp ? toggle('hs.cupL', 'Equalizer', 'eqEnabled', s.eqEnabled) + choice('hs.cupL2', 'EQ preset', 'eqPreset', s.eqPreset, presets) + more() : '');
 }
 const swatches = s => `<span class="swatches">${s.swatches.map(c => `<button class="swatch ${!s.rainbow && s.color.toUpperCase() === c ? 'sel' : ''}" data-set="color" data-value="${val(c)}" style="background:${c}" title="${c}" aria-label="Colour ${c}"></button>`).join('')}</span>`;
 
 // ───────────────────────── popovers: the gear, and every setting of a device ─────────────────────────
-const line = (label, control, sub = '') => `<div class="pline"><span>${label}${sub ? `<small>${sub}</small>` : ''}</span>${control}</div>`;
-const sw = (attrs, on, label) => `<button class="${on ? 'on' : ''}" ${attrs} aria-label="${label}" aria-pressed="${on}"><span class="sw"></span></button>`;
-const setSw = (key, on, label) => sw(`data-set="${key}" data-value="${val(!on)}"`, on, label);
-const range = (key, value, min, max, label, unit = '') => `<input type="range" class="thin" data-set="${key}" min="${min}" max="${max}" value="${value}" style="--p:${(value - min) / (max - min) * 100}%" aria-label="${label}"><b class="val" data-show="${key}" data-unit="${unit}">${value}${unit}</b>`;
-
 function prefsHTML() {
   const p = app.prefs, pref = (key, label, sub) => line(label, sw(`data-pref="${key}" data-value="${val(!p[key])}"`, p[key], label), sub);
   const vm = [['3d', '3D', 'Live desk'], ['iso', 'Isometric', 'Diorama'], ['strip', 'Strip', 'Desk as tabs']];
@@ -122,6 +86,7 @@ function prefsHTML() {
 
 function allHTML(d) {
   const s = d.settings, h = `<div class="prefs"><h3>${ICON[d.kind]} ${esc(d.name)}</h3>`;
+  if (d.sections.length) return h + sectionsHTML(d.sections, d.footer) + '</div>';
   if (d.kind === 'mouse') return h
     + `<div class="plabel">DPI</div>` + line('DPI stages', options('stageCount', s.stageCount, s.stageCountOptions.map(n => ({ value: n, label: `${n}` })), 'DPI stages'))
     + `<div class="stages">${s.stages.map((dpi, i) => `<label><input type="radio" name="stage" data-set="activeStage" data-value="${val(i)}" ${i === s.activeStage ? 'checked' : ''} aria-label="Make stage ${i + 1} active">`
@@ -148,16 +113,6 @@ function allHTML(d) {
     + line('Polling rate', options('polling', s.polling, s.pollingOptions, 'Polling rate'))
     + line('Lock Windows key', setSw('winLock', s.winLock, 'Lock Windows key'))
     + line('Swap WASD and arrows', setSw('wasdSwap', s.wasdSwap, 'Swap WASD and arrows')) + '</div>';
-  const fx = (key, list) => list.map((e, i) => line(esc(e.label), sw(`data-set="${key}" data-value="${val({ index: i, on: !e.on })}"`, e.on, esc(e.label)))).join('');
-  return h
-    + (s.hasSpeaker ? `<div class="plabel">Headphones</div>` + line('Volume', range('volume', s.volume, 0, 100, 'Volume', '%')) + line('Mute headphones', setSw('muted', s.muted, 'Mute headphones')) : '')
-    + (s.hasMic ? `<div class="plabel">Microphone</div>` + line('Mic level', range('micVolume', s.micVolume, 0, 100, 'Mic level', '%')) + line('Mute microphone', setSw('micMuted', s.micMuted, 'Mute microphone')) : '')
-    + (s.hasDsp ? `<div class="plabel">Equalizer</div>` + line('Equalizer', setSw('eqEnabled', s.eqEnabled, 'Equalizer'))
-      + line('Preset', options('eqPreset', s.eqPreset, s.eqPresets.map(p => ({ value: p, label: p })), 'Equalizer preset'))
-      + `<div class="bands ${s.eqEnabled ? '' : 'off'}">${s.bands.map((b, i) => `<label><b data-show="band${i}" data-unit="">${b.gain}</b><input type="range" data-band="${i}" min="${s.eqMin}" max="${s.eqMax}" value="${b.gain}" ${s.eqEnabled ? '' : 'disabled'} aria-label="${esc(b.label)} band">${esc(b.label)}</label>`).join('')}</div>`
-      + `<div class="pnote">Band gains in dB (±${s.eqMax}).</div><div class="plabel">Effects</div>` + fx('effect', s.effects)
-      + `<div class="plabel">Microphone effects</div>` + fx('micEffect', s.micEffects) : '')
-    + (s.hasBattery && s.on ? `<div class="about">Battery ${s.battery ?? '—'}% · ${esc(s.power)}</div>` : '') + '</div>';
 }
 
 // ───────────────────────── the page ─────────────────────────
@@ -186,7 +141,7 @@ function render() {
   if (!app) return;
   if (view !== 'home' && !slot(view)) { view = 'home'; if (pop === 'all') pop = null; }
   const mode = app.prefs.viewMode, home = view === 'home', d = current();
-  if (pop === 'all' && !d?.settings) pop = null;
+  if (pop === 'all' && !d?.rank) pop = null;
 
   summary.textContent = app.summary;
   summary.classList.toggle('live', app.devices.length > 0);
@@ -217,7 +172,7 @@ function render() {
 
 // Replaces a container's controls, keeping keyboard focus on the same control (a slider stepped with arrow keys).
 function redraw(container, html) {
-  const a = document.activeElement, keep = container.contains(a) ? ['set', 'band', 'stage', 'pref', 'open'].find(k => a.dataset[k] != null) : null;
+  const a = document.activeElement, keep = container.contains(a) ? ['band', 'set', 'stage', 'pref', 'open'].find(k => a.dataset[k] != null) : null;
   container.innerHTML = html;
   if (keep) container.querySelector(`[data-${keep}="${a.dataset[keep]}"]`)?.focus();
 }
@@ -239,14 +194,7 @@ function layout(mode, home) {
 }
 
 function sceneState() {
-  const k = slot('keyboard'), m = slot('mouse'), h = slot('headset'), ks = k?.settings, hs = h?.settings;
-  return {
-    fps: app.prefs.fps, reduceMotion: reduced(),
-    keyboard: k && (ks ? { effect: ks.effect, brightness: ks.brightness, speed: ks.speed, rainbow: ks.rainbow, reverse: ks.reverse, color: ks.color }
-      : { effect: 6, brightness: 2, speed: 2, rainbow: false, reverse: false, color: '#3B82F6' }),
-    mouse: m && { hex: m.finish?.hex },
-    headset: h && { hex: h.finish?.hex, micMuted: !!hs?.micMuted, volume: hs?.hasSpeaker ? hs.volume : 60 },
-  };
+  return { fps: app.prefs.fps, reduceMotion: reduced(), ...Object.fromEntries(DEVICES.map(k => [k, slot(k)?.look ?? null])) };
 }
 
 // Leader lines from each card to its anchor on the model, redrawn with every frame the desk draws.
@@ -291,9 +239,9 @@ root.addEventListener('change', e => {
 root.addEventListener('input', e => {
   const r = e.target; if (r.type !== 'range') return;
   r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%');
-  const key = r.dataset.band ? `band${r.dataset.band}` : r.dataset.set;
+  const key = r.dataset.set + (r.dataset.band ?? '');
   root.querySelectorAll(`[data-show="${key}"]`).forEach(b => b.textContent = r.value + b.dataset.unit);
-  if (r.dataset.band) setDevice('band', { index: +r.dataset.band, gain: +r.value });
+  if (r.dataset.band) setDevice(r.dataset.set, { index: +r.dataset.band, gain: +r.value });
   else setDevice(r.dataset.set, +r.value);
 });
 root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input.num, input.hex')) e.target.blur(); });
