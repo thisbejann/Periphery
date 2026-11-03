@@ -55,21 +55,40 @@ public sealed partial class KeyboardViewModel(Peripheral device, IEvisionKeyboar
     protected override string LoadedSummary => Brightness == 0 ? "Lights off"
         : $"{(Rainbow ? "Rainbow " : "")}{Effect?.Label.Split(" · ").ElementAtOrDefault(1) ?? Effect?.Label}";
 
-    protected override object SettingsSnapshot() => new
-    {
-        effect = Effect?.Value,
-        effectOptions = EffectOptions,
-        brightness = Brightness,
-        speed = Speed,
-        rainbow = Rainbow,
-        reverse = ReverseDirection,
-        color = ColorHex,
-        swatches = Swatches,
-        winLock = WinLock,
-        wasdSwap = WasdSwap,
-        polling = Polling?.Value,
-        pollingOptions = PollingOptions,
-    };
+    protected override bool HasPanel => true;
+
+    ChoiceOption[] EffectChoices => [.. EffectOptions.Select(o => new ChoiceOption(o.Value, o.Label))];
+    ChoiceOption[] PollingChoices => [.. PollingOptions.Select(o => new ChoiceOption(o.Value, o.Label))];
+    ColourControl Colour => new("color", "Colour", ColorHex, Swatches, !Rainbow);
+
+    protected override IReadOnlyList<Control> Cards() =>
+    [
+        new RangeControl("brightness", "Brightness", Brightness, 0, 4) { Stepper = true, Anchor = "kb.esc" },
+        new ToggleControl("rainbow", "Rainbow colors", Rainbow) { Anchor = "kb.edge" },
+        Colour with { Anchor = "kb.center" },
+        new RangeControl("speed", "Speed", Speed, 0, 4) { Anchor = "kb.arrows" },
+        new ChoiceControl("effect", "Effect", Effect?.Value, EffectChoices) { Anchor = "kb.space" },
+        new ChoiceControl("polling", "Polling rate", Polling?.Value, PollingChoices) { Anchor = "kb.port" },
+    ];
+
+    protected override IReadOnlyList<ControlSection> Sections() =>
+    [
+        new("Lighting",
+        [
+            new ChoiceControl("effect", "Effect", Effect?.Value, EffectChoices),
+            new RangeControl("brightness", "Brightness", Brightness, 0, 4),
+            new RangeControl("speed", "Speed", Speed, 0, 4),
+            new ToggleControl("reverse", "Reverse direction", ReverseDirection),
+            new ToggleControl("rainbow", "Rainbow colors", Rainbow),
+            Colour,
+        ]),
+        new("Keyboard",
+        [
+            new ChoiceControl("polling", "Polling rate", Polling?.Value, PollingChoices),
+            new ToggleControl("winLock", "Lock Windows key", WinLock),
+            new ToggleControl("wasdSwap", "Swap WASD and arrows", WasdSwap),
+        ]),
+    ];
 
     protected override void SetCore(string key, JsonElement value)
     {

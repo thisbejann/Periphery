@@ -145,6 +145,38 @@ public sealed partial class FlyoutPageTests(Browser browser)
     }
 
     [Theory]
+    [InlineData("zzz")]
+    [InlineData("#12")]
+    [InlineData("#GGGGGG")]
+    [InlineData("")]
+    public async Task A_bad_hex_colour_is_marked_invalid_and_not_sent(string typed)
+    {
+        using var devices = await Devices.LoadAsync();
+        await using var flyout = await OpenAsync(devices);
+        await flyout.ShowAsync("keyboard/all");
+        await flyout.TakeSentAsync();
+        var box = flyout.Page.Locator("input.hex");
+        var hint = flyout.Page.Locator(".hexhint");
+        Assert.False(await hint.IsVisibleAsync());
+
+        await box.FillAsync(typed);
+        await box.PressAsync("Enter");
+
+        Assert.Equal("true", await box.GetAttributeAsync("aria-invalid"));
+        Assert.True(await hint.IsVisibleAsync());
+        Assert.DoesNotContain(await flyout.TakeSentAsync(), m => m.GetProperty("type").GetString() == "set");
+
+        await box.FillAsync("#ff8800");
+        await box.PressAsync("Enter");
+
+        Assert.Equal("false", await box.GetAttributeAsync("aria-invalid"));
+        Assert.False(await hint.IsVisibleAsync());
+        var sent = Assert.Single(await flyout.TakeSentAsync(), m => m.GetProperty("type").GetString() == "set");
+        Assert.Equal("color", sent.GetProperty("key").GetString());
+        Assert.Equal("#ff8800", sent.GetProperty("value").GetString());
+    }
+
+    [Theory]
     [InlineData("headset")]
     [InlineData("headset/all")]
     public async Task Gains_that_match_no_preset_show_no_preset_selected(string view)

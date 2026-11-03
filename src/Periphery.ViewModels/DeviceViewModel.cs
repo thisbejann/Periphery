@@ -56,7 +56,7 @@ public abstract partial class DeviceViewModel : ObservableObject
         Swatch = swatch;
     }
 
-    /// <summary>What the flyout page shows for this device; <c>settings</c> is null for devices without them.</summary>
+    /// <summary>What the flyout page shows for this device.</summary>
     public object Snapshot() => new
     {
         id = Id,
@@ -75,7 +75,6 @@ public abstract partial class DeviceViewModel : ObservableObject
         more = HasPanel,
         sections = Sections(),
         footer = Footer,
-        settings = SettingsSnapshot(),
     };
 
     /// <summary>The device's line on the home view.</summary>
@@ -96,8 +95,8 @@ public abstract partial class DeviceViewModel : ObservableObject
         _ => new MouseLook(Swatch),
     };
 
-    /// <summary>The cards on the desk, in order; null until this device has moved to controls.</summary>
-    protected virtual IReadOnlyList<Control>? Cards() => null;
+    /// <summary>The cards on the desk, in order.</summary>
+    protected virtual IReadOnlyList<Control> Cards() => [];
 
     /// <summary>Whether the cards end in a way into the "All settings" panel.</summary>
     protected virtual bool HasPanel => false;
@@ -108,10 +107,8 @@ public abstract partial class DeviceViewModel : ObservableObject
     /// <summary>The small print at the bottom of the panel.</summary>
     protected virtual string? Footer => null;
 
-    protected virtual object? SettingsSnapshot() => null;
-
     /// <summary>
-    /// Applies a change from the page. <paramref name="key"/> names a field of <see cref="SettingsSnapshot"/>.
+    /// Applies a change from the page. <paramref name="key"/> is a <see cref="Control.Key"/>.
     /// A change that arrives while values are being loaded is applied once the load succeeds, so the load
     /// can't overwrite it and it still gets written.
     /// </summary>
