@@ -68,7 +68,7 @@ public sealed class DescriptorTests
     }
 
     [Fact]
-    public async Task Plain_headset_has_no_panel()
+    public async Task Plain_headset_has_no_way_into_its_panel()
     {
         using var headset = new AudioHeadset("Plain headset", Speaker, Mic, "");
         AssertPinned("headset-plain", await Headset(headset));
@@ -86,6 +86,17 @@ public sealed class DescriptorTests
     {
         Assert.Throws<ArgumentException>(() => new ToggleControl("key", " ", false));
         Assert.Throws<ArgumentException>(() => new ToggleControl("key", "Label", false) { Name = "" });
+    }
+
+    [Theory]
+    [InlineData("effect.99999999999")]
+    [InlineData("effect.x")]
+    public async Task A_malformed_effect_key_is_rejected_like_any_unknown_key(string key)
+    {
+        using var headset = new FakeHeadset(Speaker, Mic);
+        var vm = await Headset(headset);
+
+        Assert.Throws<InvalidOperationException>(() => vm.Set(key, Fakes.Json(true)));
     }
 
     [Fact]

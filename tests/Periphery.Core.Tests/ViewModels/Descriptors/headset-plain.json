@@ -63,7 +63,54 @@
     }
   ],
   "more": false,
-  "sections": [],
+  "sections": [
+    {
+      "title": "Headphones",
+      "controls": [
+        {
+          "type": "range",
+          "value": 0,
+          "min": 0,
+          "max": 100,
+          "unit": "%",
+          "key": "volume",
+          "label": "Volume",
+          "name": "Volume"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "muted",
+          "label": "Mute headphones",
+          "name": "Mute headphones"
+        }
+      ],
+      "note": null
+    },
+    {
+      "title": "Microphone",
+      "controls": [
+        {
+          "type": "range",
+          "value": 0,
+          "min": 0,
+          "max": 100,
+          "unit": "%",
+          "key": "micVolume",
+          "label": "Mic level",
+          "name": "Mic level"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "micMuted",
+          "label": "Mute microphone",
+          "name": "Mute microphone"
+        }
+      ],
+      "note": null
+    }
+  ],
   "footer": null,
   "settings": null
 }
