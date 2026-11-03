@@ -39,10 +39,6 @@
     }
   ],
   "more": false,
-<<<<<<< HEAD
-  "sections": [],
-  "footer": null
-=======
   "sections": [
     {
       "title": "Headphones",
@@ -68,7 +64,5 @@
       "note": null
     }
   ],
-  "footer": null,
-  "settings": null
->>>>>>> refactor/schema-mouse
+  "footer": null
 }
