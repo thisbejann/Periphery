@@ -1,0 +1,466 @@
+{
+  "id": "mouse",
+  "kind": "mouse",
+  "name": "Test mouse",
+  "detail": "",
+  "badge": "75%",
+  "status": null,
+  "busy": false,
+  "loaded": true,
+  "finish": {
+    "name": "Phantom Orange",
+    "hex": "#F68641"
+  },
+  "summary": "75%",
+  "rank": 1,
+  "look": {
+    "hex": "#F68641"
+  },
+  "cards": [
+    {
+      "type": "battery",
+      "value": 75,
+      "note": null,
+      "key": "battery",
+      "label": "Battery",
+      "name": "Battery",
+      "anchor": "mouse.rear"
+    },
+    {
+      "type": "info",
+      "value": "Phantom Orange",
+      "swatch": "#F68641",
+      "source": "Picked in ATK HUB",
+      "key": "finish",
+      "label": "Colourway",
+      "name": "Colourway",
+      "anchor": "mouse.top"
+    },
+    {
+      "type": "choice",
+      "value": 1,
+      "options": [
+        {
+          "value": 0,
+          "label": "400 DPI · stage 1"
+        },
+        {
+          "value": 1,
+          "label": "800 DPI · stage 2"
+        },
+        {
+          "value": 2,
+          "label": "1600 DPI · stage 3"
+        },
+        {
+          "value": 3,
+          "label": "3200 DPI · stage 4"
+        }
+      ],
+      "key": "activeStage",
+      "label": "DPI",
+      "name": "DPI",
+      "anchor": "mouse.wheel"
+    },
+    {
+      "type": "toggle",
+      "value": false,
+      "key": "motionSync",
+      "label": "Motion sync",
+      "name": "Motion sync",
+      "anchor": "mouse.front"
+    },
+    {
+      "type": "choice",
+      "value": 1000,
+      "options": [
+        {
+          "value": 125,
+          "label": "125 Hz"
+        },
+        {
+          "value": 250,
+          "label": "250 Hz"
+        },
+        {
+          "value": 500,
+          "label": "500 Hz"
+        },
+        {
+          "value": 1000,
+          "label": "1000 Hz"
+        },
+        {
+          "value": 2000,
+          "label": "2000 Hz"
+        },
+        {
+          "value": 4000,
+          "label": "4000 Hz"
+        },
+        {
+          "value": 8000,
+          "label": "8000 Hz"
+        }
+      ],
+      "key": "pollingHz",
+      "label": "Polling rate",
+      "name": "Polling rate",
+      "anchor": "mouse.nose"
+    },
+    {
+      "type": "choice",
+      "value": 1,
+      "options": [
+        {
+          "value": 1,
+          "label": "1 mm"
+        },
+        {
+          "value": 2,
+          "label": "2 mm"
+        }
+      ],
+      "key": "liftOff",
+      "label": "Lift-off distance",
+      "name": "Lift-off distance",
+      "anchor": "mouse.base"
+    },
+    {
+      "type": "choice",
+      "value": 2,
+      "options": [
+        {
+          "value": 0,
+          "label": "0 ms"
+        },
+        {
+          "value": 1,
+          "label": "1 ms"
+        },
+        {
+          "value": 2,
+          "label": "2 ms"
+        },
+        {
+          "value": 3,
+          "label": "3 ms"
+        },
+        {
+          "value": 4,
+          "label": "4 ms"
+        },
+        {
+          "value": 5,
+          "label": "5 ms"
+        },
+        {
+          "value": 6,
+          "label": "6 ms"
+        },
+        {
+          "value": 8,
+          "label": "8 ms"
+        },
+        {
+          "value": 10,
+          "label": "10 ms"
+        },
+        {
+          "value": 15,
+          "label": "15 ms"
+        },
+        {
+          "value": 20,
+          "label": "20 ms"
+        }
+      ],
+      "key": "debounceMs",
+      "label": "Button debounce",
+      "name": "Button debounce",
+      "anchor": "mouse.left"
+    },
+    {
+      "type": "choice",
+      "value": 60,
+      "options": [
+        {
+          "value": 10,
+          "label": "10 seconds"
+        },
+        {
+          "value": 30,
+          "label": "30 seconds"
+        },
+        {
+          "value": 60,
+          "label": "1 minute"
+        },
+        {
+          "value": 120,
+          "label": "2 minutes"
+        },
+        {
+          "value": 300,
+          "label": "5 minutes"
+        },
+        {
+          "value": 600,
+          "label": "10 minutes"
+        },
+        {
+          "value": 1200,
+          "label": "20 minutes"
+        }
+      ],
+      "key": "sleep",
+      "label": "Sleep after",
+      "name": "Sleep after",
+      "anchor": "mouse.side"
+    }
+  ],
+  "more": true,
+  "sections": [
+    {
+      "title": "DPI",
+      "controls": [
+        {
+          "type": "choice",
+          "value": 4,
+          "options": [
+            {
+              "value": 1,
+              "label": "1"
+            },
+            {
+              "value": 2,
+              "label": "2"
+            },
+            {
+              "value": 3,
+              "label": "3"
+            },
+            {
+              "value": 4,
+              "label": "4"
+            },
+            {
+              "value": 5,
+              "label": "5"
+            },
+            {
+              "value": 6,
+              "label": "6"
+            },
+            {
+              "value": 7,
+              "label": "7"
+            },
+            {
+              "value": 8,
+              "label": "8"
+            }
+          ],
+          "key": "stageCount",
+          "label": "DPI stages",
+          "name": "DPI stages"
+        },
+        {
+          "type": "stages",
+          "active": 1,
+          "stages": [
+            400,
+            800,
+            1600,
+            3200
+          ],
+          "editable": true,
+          "key": "stages",
+          "label": "Stages",
+          "name": "Stages"
+        }
+      ],
+      "note": "100–30000 DPI"
+    },
+    {
+      "title": "Sensor",
+      "controls": [
+        {
+          "type": "choice",
+          "value": 1000,
+          "options": [
+            {
+              "value": 125,
+              "label": "125 Hz"
+            },
+            {
+              "value": 250,
+              "label": "250 Hz"
+            },
+            {
+              "value": 500,
+              "label": "500 Hz"
+            },
+            {
+              "value": 1000,
+              "label": "1000 Hz"
+            },
+            {
+              "value": 2000,
+              "label": "2000 Hz"
+            },
+            {
+              "value": 4000,
+              "label": "4000 Hz"
+            },
+            {
+              "value": 8000,
+              "label": "8000 Hz"
+            }
+          ],
+          "key": "pollingHz",
+          "label": "Polling rate",
+          "name": "Polling rate"
+        },
+        {
+          "type": "choice",
+          "value": 1,
+          "options": [
+            {
+              "value": 1,
+              "label": "1 mm"
+            },
+            {
+              "value": 2,
+              "label": "2 mm"
+            }
+          ],
+          "key": "liftOff",
+          "label": "Lift-off distance",
+          "name": "Lift-off distance"
+        },
+        {
+          "type": "choice",
+          "value": 2,
+          "options": [
+            {
+              "value": 0,
+              "label": "0 ms"
+            },
+            {
+              "value": 1,
+              "label": "1 ms"
+            },
+            {
+              "value": 2,
+              "label": "2 ms"
+            },
+            {
+              "value": 3,
+              "label": "3 ms"
+            },
+            {
+              "value": 4,
+              "label": "4 ms"
+            },
+            {
+              "value": 5,
+              "label": "5 ms"
+            },
+            {
+              "value": 6,
+              "label": "6 ms"
+            },
+            {
+              "value": 8,
+              "label": "8 ms"
+            },
+            {
+              "value": 10,
+              "label": "10 ms"
+            },
+            {
+              "value": 15,
+              "label": "15 ms"
+            },
+            {
+              "value": 20,
+              "label": "20 ms"
+            }
+          ],
+          "key": "debounceMs",
+          "label": "Button debounce",
+          "name": "Button debounce"
+        },
+        {
+          "type": "choice",
+          "value": 60,
+          "options": [
+            {
+              "value": 10,
+              "label": "10 seconds"
+            },
+            {
+              "value": 30,
+              "label": "30 seconds"
+            },
+            {
+              "value": 60,
+              "label": "1 minute"
+            },
+            {
+              "value": 120,
+              "label": "2 minutes"
+            },
+            {
+              "value": 300,
+              "label": "5 minutes"
+            },
+            {
+              "value": 600,
+              "label": "10 minutes"
+            },
+            {
+              "value": 1200,
+              "label": "20 minutes"
+            }
+          ],
+          "key": "sleep",
+          "label": "Sleep after",
+          "name": "Sleep after"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "motionSync",
+          "label": "Motion sync",
+          "name": "Motion sync"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "angleSnapping",
+          "label": "Angle snapping",
+          "name": "Angle snapping"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "rippleControl",
+          "label": "Ripple control",
+          "name": "Ripple control"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "longDistance",
+          "label": "Long-distance mode",
+          "name": "Long-distance mode"
+        }
+      ],
+      "note": null
+    }
+  ],
+  "footer": "PAW3395 · firmware 1.0",
+  "settings": null
+}

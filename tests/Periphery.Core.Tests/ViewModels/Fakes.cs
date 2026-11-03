@@ -32,6 +32,26 @@ sealed class WriteResults
 sealed class FakeMouse(MouseSettings settings) : Peripheral, ICompxMouse
 {
     public const MouseSensor TestSensor = MouseSensor.PAW3395;
+    static readonly int[] TestStages = [400, 800, 1600, 3200, 6400, 400, 400, 400];
+
+    public static MouseSettings TestSettings(int debounceMs = 2, int ledOffSeconds = 60) => new()
+    {
+        PollingHz = 1000,
+        StageCount = 4,
+        ActiveStage = 1,
+        Stages = [.. TestStages.Select(dpi => CompxDpi.Encode(TestSensor, dpi))],
+        DebounceMs = debounceMs,
+        MotionSync = false,
+        LedOffSeconds = ledOffSeconds,
+        AngleSnapping = false,
+        RippleControl = false,
+        SensorSleepEnabled = true,
+        SensorSleepSeconds = 60,
+        SensorMode = 0,
+        LiftOff = 1,
+        LongDistance = false,
+    };
+
 
     public WriteResults Results { get; } = new();
     public List<(int Block, RawDpi First, RawDpi Second)> StageWrites { get; } = [];
@@ -41,10 +61,12 @@ sealed class FakeMouse(MouseSettings settings) : Peripheral, ICompxMouse
     public override PeripheralKind Kind => PeripheralKind.Mouse;
     public override string Name => "Test mouse";
     public override string Detail => "";
-    public MouseSensor Sensor => TestSensor;
+    public MouseSensor Sensor { get; init; } = TestSensor;
+    public bool Online { get; init; } = true;
+    public MouseBattery? Battery { get; init; }
 
     public Task<bool> IsOnlineAsync() => Task.FromResult(true);
-    public Task<MouseStatus> ReadStatusAsync() => Task.FromResult(new MouseStatus(true, null, settings, "1.0"));
+    public Task<MouseStatus> ReadStatusAsync() => Task.FromResult(new MouseStatus(Online, Battery, Online ? settings : null, "1.0"));
     public Task<MouseBattery?> ReadBatteryAsync() => Task.FromResult<MouseBattery?>(null);
 
     public Task SetRateAndStagesAsync(int pollingHz, int stageCount, int activeStage)

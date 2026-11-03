@@ -19,6 +19,7 @@ sealed class GalleryViewModel(Peripheral device, TimeProvider time) : DeviceView
         new RangeControl("range", "A range", 5, 0, 10) { Anchor = "hs.led", Lead = new ToggleControl("lead", "A lead", false) { Icons = ["a", "b"] } },
         new BatteryControl("battery", "A battery", 50, null) { Anchor = "hs.led" },
         new AwayControl("away", "An away card", "Off", "Wake it") { Anchor = "hs.led" },
+        new InfoControl("info", "A fact", "Orange") { Anchor = "hs.led", Swatch = "#F68641", Source = "Somewhere" },
     ];
 
     public IReadOnlyList<Control> PanelControls { get; } =
@@ -27,6 +28,7 @@ sealed class GalleryViewModel(Peripheral device, TimeProvider time) : DeviceView
         new ChoiceControl("choice", "A choice", 1, Options),
         new RangeControl("range", "A range", 5, 0, 10),
         new BandsControl("bands", "Bands", [new("Low", 0), new("High", 0)], -6, 6, true),
+        new StagesControl("stages", "Stages", 0, [400, 800], true),
     ];
 
     protected override string LoadedSummary => "Gallery";

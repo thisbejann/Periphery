@@ -3,7 +3,7 @@
 // the app as one snapshot (FlyoutBridge.cs); every change goes back as a message and the next snapshot
 // redraws the cards, so the view models stay the only source of truth.
 import { createEngine, DEVICES } from './desk.js';
-import { esc, val, card, options, choiceCard, toggleCard, sliderCard, batteryCard, awayCard, moreCard, line, setSw, sw, range, controlCard, sectionsHTML } from './controls.js';
+import { esc, val, card, options, choiceCard, toggleCard, sliderCard, moreCard, line, setSw, sw, range, controlCard, sectionsHTML } from './controls.js';
 
 const webview = window.chrome?.webview;
 const send = msg => webview?.postMessage(msg);
@@ -37,8 +37,6 @@ const current = () => view === 'home' ? null : slot(view);
 const toggle = (anchor, label, key, on) => toggleCard(anchor, label, key, on);
 const choice = (anchor, label, key, value, list) => choiceCard(anchor, label, key, value, list);
 const slider = (anchor, label, key, value, max, unit) => sliderCard(anchor, label, key, value, 0, max, unit);
-const battery = (anchor, pct, note) => batteryCard(anchor, 'Battery', pct, note);
-const away = awayCard;
 const more = moreCard;
 
 function cardsHTML() {
@@ -49,14 +47,6 @@ function cardsHTML() {
   if (!d.rank) return card(view, 'Detected', '<em>Periphery can see this device but doesn\'t know its protocol, so there are no settings.</em>', { cls: 'wide' });
   if (!d.loaded) return card(view, esc(d.name), `<b>${d.busy ? 'Reading…' : 'Unavailable'}</b><button class="mini" data-retry title="Retry" aria-label="Retry">⟳</button>`);
   if (d.cards) return d.cards.map(controlCard).join('') + (d.more ? more() : '');
-  if (view === 'mouse') return !s.online ? away('mouse.top', 'Mouse', 'Asleep', 'Move it, then retry') : battery('mouse.rear', s.battery, s.charging ? 'charging' : '')
-    + (d.finish ? card('mouse.top', 'Colourway', `<b><i class="sk" style="background:${esc(d.finish.hex)}"></i>${esc(d.finish.name)}</b>`, { attrs: 'title="Picked in ATK HUB"' }) : '')
-    + choice('mouse.wheel', 'DPI', 'activeStage', s.activeStage, s.stages.map((dpi, i) => ({ value: i, label: `${dpi} DPI · stage ${i + 1}` })))
-    + toggle('mouse.front', 'Motion sync', 'motionSync', s.motionSync)
-    + choice('mouse.nose', 'Polling rate', 'pollingHz', s.pollingHz, s.pollingOptions)
-    + choice('mouse.base', 'Lift-off distance', 'liftOff', s.liftOff, s.liftOffOptions)
-    + choice('mouse.left', 'Button debounce', 'debounceMs', s.debounceMs, s.debounceOptions)
-    + choice('mouse.side', 'Sleep after', 'sleep', s.sleep, s.sleepOptions) + more();
   if (view === 'keyboard') return card('kb.esc', 'Brightness', `<button class="mini" data-set="brightness" data-value="${val(Math.max(0, s.brightness - 1))}" aria-label="Brightness down">−</button>`
       + `<b>${s.brightness} / 4</b><button class="mini" data-set="brightness" data-value="${val(Math.min(4, s.brightness + 1))}" aria-label="Brightness up">+</button>`)
     + toggle('kb.edge', 'Rainbow colors', 'rainbow', s.rainbow)
@@ -87,20 +77,6 @@ function prefsHTML() {
 function allHTML(d) {
   const s = d.settings, h = `<div class="prefs"><h3>${ICON[d.kind]} ${esc(d.name)}</h3>`;
   if (d.sections.length) return h + sectionsHTML(d.sections, d.footer) + '</div>';
-  if (d.kind === 'mouse') return h
-    + `<div class="plabel">DPI</div>` + line('DPI stages', options('stageCount', s.stageCount, s.stageCountOptions.map(n => ({ value: n, label: `${n}` })), 'DPI stages'))
-    + `<div class="stages">${s.stages.map((dpi, i) => `<label><input type="radio" name="stage" data-set="activeStage" data-value="${val(i)}" ${i === s.activeStage ? 'checked' : ''} aria-label="Make stage ${i + 1} active">`
-      + `Stage ${i + 1}<span>${i === s.activeStage ? 'active' : ''}</span><input class="num" type="number" data-stage="${i}" value="${dpi}" ${s.canEditDpi ? '' : 'disabled'} aria-label="DPI for stage ${i + 1}"> DPI</label>`).join('')}</div>`
-    + `<div class="pnote">${esc(s.dpiHint)}</div><div class="plabel">Sensor</div>`
-    + line('Polling rate', options('pollingHz', s.pollingHz, s.pollingOptions, 'Polling rate'))
-    + line('Lift-off distance', options('liftOff', s.liftOff, s.liftOffOptions, 'Lift-off distance'))
-    + line('Button debounce', options('debounceMs', s.debounceMs, s.debounceOptions, 'Button debounce'))
-    + line('Sleep after', options('sleep', s.sleep, s.sleepOptions, 'Sleep after'))
-    + line('Motion sync', setSw('motionSync', s.motionSync, 'Motion sync'))
-    + line('Angle snapping', setSw('angleSnapping', s.angleSnapping, 'Angle snapping'))
-    + line('Ripple control', setSw('rippleControl', s.rippleControl, 'Ripple control'))
-    + line('Long-distance mode', setSw('longDistance', s.longDistance, 'Long-distance mode'))
-    + `<div class="about">${esc(s.sensor)} · firmware ${esc(s.firmware)}</div></div>`;
   if (d.kind === 'keyboard') return h
     + `<div class="plabel">Lighting</div>`
     + line('Effect', options('effect', s.effect, s.effectOptions, 'Effect'))
@@ -172,7 +148,7 @@ function render() {
 
 // Replaces a container's controls, keeping keyboard focus on the same control (a slider stepped with arrow keys).
 function redraw(container, html) {
-  const a = document.activeElement, keep = container.contains(a) ? ['band', 'set', 'stage', 'pref', 'open'].find(k => a.dataset[k] != null) : null;
+  const a = document.activeElement, keep = container.contains(a) ? ['band', 'stage', 'set', 'pref', 'open'].find(k => a.dataset[k] != null) : null;
   container.innerHTML = html;
   if (keep) container.querySelector(`[data-${keep}="${a.dataset[keep]}"]`)?.focus();
 }
@@ -233,7 +209,7 @@ root.addEventListener('change', e => {
   const t = e.target;
   if (t.matches('select[data-set]')) { setDevice(t.dataset.set, JSON.parse(t.value)); t.blur(); }
   else if (t.matches('input[type=radio][data-set]')) setDevice(t.dataset.set, JSON.parse(t.dataset.value));
-  else if (t.dataset.stage) setDevice('stageDpi', { index: +t.dataset.stage, dpi: +t.value });
+  else if (t.dataset.stage) setDevice(t.dataset.set, { index: +t.dataset.stage, dpi: +t.value });
   else if (t.matches('input.hex')) setDevice('color', t.value.trim());
 });
 root.addEventListener('input', e => {

@@ -10,7 +10,9 @@ namespace Periphery.ViewModels;
 [JsonDerivedType(typeof(ToggleControl), "toggle")]
 [JsonDerivedType(typeof(ChoiceControl), "choice")]
 [JsonDerivedType(typeof(RangeControl), "range")]
+[JsonDerivedType(typeof(StagesControl), "stages")]
 [JsonDerivedType(typeof(BandsControl), "bands")]
+[JsonDerivedType(typeof(InfoControl), "info")]
 [JsonDerivedType(typeof(BatteryControl), "battery")]
 [JsonDerivedType(typeof(AwayControl), "away")]
 public abstract record Control
@@ -66,10 +68,24 @@ public sealed record RangeControl(string Key, string Label, int Value, int Min, 
     public ToggleControl? Lead { get; init; }
 }
 
+/// <summary>A list of editable values, one active. Picking one sends <c>{ active }</c>, editing one <c>{ index, dpi }</c>.</summary>
+public sealed record StagesControl(string Key, string Label, int Active, IReadOnlyList<int> Stages, bool Editable) : Control(Key, Label);
+
 public sealed record Band(string Label, int Value);
 
 /// <summary>A row of vertical sliders. Moving one sends <c>{ index, gain }</c>.</summary>
 public sealed record BandsControl(string Key, string Label, IReadOnlyList<Band> Bands, int Min, int Max, bool Enabled) : Control(Key, Label);
+
+/// <summary>A read-only fact, with a colour chip if it names a colour.</summary>
+public sealed record InfoControl(string Key, string Label, string Value) : Control(Key, Label)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Swatch { get; init; }
+
+    /// <summary>A tooltip saying where the fact comes from.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Source { get; init; }
+}
 
 public sealed record BatteryControl(string Key, string Label, int? Value, string? Note) : Control(Key, Label);
 

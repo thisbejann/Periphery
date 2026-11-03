@@ -3,6 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.Extensions.Time.Testing;
 using Periphery.Core.Headset;
+using Periphery.Core.Mouse;
 using Periphery.ViewModels;
 
 namespace Periphery.Core.Tests.ViewModels;
@@ -79,6 +80,44 @@ public sealed class DescriptorTests
     {
         using var headset = new AudioHeadset("Speaker only", Speaker, null, "");
         AssertPinned("headset-no-mic", await Headset(headset));
+    }
+
+    async Task<MouseViewModel> Mouse(FakeMouse mouse)
+    {
+        var vm = new MouseViewModel(mouse, mouse, _time);
+        await vm.LoadAsync();
+        return vm;
+    }
+
+    [Fact]
+    public async Task Mouse_awake_with_battery_and_colourway()
+    {
+        using var mouse = new FakeMouse(FakeMouse.TestSettings()) { Battery = new MouseBattery(75, false) };
+        var vm = await Mouse(mouse);
+        vm.Finish = "Phantom Orange";
+        vm.Swatch = "#F68641";
+        AssertPinned("mouse-awake", vm);
+    }
+
+    [Fact]
+    public async Task Mouse_charging_without_a_colourway()
+    {
+        using var mouse = new FakeMouse(FakeMouse.TestSettings()) { Battery = new MouseBattery(41, true) };
+        AssertPinned("mouse-charging", await Mouse(mouse));
+    }
+
+    [Fact]
+    public async Task Mouse_asleep_offers_only_a_retry()
+    {
+        using var mouse = new FakeMouse(FakeMouse.TestSettings()) { Online = false };
+        AssertPinned("mouse-asleep", await Mouse(mouse));
+    }
+
+    [Fact]
+    public async Task Mouse_with_an_unknown_sensor_cannot_edit_dpi()
+    {
+        using var mouse = new FakeMouse(FakeMouse.TestSettings()) { Sensor = MouseSensor.Unknown };
+        AssertPinned("mouse-unknown-sensor", await Mouse(mouse));
     }
 
     [Fact]

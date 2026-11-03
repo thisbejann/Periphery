@@ -122,32 +122,46 @@ public sealed partial class MouseViewModel : DeviceViewModel
         : BatteryPercent is { } battery ? $"{battery}%{(Charging ? " · charging" : "")}"
         : "Online";
 
-    protected override object SettingsSnapshot() => new
+    protected override bool HasPanel => IsOnline;
+
+    protected override string? Footer => $"{SensorName} · firmware {Firmware}";
+
+    static ChoiceOption[] OptionsOf(IEnumerable<Option<int>> options) => [.. options.Select(o => new ChoiceOption(o.Value, o.Label))];
+    static ChoiceOption[] OptionsOf(IEnumerable<int> values, string unit) => [.. values.Select(v => new ChoiceOption(v, $"{v}{unit}"))];
+
+    protected override IReadOnlyList<Control> Cards()
     {
-        online = IsOnline,
-        battery = BatteryPercent,
-        charging = Charging,
-        firmware = Firmware,
-        sensor = SensorName,
-        pollingHz = PollingHz,
-        pollingOptions = PollingOptions.Select(hz => new Option<int>(hz, $"{hz} Hz")),
-        liftOff = LiftOff?.Value,
-        liftOffOptions = LiftOffOptions,
-        debounceMs = DebounceMs,
-        debounceOptions = DebounceOptions.Select(ms => new Option<int>(ms, $"{ms} ms")),
-        sleep = Sleep?.Value,
-        sleepOptions = SleepOptions,
-        motionSync = MotionSync,
-        angleSnapping = AngleSnapping,
-        rippleControl = RippleControl,
-        longDistance = LongDistance,
-        stageCount = StageCount,
-        stageCountOptions = StageCountOptions,
-        activeStage = ActiveStage,
-        stages = Stages.Select(stage => stage.Dpi),
-        canEditDpi = CanEditDpi,
-        dpiHint = DpiHint,
-    };
+        if (!IsOnline) return [new AwayControl("power", "Mouse", "Asleep", "Move it, then retry") { Anchor = "mouse.top" }];
+        List<Control> cards = [new BatteryControl("battery", "Battery", BatteryPercent, Charging ? "charging" : null) { Anchor = "mouse.rear" }];
+        if (Finish is not null) cards.Add(new InfoControl("finish", "Colourway", Finish) { Swatch = Swatch, Source = "Picked in ATK HUB", Anchor = "mouse.top" });
+        cards.Add(new ChoiceControl("activeStage", "DPI", ActiveStage, [.. Stages.Select(s => new ChoiceOption(s.Index, $"{s.Dpi} DPI · stage {s.Index + 1}"))]) { Anchor = "mouse.wheel" });
+        cards.Add(new ToggleControl("motionSync", "Motion sync", MotionSync) { Anchor = "mouse.front" });
+        cards.Add(new ChoiceControl("pollingHz", "Polling rate", PollingHz, OptionsOf(PollingOptions, " Hz")) { Anchor = "mouse.nose" });
+        cards.Add(new ChoiceControl("liftOff", "Lift-off distance", LiftOff?.Value, OptionsOf(LiftOffOptions)) { Anchor = "mouse.base" });
+        cards.Add(new ChoiceControl("debounceMs", "Button debounce", DebounceMs, OptionsOf(DebounceOptions, " ms")) { Anchor = "mouse.left" });
+        cards.Add(new ChoiceControl("sleep", "Sleep after", Sleep?.Value, OptionsOf(SleepOptions)) { Anchor = "mouse.side" });
+        return cards;
+    }
+
+    protected override IReadOnlyList<ControlSection> Sections() =>
+    [
+        new("DPI",
+        [
+            new ChoiceControl("stageCount", "DPI stages", StageCount, OptionsOf(StageCountOptions, "")),
+            new StagesControl("stages", "Stages", ActiveStage, [.. Stages.Select(s => s.Dpi)], CanEditDpi),
+        ], DpiHint),
+        new("Sensor",
+        [
+            new ChoiceControl("pollingHz", "Polling rate", PollingHz, OptionsOf(PollingOptions, " Hz")),
+            new ChoiceControl("liftOff", "Lift-off distance", LiftOff?.Value, OptionsOf(LiftOffOptions)),
+            new ChoiceControl("debounceMs", "Button debounce", DebounceMs, OptionsOf(DebounceOptions, " ms")),
+            new ChoiceControl("sleep", "Sleep after", Sleep?.Value, OptionsOf(SleepOptions)),
+            new ToggleControl("motionSync", "Motion sync", MotionSync),
+            new ToggleControl("angleSnapping", "Angle snapping", AngleSnapping),
+            new ToggleControl("rippleControl", "Ripple control", RippleControl),
+            new ToggleControl("longDistance", "Long-distance mode", LongDistance),
+        ]),
+    ];
 
     protected override void SetCore(string key, JsonElement value)
     {
@@ -163,7 +177,10 @@ public sealed partial class MouseViewModel : DeviceViewModel
             case "longDistance": LongDistance = value.GetBoolean(); break;
             case "stageCount": StageCount = OneOf(StageCountOptions, value.GetInt32()); break;
             case "activeStage": ActiveStage = Stages[value.GetInt32()].Index; break;
-            case "stageDpi": Stages[value.GetProperty("index").GetInt32()].Dpi = value.GetProperty("dpi").GetInt32(); break;
+            case "stages":
+                if (value.TryGetProperty("active", out var active)) ActiveStage = Stages[active.GetInt32()].Index;
+                else Stages[value.GetProperty("index").GetInt32()].Dpi = value.GetProperty("dpi").GetInt32();
+                break;
             default: throw new InvalidOperationException($"unknown mouse setting {key}");
         }
     }

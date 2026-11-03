@@ -15,7 +15,7 @@ public sealed partial class FlyoutPageTests(Browser browser)
 
     static readonly Dictionary<string, string[]> KeysSent = new()
     {
-        ["mouse"] = ["activeStage", "angleSnapping", "debounceMs", "liftOff", "longDistance", "motionSync", "pollingHz", "rippleControl", "sleep", "stageCount", "stageDpi"],
+        ["mouse"] = ["activeStage", "angleSnapping", "debounceMs", "liftOff", "longDistance", "motionSync", "pollingHz", "rippleControl", "sleep", "stageCount", "stages"],
         ["keyboard"] = ["brightness", "color", "effect", "polling", "rainbow", "reverse", "speed", "wasdSwap", "winLock"],
         ["headset"] = ["band", "effect", "eqEnabled", "eqPreset", "micEffect", "micMuted", "micVolume", "muted", "volume"],
     };
