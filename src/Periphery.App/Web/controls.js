@@ -58,7 +58,7 @@ const RENDER = {
   colour: {
     card: c => card(c.anchor, esc(c.label), swatches(c)),
     line: c => line(esc(c.label), swatches(c))
-      + line('Hex', `<input class="hex" data-set="${c.key}" value="${esc(c.value)}" maxlength="7" spellcheck="false" aria-label="${esc(c.name)} hex" aria-describedby="${c.key}-hint">`)
+      + line('Hex', `<input class="hex" data-set="${c.key}" value="${esc(c.value)}" maxlength="7" spellcheck="false" aria-label="${esc(c.name)} hex">`)
       + `<div class="hexhint" id="${c.key}-hint" role="alert" hidden>Use the form #RRGGBB. Nothing was changed.</div>`,
   },
   stages: {

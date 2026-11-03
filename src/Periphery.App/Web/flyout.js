@@ -175,7 +175,11 @@ root.addEventListener('click', e => {
   else if (t.dataset.pref) send({ type: 'pref', key: t.dataset.pref, value: JSON.parse(t.dataset.value) });
   else if ('retry' in t.dataset) send({ type: 'retry', device: current()?.id });
   else if ('all' in t.dataset) { pop = 'all'; render(); }
-  else if (t.dataset.set) setDevice(t.dataset.set, JSON.parse(t.dataset.value));
+  else if (t.dataset.set) {
+    // Picking the current colour changes no state, but must still replace a bad value typed in the hex box.
+    if (t.matches('.swatch')) drawn.pop = null;
+    setDevice(t.dataset.set, JSON.parse(t.dataset.value));
+  }
 });
 root.addEventListener('change', e => {
   const t = e.target;
@@ -184,8 +188,10 @@ root.addEventListener('change', e => {
   else if (t.dataset.stage) setDevice(t.dataset.set, { index: +t.dataset.stage, dpi: +t.value });
   else if (t.matches('input.hex')) {
     const ok = isHexColour(t.value);
+    const hint = `${t.dataset.set}-hint`;
     t.setAttribute('aria-invalid', !ok);
-    document.getElementById(t.getAttribute('aria-describedby')).hidden = ok;
+    if (ok) t.removeAttribute('aria-describedby'); else t.setAttribute('aria-describedby', hint);
+    document.getElementById(hint).hidden = ok;
     if (ok) setDevice(t.dataset.set, t.value.trim());
   }
 });

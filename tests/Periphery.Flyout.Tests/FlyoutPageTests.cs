@@ -163,6 +163,7 @@ public sealed partial class FlyoutPageTests(Browser browser)
         await box.PressAsync("Enter");
 
         Assert.Equal("true", await box.GetAttributeAsync("aria-invalid"));
+        Assert.Equal("color-hint", await box.GetAttributeAsync("aria-describedby"));
         Assert.True(await hint.IsVisibleAsync());
         Assert.DoesNotContain(await flyout.TakeSentAsync(), m => m.GetProperty("type").GetString() == "set");
 
@@ -170,10 +171,29 @@ public sealed partial class FlyoutPageTests(Browser browser)
         await box.PressAsync("Enter");
 
         Assert.Equal("false", await box.GetAttributeAsync("aria-invalid"));
+        Assert.Null(await box.GetAttributeAsync("aria-describedby"));
         Assert.False(await hint.IsVisibleAsync());
         var sent = Assert.Single(await flyout.TakeSentAsync(), m => m.GetProperty("type").GetString() == "set");
         Assert.Equal("color", sent.GetProperty("key").GetString());
         Assert.Equal("#ff8800", sent.GetProperty("value").GetString());
+    }
+
+    [Fact]
+    public async Task Picking_a_swatch_replaces_a_bad_hex_colour_even_if_no_state_changed()
+    {
+        using var devices = await Devices.LoadAsync();
+        await using var flyout = await OpenAsync(devices);
+        await flyout.ShowAsync("keyboard/all");
+        var box = flyout.Page.Locator("input.hex");
+        await box.FillAsync("zzz");
+        await box.PressAsync("Enter");
+
+        await flyout.Page.ClickAsync(".vbx-pop .swatch");
+        await flyout.PushAsync(devices.All);
+
+        Assert.Equal(devices.Keyboard.ColorHex, await box.InputValueAsync());
+        Assert.Null(await box.GetAttributeAsync("aria-invalid"));
+        Assert.False(await flyout.Page.Locator(".hexhint").IsVisibleAsync());
     }
 
     [Theory]

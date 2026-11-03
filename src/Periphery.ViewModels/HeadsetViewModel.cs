@@ -123,10 +123,10 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
 
     protected override IReadOnlyList<ControlSection> Sections()
     {
-        if (!HasDsp) return [];
         List<ControlSection> sections = [];
         if (HasSpeaker) sections.Add(new("Headphones", [new RangeControl("volume", "Volume", Volume, 0, 100) { Unit = "%" }, MuteHeadphones]));
         if (HasMic) sections.Add(new("Microphone", [new RangeControl("micVolume", "Mic level", MicVolume, 0, 100) { Unit = "%" }, new ToggleControl("micMuted", "Mute microphone", MicMuted)]));
+        if (!HasDsp) return sections;
         sections.Add(new("Equalizer",
         [
             new ToggleControl("eqEnabled", "Equalizer", EqEnabled),
@@ -162,7 +162,7 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
     }
 
     static int? EffectRow(string key, string list) =>
-        key.StartsWith($"{list}.", StringComparison.Ordinal) ? int.Parse(key[(list.Length + 1)..], CultureInfo.InvariantCulture) : null;
+        key.StartsWith($"{list}.", StringComparison.Ordinal) && int.TryParse(key.AsSpan(list.Length + 1), CultureInfo.InvariantCulture, out var row) ? row : null;
 
     protected override async Task LoadCoreAsync()
     {
