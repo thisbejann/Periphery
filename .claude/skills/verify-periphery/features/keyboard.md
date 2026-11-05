@@ -6,10 +6,10 @@ Every write sends the keyboard's whole config block.
 
 ## Sub-features
 
-- `kb-effect` the `Effect` combo lists ATK HUB's effects (e.g. `Static`, `Breathing`, `Off`) and switches the effect.
+- `kb-effect` the `Effect` combo lists ATK HUB's effects by number and name (`5 · Breathing`, `6 · Static`) and switches the effect.
 - `kb-brightness` the `Brightness` slider and its `Brightness down`/`Brightness up` buttons change brightness (0–4).
 - `kb-lighting` `Speed`, `Reverse direction` and `Rainbow colors` change the effect's parameters.
-- `kb-color` a swatch in `Colors` or a value in `Color hex` sets the colour.
+- `kb-color` a swatch in `Colour` (named `Colour #RRGGBB`) or a value in the `Hex` box sets the colour.
 - `kb-polling` the keyboard's `Polling rate` combo changes its report rate.
 - `kb-winlock` `Lock Windows key` toggles the lock.
 - `kb-wasd` `Swap WASD and arrows` toggles the swap.

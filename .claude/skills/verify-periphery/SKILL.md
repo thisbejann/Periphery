@@ -6,7 +6,7 @@ description: Drive the real Periphery Windows tray app (flyout + tray icon) agai
 # Verify Periphery
 
 Periphery is a WPF tray app: a notification-area icon plus a flyout, a web page in WebView2
-showing a 3D desk with one card per detected device. You drive the flyout through UI Automation, read the hardware back with `Periphery.Diag`,
+showing a 3D desk with one card per device kind (headset, keyboard, mouse). You drive the flyout through UI Automation, read the hardware back with `Periphery.Diag`,
 and save screenshots/GIFs for every check. Everything you change on a device you put back.
 
 The feature map in [`features/`](features/README.md) is the recipe for each user-facing feature;
@@ -47,7 +47,9 @@ the full list. Controls are found by the exact row label before them (`Polling r
 - `ui.ps1 tab "A9 Air"` open a device and its All settings panel, where every setting is a labelled row;
   `ui.ps1 dump` list every element with its index and state. `ui.ps1 invoke Back` closes the panel and
   shows the device's cards on the desk (e.g. `Brightness up`).
-- `ui.ps1 select "Polling rate" "1000 Hz"`, `ui.ps1 toggle "Lock Windows key" on`, `ui.ps1 slide Brightness 2`.
+- `ui.ps1 select "Polling rate" 2000`, `ui.ps1 toggle "Lock Windows key" on`, `ui.ps1 slide Brightness 2`.
+  `select` takes the item's text, its first word (`2000` for `2000 Hz`) or its name after the number
+  (`Breathing` for `5 · Breathing`), and refuses one that matches no item or several.
 - `ui.ps1 typeat <index> 1625` for unlabelled boxes (DPI stages); look the index up in a `dump` in the same command.
 - `ui.ps1 tray left|right`, `ui.ps1 menu "Rescan devices"`, `ui.ps1 tooltip` for the tray icon.
 - `ui.ps1 altf4` for Alt+F4 (never `key "%{F4}"`: if the flyout lost focus it closes another window).
@@ -104,10 +106,12 @@ All in `scripts/`:
 - **The wireless mouse sleeps within seconds of not being moved** and only wakes when someone
   moves it; synthetic cursor moves don't count. Do each mouse change and its Diag read-back in
   the same shell command, right after the user moved it. `online=False` in Diag means asleep:
-  not a failure, but the change is unverified until a read-back succeeds.
+  not a failure, but the change is unverified until a read-back succeeds. **On its cable it stays
+  awake** (Diag reads `online=True` untouched), so for mouse work ask the user to plug it in.
+  If they move it instead, that's fine: `ui.ps1` clicks land where it aims even while the mouse moves.
 - **Dump indexes shift.** A status/warning line above the settings moves everything down. Look
   indexes up in the same command that uses them, and guard against an empty lookup:
-  `press ""` presses element 0, which is the Close button.
+  `press ""` presses element 0, the flyout's root pane, so it clicks the middle of the flyout.
 - The flyout hides whenever it loses focus, and UIA can't see a hidden flyout ("null-valued
   expression" errors). `ui.ps1 show` brings it back without stealing focus; don't click other
   windows between an action and its screenshot.
@@ -120,8 +124,9 @@ All in `scripts/`:
   easiest over the DevTools protocol: set `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9229`
   in the shell that runs `session.ps1 launch`. A connected DevTools client keeps WebView2 from
   suspending, so disconnect before measuring memory while hidden.
-- The tray menu only opens when the flyout is hidden (`key "{ESC}"` first). Esc sent after a
-  combo has closed hides the flyout.
+- The tray menu only opens when the flyout is hidden (`key "{ESC}"` first). Esc steps back one
+  level (All settings → device → home) and hides the flyout only from home, and the page keeps its
+  view while hidden, so from a panel it takes three.
 - New builds often land in the hidden-icons overflow; `ui.ps1 tray` handles both places.
 - Diag and `mouse-state` log to the same `%LOCALAPPDATA%\Periphery\periphery.log` as the app;
   only `Periphery starting` lines are the app's own.
