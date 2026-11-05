@@ -1,10 +1,12 @@
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
 using Periphery.ViewModels;
 using Periphery.Core;
 
@@ -17,24 +19,31 @@ namespace Periphery.App;
 /// instant; hidden, the page gets no animation frames and draws nothing, and a few seconds later WebView2
 /// is suspended so Windows can reclaim its memory.
 /// </summary>
+[SuppressMessage("Design", "CA1001", Justification = "The window lives as long as the app, and WebView2 cleans up when the dispatcher shuts down.")]
 public partial class FlyoutWindow : Window
 {
     const string Host = "periphery.example";
     const string Origin = $"https://{Host}/";
     const int Gap = 12;
+    const int MaxRestarts = 3;
+    const long RestartWindowMs = 60_000;
+    static readonly System.Drawing.Color PageBackground = System.Drawing.Color.FromArgb(0x0C, 0x13, 0x22);
 
     readonly MainViewModel _main;
     readonly FlyoutBridge _bridge;
     readonly DispatcherTimer _suspend = new() { Interval = TimeSpan.FromSeconds(5) };
     long _hiddenAt;
     bool _warming;
+    bool _webAlive;
+    int _restarts;
+    long _lastRestartAt;
 
     public FlyoutWindow(MainViewModel main)
     {
         InitializeComponent();
         _main = main;
         _bridge = new FlyoutBridge(main, Post, HideFlyout);
-        Web.DefaultBackgroundColor = System.Drawing.Color.FromArgb(0x0C, 0x13, 0x22);
+        Web.DefaultBackgroundColor = PageBackground;
         SourceInitialized += (_, _) => UseRoundCorners();
         _suspend.Tick += (_, _) => Suspend();
         // WebView2 only starts once its window is on screen, so show the panel off-screen while it starts;
@@ -53,6 +62,7 @@ public partial class FlyoutWindow : Window
             var environment = await CoreWebView2Environment.CreateAsync(userDataFolder: dataDir);
             await Web.EnsureCoreWebView2Async(environment);
             var core = Web.CoreWebView2;
+            _webAlive = true;
 
             var settings = core.Settings;
             settings.AreHostObjectsAllowed = false;
@@ -82,6 +92,12 @@ public partial class FlyoutWindow : Window
                 Log.Warn($"WebView2 {e.ProcessFailedKind}: {e.Reason}");
                 if (e.ProcessFailedKind is CoreWebView2ProcessFailedKind.RenderProcessExited or CoreWebView2ProcessFailedKind.RenderProcessUnresponsive)
                     core.Reload();
+                else if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited)
+                {
+                    _webAlive = false;
+                    // The control can't be disposed from inside its own event.
+                    Dispatcher.BeginInvoke(RestartWeb);
+                }
             };
             core.Navigate(Origin + "index.html");
         }
@@ -98,6 +114,29 @@ public partial class FlyoutWindow : Window
         _warming = false;
     }
 
+    /// <summary>
+    /// A WebView2 control can't outlive its browser process, so a new one takes its place and loads the page, which
+    /// asks for a fresh snapshot. A runtime that keeps dying ends in a message instead of an endless loop.
+    /// </summary>
+    void RestartWeb()
+    {
+        var now = Environment.TickCount64;
+        _restarts = now - _lastRestartAt < RestartWindowMs ? _restarts + 1 : 1;
+        _lastRestartAt = now;
+        if (_restarts > MaxRestarts)
+        {
+            Log.Warn($"WebView2 died {_restarts} times within {RestartWindowMs / 1000} s; giving up");
+            ShowFallback("The flyout's browser engine keeps stopping. Restart Periphery to try again.");
+            return;
+        }
+        Log.Info($"Restarting WebView2 (attempt {_restarts})");
+        Root.Children.Remove(Web);
+        Web.Dispose();
+        Web = new WebView2 { DefaultBackgroundColor = PageBackground };
+        Root.Children.Add(Web);
+        _ = InitializeWebAsync();
+    }
+
     void ShowFallback(string message)
     {
         Web.Visibility = Visibility.Collapsed;
@@ -108,13 +147,13 @@ public partial class FlyoutWindow : Window
     /// <summary>A suspended page can't take messages; it gets a fresh snapshot when the flyout opens.</summary>
     void Post(string json)
     {
-        if (Web.CoreWebView2 is { IsSuspended: false } core) core.PostWebMessageAsJson(json);
+        if (_webAlive && Web.CoreWebView2 is { IsSuspended: false } core) core.PostWebMessageAsJson(json);
     }
 
     async void Suspend()
     {
         _suspend.Stop();
-        if (IsVisible || Web.CoreWebView2 is not { IsSuspended: false } core) return;
+        if (IsVisible || !_webAlive || Web.CoreWebView2 is not { IsSuspended: false } core) return;
         try
         {
             await core.TrySuspendAsync();
