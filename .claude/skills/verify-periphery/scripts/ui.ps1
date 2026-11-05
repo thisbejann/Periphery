@@ -107,6 +107,13 @@ function Find-AfterLabel($root, [string]$label, [string[]]$types) {
 # A real click at the element's centre. The flyout is a web page: a UIA Invoke or Toggle moves focus out of the
 # flyout, which then hides, while a click is what a user does and keeps it open.
 function Click-Element($e) {
+    # A row scrolled out of a panel still reports a rectangle, under whatever covers that spot, so a click there misses it.
+    $scroll = $null
+    if ($e.TryGetCurrentPattern([System.Windows.Automation.ScrollItemPattern]::Pattern, [ref]$scroll)) {
+        $scroll.ScrollIntoView()
+        Start-Sleep -Milliseconds 200
+    }
+    if ($e.Current.IsOffscreen) { throw "'$($e.Current.Name)' is scrolled out of view" }
     $r = $e.Current.BoundingRectangle
     if ($r.Width -le 0) { throw "'$($e.Current.Name)' is not on screen" }
     [Native]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $false)
