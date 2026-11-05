@@ -10,6 +10,7 @@ namespace Periphery.ViewModels;
 [JsonDerivedType(typeof(ToggleControl), "toggle")]
 [JsonDerivedType(typeof(ChoiceControl), "choice")]
 [JsonDerivedType(typeof(RangeControl), "range")]
+[JsonDerivedType(typeof(ColourControl), "colour")]
 [JsonDerivedType(typeof(StagesControl), "stages")]
 [JsonDerivedType(typeof(BandsControl), "bands")]
 [JsonDerivedType(typeof(InfoControl), "info")]
@@ -63,10 +64,20 @@ public sealed record RangeControl(string Key, string Label, int Value, int Min, 
 {
     public string Unit { get; init; } = "";
 
+    /// <summary>A card draws − and + buttons instead of a slider, for a range of a few steps.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Stepper { get; init; }
+
     /// <summary>A toggle drawn before the slider on a card, like the mute button beside a volume.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ToggleControl? Lead { get; init; }
 }
+
+/// <summary>
+/// A colour, as <c>#RRGGBB</c>. A card offers the swatches; a panel row adds a box for typing any colour.
+/// <see cref="Selected"/> is false when the device isn't showing this colour, as under a rainbow effect.
+/// </summary>
+public sealed record ColourControl(string Key, string Label, string Value, IReadOnlyList<string> Swatches, bool Selected) : Control(Key, Label);
 
 /// <summary>A list of editable values, one active. Picking one sends <c>{ active }</c>, editing one <c>{ index, dpi }</c>.</summary>
 public sealed record StagesControl(string Key, string Label, int Active, IReadOnlyList<int> Stages, bool Editable) : Control(Key, Label);

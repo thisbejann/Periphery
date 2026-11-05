@@ -1,0 +1,395 @@
+{
+  "id": "keyboard",
+  "kind": "keyboard",
+  "name": "Test keyboard",
+  "detail": "",
+  "badge": null,
+  "status": null,
+  "busy": false,
+  "loaded": true,
+  "finish": null,
+  "summary": "Static",
+  "rank": 1,
+  "look": {
+    "pattern": "static",
+    "level": 0.5,
+    "speed": 1,
+    "rainbow": false,
+    "reverse": false,
+    "color": "#FF0000"
+  },
+  "cards": [
+    {
+      "type": "range",
+      "value": 2,
+      "min": 0,
+      "max": 4,
+      "unit": "",
+      "stepper": true,
+      "key": "brightness",
+      "label": "Brightness",
+      "name": "Brightness",
+      "anchor": "kb.esc"
+    },
+    {
+      "type": "toggle",
+      "value": false,
+      "key": "rainbow",
+      "label": "Rainbow colors",
+      "name": "Rainbow colors",
+      "anchor": "kb.edge"
+    },
+    {
+      "type": "colour",
+      "value": "#FF0000",
+      "swatches": [
+        "#FF0000",
+        "#FF7A00",
+        "#FFD400",
+        "#00FF00",
+        "#00E5FF",
+        "#0000FF",
+        "#8A00FF",
+        "#FF00C8",
+        "#FFFFFF"
+      ],
+      "selected": true,
+      "key": "color",
+      "label": "Colour",
+      "name": "Colour",
+      "anchor": "kb.center"
+    },
+    {
+      "type": "range",
+      "value": 4,
+      "min": 0,
+      "max": 4,
+      "unit": "",
+      "key": "speed",
+      "label": "Speed",
+      "name": "Speed",
+      "anchor": "kb.arrows"
+    },
+    {
+      "type": "choice",
+      "value": 6,
+      "options": [
+        {
+          "value": 1,
+          "label": "1 · Go with the flow"
+        },
+        {
+          "value": 2,
+          "label": "2 · Clouds"
+        },
+        {
+          "value": 3,
+          "label": "3 · Mountain"
+        },
+        {
+          "value": 4,
+          "label": "4 · Judgment"
+        },
+        {
+          "value": 5,
+          "label": "5 · Breathing"
+        },
+        {
+          "value": 6,
+          "label": "6 · Static"
+        },
+        {
+          "value": 7,
+          "label": "7 · Snow"
+        },
+        {
+          "value": 8,
+          "label": "8 · Ripples"
+        },
+        {
+          "value": 9,
+          "label": "9 · Run"
+        },
+        {
+          "value": 10,
+          "label": "10 · Surging"
+        },
+        {
+          "value": 11,
+          "label": "11 · Flower"
+        },
+        {
+          "value": 12,
+          "label": "12 · Moon"
+        },
+        {
+          "value": 13,
+          "label": "13 · Swing"
+        },
+        {
+          "value": 14,
+          "label": "14 · Flow"
+        },
+        {
+          "value": 15,
+          "label": "15 · Rain"
+        },
+        {
+          "value": 16,
+          "label": "16 · Both"
+        },
+        {
+          "value": 17,
+          "label": "17 · Unity"
+        },
+        {
+          "value": 18,
+          "label": "18 · Speed passion"
+        },
+        {
+          "value": 19,
+          "label": "19 · Custom"
+        },
+        {
+          "value": 20,
+          "label": "20 · Off"
+        },
+        {
+          "value": 29,
+          "label": "29 · Music rhythm"
+        }
+      ],
+      "key": "effect",
+      "label": "Effect",
+      "name": "Effect",
+      "anchor": "kb.space"
+    },
+    {
+      "type": "choice",
+      "value": 0,
+      "options": [
+        {
+          "value": 0,
+          "label": "1000 Hz"
+        },
+        {
+          "value": 1,
+          "label": "500 Hz"
+        },
+        {
+          "value": 2,
+          "label": "250 Hz"
+        },
+        {
+          "value": 3,
+          "label": "125 Hz"
+        }
+      ],
+      "key": "polling",
+      "label": "Polling rate",
+      "name": "Polling rate",
+      "anchor": "kb.port"
+    }
+  ],
+  "more": true,
+  "sections": [
+    {
+      "title": "Lighting",
+      "controls": [
+        {
+          "type": "choice",
+          "value": 6,
+          "options": [
+            {
+              "value": 1,
+              "label": "1 · Go with the flow"
+            },
+            {
+              "value": 2,
+              "label": "2 · Clouds"
+            },
+            {
+              "value": 3,
+              "label": "3 · Mountain"
+            },
+            {
+              "value": 4,
+              "label": "4 · Judgment"
+            },
+            {
+              "value": 5,
+              "label": "5 · Breathing"
+            },
+            {
+              "value": 6,
+              "label": "6 · Static"
+            },
+            {
+              "value": 7,
+              "label": "7 · Snow"
+            },
+            {
+              "value": 8,
+              "label": "8 · Ripples"
+            },
+            {
+              "value": 9,
+              "label": "9 · Run"
+            },
+            {
+              "value": 10,
+              "label": "10 · Surging"
+            },
+            {
+              "value": 11,
+              "label": "11 · Flower"
+            },
+            {
+              "value": 12,
+              "label": "12 · Moon"
+            },
+            {
+              "value": 13,
+              "label": "13 · Swing"
+            },
+            {
+              "value": 14,
+              "label": "14 · Flow"
+            },
+            {
+              "value": 15,
+              "label": "15 · Rain"
+            },
+            {
+              "value": 16,
+              "label": "16 · Both"
+            },
+            {
+              "value": 17,
+              "label": "17 · Unity"
+            },
+            {
+              "value": 18,
+              "label": "18 · Speed passion"
+            },
+            {
+              "value": 19,
+              "label": "19 · Custom"
+            },
+            {
+              "value": 20,
+              "label": "20 · Off"
+            },
+            {
+              "value": 29,
+              "label": "29 · Music rhythm"
+            }
+          ],
+          "key": "effect",
+          "label": "Effect",
+          "name": "Effect"
+        },
+        {
+          "type": "range",
+          "value": 2,
+          "min": 0,
+          "max": 4,
+          "unit": "",
+          "key": "brightness",
+          "label": "Brightness",
+          "name": "Brightness"
+        },
+        {
+          "type": "range",
+          "value": 4,
+          "min": 0,
+          "max": 4,
+          "unit": "",
+          "key": "speed",
+          "label": "Speed",
+          "name": "Speed"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "reverse",
+          "label": "Reverse direction",
+          "name": "Reverse direction"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "rainbow",
+          "label": "Rainbow colors",
+          "name": "Rainbow colors"
+        },
+        {
+          "type": "colour",
+          "value": "#FF0000",
+          "swatches": [
+            "#FF0000",
+            "#FF7A00",
+            "#FFD400",
+            "#00FF00",
+            "#00E5FF",
+            "#0000FF",
+            "#8A00FF",
+            "#FF00C8",
+            "#FFFFFF"
+          ],
+          "selected": true,
+          "key": "color",
+          "label": "Colour",
+          "name": "Colour"
+        }
+      ],
+      "note": null
+    },
+    {
+      "title": "Keyboard",
+      "controls": [
+        {
+          "type": "choice",
+          "value": 0,
+          "options": [
+            {
+              "value": 0,
+              "label": "1000 Hz"
+            },
+            {
+              "value": 1,
+              "label": "500 Hz"
+            },
+            {
+              "value": 2,
+              "label": "250 Hz"
+            },
+            {
+              "value": 3,
+              "label": "125 Hz"
+            }
+          ],
+          "key": "polling",
+          "label": "Polling rate",
+          "name": "Polling rate"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "winLock",
+          "label": "Lock Windows key",
+          "name": "Lock Windows key"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "wasdSwap",
+          "label": "Swap WASD and arrows",
+          "name": "Swap WASD and arrows"
+        }
+      ],
+      "note": null
+    }
+  ],
+  "footer": null
+}

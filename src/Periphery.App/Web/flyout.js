@@ -3,7 +3,7 @@
 // the app as one snapshot (FlyoutBridge.cs); every change goes back as a message and the next snapshot
 // redraws the cards, so the view models stay the only source of truth.
 import { createEngine, DEVICES } from './desk.js';
-import { esc, val, card, options, choiceCard, toggleCard, sliderCard, moreCard, line, setSw, sw, range, controlCard, sectionsHTML } from './controls.js';
+import { esc, val, card, moreCard, line, sw, controlCard, sectionsHTML, isHexColour } from './controls.js';
 
 const webview = window.chrome?.webview;
 const send = msg => webview?.postMessage(msg);
@@ -34,28 +34,15 @@ const slot = kind => (app?.devices ?? []).filter(d => d.kind === kind)
 const current = () => view === 'home' ? null : slot(view);
 
 // ───────────────────────── callout cards ─────────────────────────
-const toggle = (anchor, label, key, on) => toggleCard(anchor, label, key, on);
-const choice = (anchor, label, key, value, list) => choiceCard(anchor, label, key, value, list);
-const slider = (anchor, label, key, value, max, unit) => sliderCard(anchor, label, key, value, 0, max, unit);
-const more = moreCard;
-
 function cardsHTML() {
   if (view === 'home') return DEVICES.map(k => { const d = slot(k);
     return `<button class="co home ${d ? '' : 'off'}" data-open="${k}" data-anchor="${k}" ${d ? `title="${esc(d.name)}"` : 'disabled'} aria-label="${NAMES[k]}: ${esc(d?.summary ?? 'Not connected')}">`
       + `<small>${NAMES[k]}</small><div class="r"><b>${esc(d?.summary ?? 'Not connected')}</b>${ICON[k]}</div></button>`; }).join('');
-  const d = current(), s = d.settings;
+  const d = current();
   if (!d.rank) return card(view, 'Detected', '<em>Periphery can see this device but doesn\'t know its protocol, so there are no settings.</em>', { cls: 'wide' });
   if (!d.loaded) return card(view, esc(d.name), `<b>${d.busy ? 'Reading…' : 'Unavailable'}</b><button class="mini" data-retry title="Retry" aria-label="Retry">⟳</button>`);
-  if (d.cards) return d.cards.map(controlCard).join('') + (d.more ? more() : '');
-  if (view === 'keyboard') return card('kb.esc', 'Brightness', `<button class="mini" data-set="brightness" data-value="${val(Math.max(0, s.brightness - 1))}" aria-label="Brightness down">−</button>`
-      + `<b>${s.brightness} / 4</b><button class="mini" data-set="brightness" data-value="${val(Math.min(4, s.brightness + 1))}" aria-label="Brightness up">+</button>`)
-    + toggle('kb.edge', 'Rainbow colors', 'rainbow', s.rainbow)
-    + card('kb.center', 'Colour', swatches(s))
-    + slider('kb.arrows', 'Speed', 'speed', s.speed, 4, '')
-    + choice('kb.space', 'Effect', 'effect', s.effect, s.effectOptions)
-    + choice('kb.port', 'Polling rate', 'polling', s.polling, s.pollingOptions) + more();
+  return d.cards.map(controlCard).join('') + (d.more ? moreCard() : '');
 }
-const swatches = s => `<span class="swatches">${s.swatches.map(c => `<button class="swatch ${!s.rainbow && s.color.toUpperCase() === c ? 'sel' : ''}" data-set="color" data-value="${val(c)}" style="background:${c}" title="${c}" aria-label="Colour ${c}"></button>`).join('')}</span>`;
 
 // ───────────────────────── popovers: the gear, and every setting of a device ─────────────────────────
 function prefsHTML() {
@@ -74,22 +61,7 @@ function prefsHTML() {
     <div class="about">Periphery ${esc(app.version)} · three.js r169</div></div>`;
 }
 
-function allHTML(d) {
-  const s = d.settings, h = `<div class="prefs"><h3>${ICON[d.kind]} ${esc(d.name)}</h3>`;
-  if (d.sections.length) return h + sectionsHTML(d.sections, d.footer) + '</div>';
-  if (d.kind === 'keyboard') return h
-    + `<div class="plabel">Lighting</div>`
-    + line('Effect', options('effect', s.effect, s.effectOptions, 'Effect'))
-    + line('Brightness', range('brightness', s.brightness, 0, 4, 'Brightness'))
-    + line('Speed', range('speed', s.speed, 0, 4, 'Speed'))
-    + line('Reverse direction', setSw('reverse', s.reverse, 'Reverse direction'))
-    + line('Rainbow colors', setSw('rainbow', s.rainbow, 'Rainbow colors'))
-    + line('Colour', swatches(s)) + line('Hex', `<input class="hex" value="${esc(s.color)}" maxlength="7" spellcheck="false" aria-label="Colour hex">`)
-    + `<div class="plabel">Keyboard</div>`
-    + line('Polling rate', options('polling', s.polling, s.pollingOptions, 'Polling rate'))
-    + line('Lock Windows key', setSw('winLock', s.winLock, 'Lock Windows key'))
-    + line('Swap WASD and arrows', setSw('wasdSwap', s.wasdSwap, 'Swap WASD and arrows')) + '</div>';
-}
+const allHTML = d => `<div class="prefs"><h3>${ICON[d.kind]} ${esc(d.name)}</h3>${sectionsHTML(d.sections, d.footer)}</div>`;
 
 // ───────────────────────── the page ─────────────────────────
 const flyout = $('flyout'), body = $('body'), backBtn = $('back'), gearBtn = $('gear'), refreshBtn = $('refresh'), summary = $('summary');
@@ -203,14 +175,25 @@ root.addEventListener('click', e => {
   else if (t.dataset.pref) send({ type: 'pref', key: t.dataset.pref, value: JSON.parse(t.dataset.value) });
   else if ('retry' in t.dataset) send({ type: 'retry', device: current()?.id });
   else if ('all' in t.dataset) { pop = 'all'; render(); }
-  else if (t.dataset.set) setDevice(t.dataset.set, JSON.parse(t.dataset.value));
+  else if (t.dataset.set) {
+    // Picking the current colour changes no state, but must still replace a bad value typed in the hex box.
+    if (t.matches('.swatch')) drawn.pop = null;
+    setDevice(t.dataset.set, JSON.parse(t.dataset.value));
+  }
 });
 root.addEventListener('change', e => {
   const t = e.target;
   if (t.matches('select[data-set]')) { setDevice(t.dataset.set, JSON.parse(t.value)); t.blur(); }
   else if (t.matches('input[type=radio][data-set]')) setDevice(t.dataset.set, JSON.parse(t.dataset.value));
   else if (t.dataset.stage) setDevice(t.dataset.set, { index: +t.dataset.stage, dpi: +t.value });
-  else if (t.matches('input.hex')) setDevice('color', t.value.trim());
+  else if (t.matches('input.hex')) {
+    const ok = isHexColour(t.value);
+    const hint = `${t.dataset.set}-hint`;
+    t.setAttribute('aria-invalid', !ok);
+    if (ok) t.removeAttribute('aria-describedby'); else t.setAttribute('aria-describedby', hint);
+    document.getElementById(hint).hidden = ok;
+    if (ok) setDevice(t.dataset.set, t.value.trim());
+  }
 });
 root.addEventListener('input', e => {
   const r = e.target; if (r.type !== 'range') return;

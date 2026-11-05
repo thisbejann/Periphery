@@ -3,6 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.Extensions.Time.Testing;
 using Periphery.Core.Headset;
+using Periphery.Core.Keyboard;
 using Periphery.Core.Mouse;
 using Periphery.ViewModels;
 
@@ -118,6 +119,69 @@ public sealed class DescriptorTests
     {
         using var mouse = new FakeMouse(FakeMouse.TestSettings()) { Sensor = MouseSensor.Unknown };
         AssertPinned("mouse-unknown-sensor", await Mouse(mouse));
+    }
+
+    async Task<KeyboardViewModel> Keyboard(FakeKeyboard keyboard)
+    {
+        var vm = new KeyboardViewModel(keyboard, keyboard, _time);
+        await vm.LoadAsync();
+        return vm;
+    }
+
+    static EvisionConfig Config(Action<EvisionConfig> set)
+    {
+        var config = new EvisionConfig(new byte[EvisionProtocol.DataLength]);
+        set(config);
+        return config;
+    }
+
+    [Fact]
+    public async Task Keyboard_with_a_steady_colour()
+    {
+        using var keyboard = new FakeKeyboard(Config(c =>
+        {
+            c[EvisionConfig.LedMode] = 6;
+            c[EvisionConfig.Brightness] = 2;
+            c[EvisionConfig.Red] = 0xFF;
+        }));
+        AssertPinned("keyboard-static", await Keyboard(keyboard));
+    }
+
+    [Fact]
+    public async Task Keyboard_with_a_rainbow_wave_selects_no_swatch()
+    {
+        using var keyboard = new FakeKeyboard(Config(c =>
+        {
+            c[EvisionConfig.LedMode] = 1;
+            c[EvisionConfig.Brightness] = 4;
+            c[EvisionConfig.Colorful] = 1;
+            c[EvisionConfig.Direction] = 1;
+            c[EvisionConfig.Speed] = 1;
+        }));
+        AssertPinned("keyboard-rainbow", await Keyboard(keyboard));
+    }
+
+    [Fact]
+    public async Task Keyboard_with_its_lights_off()
+    {
+        using var keyboard = new FakeKeyboard(Config(c =>
+        {
+            c[EvisionConfig.LedMode] = 5;
+            c[EvisionConfig.WinLock] = 1;
+            c[EvisionConfig.WasdSwap] = 1;
+        }));
+        AssertPinned("keyboard-dark", await Keyboard(keyboard));
+    }
+
+    [Fact]
+    public async Task Keyboard_on_an_effect_atk_hub_does_not_list_looks_static()
+    {
+        using var keyboard = new FakeKeyboard(Config(c =>
+        {
+            c[EvisionConfig.LedMode] = 99;
+            c[EvisionConfig.Brightness] = 3;
+        }));
+        AssertPinned("keyboard-unlisted", await Keyboard(keyboard));
     }
 
     [Fact]

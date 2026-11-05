@@ -65,6 +65,8 @@ select { font: inherit; color: var(--text); background: rgba(255,255,255,.06); b
 select option { background: #131E33; color: var(--text); }
 input.num, input.hex { font: inherit; color: var(--text); width: 84px; padding: 5px 8px; border-radius: 9px; border: 0; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px var(--stroke); text-align: right; }
 input.num:disabled { opacity: .45; }
+input.hex[aria-invalid="true"] { outline: 1px solid var(--danger); }
+.hexhint { color: var(--danger); font-size: 11px; padding: 2px 0 6px; text-align: right; }
 .scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
 
 /* callouts: cards beside the model, joined to the part they change by leader lines */
