@@ -1,0 +1,325 @@
+{
+  "id": "audio:{test-speaker}",
+  "kind": "headset",
+  "name": "Test headset",
+  "detail": "",
+  "badge": "72%",
+  "status": null,
+  "busy": false,
+  "loaded": true,
+  "finish": null,
+  "summary": "72%",
+  "rank": 2,
+  "look": {
+    "hex": null,
+    "micMuted": false,
+    "volume": 0
+  },
+  "cards": [
+    {
+      "type": "battery",
+      "value": 72,
+      "note": null,
+      "key": "battery",
+      "label": "Battery",
+      "name": "Battery",
+      "anchor": "hs.cupR"
+    },
+    {
+      "type": "range",
+      "value": 0,
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "lead": {
+        "value": false,
+        "icons": [
+          "\uD83C\uDFA7",
+          "\uD83D\uDD07"
+        ],
+        "key": "muted",
+        "label": "Mute headphones",
+        "name": "Mute headphones"
+      },
+      "key": "volume",
+      "label": "Volume",
+      "name": "Volume",
+      "anchor": "hs.plateR"
+    },
+    {
+      "type": "range",
+      "value": 0,
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "key": "micVolume",
+      "label": "Mic level",
+      "name": "Mic level",
+      "anchor": "hs.mic"
+    },
+    {
+      "type": "toggle",
+      "value": false,
+      "text": [
+        "Live",
+        "Muted"
+      ],
+      "mute": true,
+      "key": "micMuted",
+      "label": "Microphone",
+      "name": "Mute microphone",
+      "anchor": "hs.led"
+    },
+    {
+      "type": "toggle",
+      "value": false,
+      "key": "eqEnabled",
+      "label": "Equalizer",
+      "name": "Equalizer",
+      "anchor": "hs.cupL"
+    },
+    {
+      "type": "choice",
+      "value": "Flat",
+      "options": [
+        {
+          "value": "Flat",
+          "label": "Flat"
+        },
+        {
+          "value": "Bass boost",
+          "label": "Bass boost"
+        },
+        {
+          "value": "Footsteps (FPS)",
+          "label": "Footsteps (FPS)"
+        },
+        {
+          "value": "Voice",
+          "label": "Voice"
+        },
+        {
+          "value": "Treble boost",
+          "label": "Treble boost"
+        },
+        {
+          "value": "Music (V-shape)",
+          "label": "Music (V-shape)"
+        }
+      ],
+      "key": "eqPreset",
+      "label": "EQ preset",
+      "name": "EQ preset",
+      "anchor": "hs.cupL2"
+    }
+  ],
+  "more": true,
+  "sections": [
+    {
+      "title": "Headphones",
+      "controls": [
+        {
+          "type": "range",
+          "value": 0,
+          "min": 0,
+          "max": 100,
+          "unit": "%",
+          "key": "volume",
+          "label": "Volume",
+          "name": "Volume"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "muted",
+          "label": "Mute headphones",
+          "name": "Mute headphones"
+        }
+      ],
+      "note": null
+    },
+    {
+      "title": "Microphone",
+      "controls": [
+        {
+          "type": "range",
+          "value": 0,
+          "min": 0,
+          "max": 100,
+          "unit": "%",
+          "key": "micVolume",
+          "label": "Mic level",
+          "name": "Mic level"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "micMuted",
+          "label": "Mute microphone",
+          "name": "Mute microphone"
+        }
+      ],
+      "note": null
+    },
+    {
+      "title": "Equalizer",
+      "controls": [
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "eqEnabled",
+          "label": "Equalizer",
+          "name": "Equalizer"
+        },
+        {
+          "type": "choice",
+          "value": "Flat",
+          "options": [
+            {
+              "value": "Flat",
+              "label": "Flat"
+            },
+            {
+              "value": "Bass boost",
+              "label": "Bass boost"
+            },
+            {
+              "value": "Footsteps (FPS)",
+              "label": "Footsteps (FPS)"
+            },
+            {
+              "value": "Voice",
+              "label": "Voice"
+            },
+            {
+              "value": "Treble boost",
+              "label": "Treble boost"
+            },
+            {
+              "value": "Music (V-shape)",
+              "label": "Music (V-shape)"
+            }
+          ],
+          "key": "eqPreset",
+          "label": "Preset",
+          "name": "Equalizer preset"
+        },
+        {
+          "type": "bands",
+          "bands": [
+            {
+              "label": "31",
+              "value": 0
+            },
+            {
+              "label": "62",
+              "value": 0
+            },
+            {
+              "label": "125",
+              "value": 0
+            },
+            {
+              "label": "250",
+              "value": 0
+            },
+            {
+              "label": "500",
+              "value": 0
+            },
+            {
+              "label": "1k",
+              "value": 0
+            },
+            {
+              "label": "2k",
+              "value": 0
+            },
+            {
+              "label": "4k",
+              "value": 0
+            },
+            {
+              "label": "8k",
+              "value": 0
+            },
+            {
+              "label": "16k",
+              "value": 0
+            }
+          ],
+          "min": -12,
+          "max": 12,
+          "enabled": false,
+          "key": "band",
+          "label": "Bands",
+          "name": "Bands"
+        }
+      ],
+      "note": "Band gains in dB (±12)."
+    },
+    {
+      "title": "Effects",
+      "controls": [
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "effect.0",
+          "label": "Virtual 7.1 surround",
+          "name": "Virtual 7.1 surround"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "effect.1",
+          "label": "Virtual bass",
+          "name": "Virtual bass"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "effect.2",
+          "label": "Voice clarity",
+          "name": "Voice clarity"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "effect.3",
+          "label": "Audio brilliance",
+          "name": "Audio brilliance"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "effect.4",
+          "label": "Adaptive volume",
+          "name": "Adaptive volume"
+        }
+      ],
+      "note": null
+    },
+    {
+      "title": "Microphone effects",
+      "controls": [
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "micEffect.0",
+          "label": "AI noise reduction",
+          "name": "AI noise reduction"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "micEffect.1",
+          "label": "Mic noise reduction",
+          "name": "Mic noise reduction"
+        }
+      ],
+      "note": null
+    }
+  ],
+  "footer": "Battery 72% · On battery",
+  "settings": null
+}

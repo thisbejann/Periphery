@@ -14,10 +14,10 @@ public class AudioHeadset(string name, EndpointInfo? speaker, EndpointInfo? mic,
     public override string Detail => detail;
     public EndpointInfo? Speaker => speaker;
     public EndpointInfo? Mic => mic;
-    public bool HasBattery => dongle is not null;
+    public virtual bool HasBattery => dongle is not null;
 
     /// <summary>Battery and power state from the dongle; null if this headset has none we can read.</summary>
-    public Task<HeadsetBattery>? ReadBatteryAsync() => dongle?.ReadBatteryAsync();
+    public virtual Task<HeadsetBattery>? ReadBatteryAsync() => dongle?.ReadBatteryAsync();
 
     public override void Dispose() => dongle?.Dispose();
 

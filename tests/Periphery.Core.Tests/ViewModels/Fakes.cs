@@ -97,6 +97,10 @@ sealed class FakeKeyboard(EvisionConfig config) : Peripheral, IEvisionKeyboard
 
 sealed class FakeHeadset(EndpointInfo? speaker = null, EndpointInfo? mic = null) : AudioHeadset("Test headset", speaker, mic, ""), ICMediaHeadset
 {
+    public HeadsetBattery? Battery { get; set; }
+    public override bool HasBattery => Battery is not null;
+    public override Task<HeadsetBattery>? ReadBatteryAsync() => Battery is { } battery ? Task.FromResult(battery) : null;
+
     public WriteResults Results { get; } = new();
     public List<(int Band, int Db)> EqWrites { get; } = [];
     public List<(string Property, bool On)> ToggleWrites { get; } = [];

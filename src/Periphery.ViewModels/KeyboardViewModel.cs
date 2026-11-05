@@ -41,6 +41,20 @@ public sealed partial class KeyboardViewModel(Peripheral device, IEvisionKeyboar
                 : $"{i} · Unlisted (not in ATK HUB)"))
             .ToList();
 
+    /// <summary>The look the 3D keys simulate for each effect. Effects not listed (Custom, unlisted modes) show the colour steadily.</summary>
+    static readonly Dictionary<int, string> Patterns = new()
+    {
+        [1] = "wave", [2] = "clouds", [3] = "bars", [4] = "snow", [5] = "breathe", [6] = "static", [7] = "snow", [8] = "ripple", [9] = "scan", [10] = "ripple",
+        [11] = "ripple", [12] = "breathe", [13] = "scan", [14] = "wave", [15] = "rain", [16] = "ripple", [18] = "wave", [20] = "off", [29] = "bars",
+    };
+
+    protected override object Look => new KeyboardLook(
+        Effect is { } effect && Patterns.TryGetValue(effect.Value, out var pattern) ? pattern : "static",
+        Brightness / 4.0, Speed / 4.0, Rainbow, ReverseDirection, ColorHex);
+
+    protected override string LoadedSummary => Brightness == 0 ? "Lights off"
+        : $"{(Rainbow ? "Rainbow " : "")}{Effect?.Label.Split(" · ").ElementAtOrDefault(1) ?? Effect?.Label}";
+
     protected override object SettingsSnapshot() => new
     {
         effect = Effect?.Value,

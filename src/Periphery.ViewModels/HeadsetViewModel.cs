@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Periphery.Core;
@@ -78,33 +79,67 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
     [ObservableProperty] public partial HeadsetPower Power { get; set; }
     [ObservableProperty] public partial int? BatteryPercent { get; set; }
 
-    protected override object SettingsSnapshot() => new
+    protected override string LoadedSummary => !IsOn ? "Off"
+        : BatteryPercent is { } battery ? $"{battery}%"
+        : Muted ? "Muted" : $"{Volume}%";
+
+    protected override int Rank => HasDsp ? 2 : 1;
+
+    protected override object Look => new HeadsetLook(Swatch, MicMuted, HasSpeaker ? Volume : 60);
+
+    protected override bool HasPanel => HasDsp;
+
+    string PowerLabel => Power switch
     {
-        on = IsOn,
-        hasBattery = HasBattery,
-        battery = BatteryPercent,
-        power = Power switch
-        {
-            HeadsetPower.Charging => "Charging",
-            HeadsetPower.Charged => "Fully charged",
-            _ => "On battery",
-        },
-        hasSpeaker = HasSpeaker,
-        volume = Volume,
-        muted = Muted,
-        hasMic = HasMic,
-        micVolume = MicVolume,
-        micMuted = MicMuted,
-        hasDsp = HasDsp,
-        eqEnabled = EqEnabled,
-        eqPreset = EqPreset?.Label,
-        eqPresets = Presets.Select(p => p.Label),
-        eqMin = CMediaHeadset.EqMinDb,
-        eqMax = CMediaHeadset.EqMaxDb,
-        bands = Bands.Select(b => new { label = b.Label, gain = b.Gain }),
-        effects = SoundEffects.Select(e => new { label = e.Label, on = e.IsOn }),
-        micEffects = MicEffects.Select(e => new { label = e.Label, on = e.IsOn }),
+        HeadsetPower.Charging => "Charging",
+        HeadsetPower.Charged => "Fully charged",
+        _ => "On battery",
     };
+
+    protected override string? Footer => HasBattery && IsOn ? $"Battery {BatteryPercent?.ToString(CultureInfo.InvariantCulture) ?? "—"}% · {PowerLabel}" : null;
+
+    ToggleControl MuteHeadphones => new("muted", "Mute headphones", Muted);
+    static readonly ChoiceOption[] PresetOptions = [.. Presets.Select(p => new ChoiceOption(p.Label, p.Label))];
+
+    protected override IReadOnlyList<Control> Cards()
+    {
+        List<Control> cards = [];
+        if (!IsOn) cards.Add(new AwayControl("power", "Headset", "Off", "Turn it on, then retry") { Anchor = "hs.cupR" });
+        else if (HasBattery) cards.Add(new BatteryControl("battery", "Battery", BatteryPercent, Power is HeadsetPower.Charging or HeadsetPower.Charged ? PowerLabel.ToLowerInvariant() : null) { Anchor = "hs.cupR" });
+        if (HasSpeaker)
+            cards.Add(new RangeControl("volume", "Volume", Volume, 0, 100) { Unit = "%", Anchor = "hs.plateR", Lead = MuteHeadphones with { Icons = ["🎧", "🔇"] } });
+        if (HasMic)
+        {
+            cards.Add(new RangeControl("micVolume", "Mic level", MicVolume, 0, 100) { Unit = "%", Anchor = "hs.mic" });
+            cards.Add(new ToggleControl("micMuted", "Microphone", MicMuted) { Name = "Mute microphone", Text = ["Live", "Muted"], Mute = true, Anchor = "hs.led" });
+        }
+        if (HasDsp)
+        {
+            cards.Add(new ToggleControl("eqEnabled", "Equalizer", EqEnabled) { Anchor = "hs.cupL" });
+            cards.Add(new ChoiceControl("eqPreset", "EQ preset", EqPreset?.Label, PresetOptions) { Anchor = "hs.cupL2" });
+        }
+        return cards;
+    }
+
+    protected override IReadOnlyList<ControlSection> Sections()
+    {
+        List<ControlSection> sections = [];
+        if (HasSpeaker) sections.Add(new("Headphones", [new RangeControl("volume", "Volume", Volume, 0, 100) { Unit = "%" }, MuteHeadphones]));
+        if (HasMic) sections.Add(new("Microphone", [new RangeControl("micVolume", "Mic level", MicVolume, 0, 100) { Unit = "%" }, new ToggleControl("micMuted", "Mute microphone", MicMuted)]));
+        if (!HasDsp) return sections;
+        sections.Add(new("Equalizer",
+        [
+            new ToggleControl("eqEnabled", "Equalizer", EqEnabled),
+            new ChoiceControl("eqPreset", "Preset", EqPreset?.Label, PresetOptions) { Name = "Equalizer preset" },
+            new BandsControl("band", "Bands", [.. Bands.Select(b => new Band(b.Label, b.Gain))], CMediaHeadset.EqMinDb, CMediaHeadset.EqMaxDb, EqEnabled),
+        ], $"Band gains in dB (±{CMediaHeadset.EqMaxDb})."));
+        sections.Add(new("Effects", EffectRows("effect", SoundEffects)));
+        sections.Add(new("Microphone effects", EffectRows("micEffect", MicEffects)));
+        return sections;
+    }
+
+    static Control[] EffectRows(string key, IEnumerable<EffectToggleViewModel> effects) =>
+        [.. effects.Select((e, i) => new ToggleControl($"{key}.{i}", e.Label, e.IsOn))];
 
     protected override void SetCore(string key, JsonElement value)
     {
@@ -120,11 +155,14 @@ public sealed partial class HeadsetViewModel : DeviceViewModel
                 Bands[value.GetProperty("index").GetInt32()].Gain =
                     Math.Clamp(value.GetProperty("gain").GetInt32(), CMediaHeadset.EqMinDb, CMediaHeadset.EqMaxDb);
                 break;
-            case "effect": SoundEffects[value.GetProperty("index").GetInt32()].IsOn = value.GetProperty("on").GetBoolean(); break;
-            case "micEffect": MicEffects[value.GetProperty("index").GetInt32()].IsOn = value.GetProperty("on").GetBoolean(); break;
+            case var _ when EffectRow(key, "effect") is { } row: SoundEffects[row].IsOn = value.GetBoolean(); break;
+            case var _ when EffectRow(key, "micEffect") is { } row: MicEffects[row].IsOn = value.GetBoolean(); break;
             default: throw new InvalidOperationException($"unknown headset setting {key}");
         }
     }
+
+    static int? EffectRow(string key, string list) =>
+        key.StartsWith($"{list}.", StringComparison.Ordinal) && int.TryParse(key.AsSpan(list.Length + 1), CultureInfo.InvariantCulture, out var row) ? row : null;
 
     protected override async Task LoadCoreAsync()
     {
