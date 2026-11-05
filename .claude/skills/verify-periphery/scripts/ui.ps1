@@ -46,11 +46,15 @@ public static class Native {
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
     [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
+    [DllImport("user32.dll")] public static extern int GetSystemMetrics(int i);
+    // Each press carries its own absolute position (MOVE | ABSOLUTE), so someone moving the real mouse
+    // (to keep a wireless mouse awake) can't drag the click off target between the move and the press.
     public static void Click(int x, int y, bool right) {
         SetCursorPos(x, y);
         System.Threading.Thread.Sleep(60);
-        mouse_event(right ? 0x0008u : 0x0002u, 0, 0, 0, IntPtr.Zero);
-        mouse_event(right ? 0x0010u : 0x0004u, 0, 0, 0, IntPtr.Zero);
+        uint nx = (uint)(x * 65535 / (GetSystemMetrics(0) - 1)), ny = (uint)(y * 65535 / (GetSystemMetrics(1) - 1));
+        mouse_event(0x8001u | (right ? 0x0008u : 0x0002u), nx, ny, 0, IntPtr.Zero);
+        mouse_event(0x8001u | (right ? 0x0010u : 0x0004u), nx, ny, 0, IntPtr.Zero);
     }
 }
 '@
@@ -114,7 +118,14 @@ function Click-Element($e) {
         Start-Sleep -Milliseconds 200
     }
     if ($e.Current.IsOffscreen) { throw "'$($e.Current.Name)' is scrolled out of view" }
+    # Cards glide while the desk's camera moves, so wait until the element stops moving or the click lands where it was.
     $r = $e.Current.BoundingRectangle
+    for ($i = 0; $i -lt 20; $i++) {
+        Start-Sleep -Milliseconds 100
+        $now = $e.Current.BoundingRectangle
+        if ($now -eq $r) { break }
+        $r = $now
+    }
     if ($r.Width -le 0) { throw "'$($e.Current.Name)' is not on screen" }
     [Native]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $false)
     Start-Sleep -Milliseconds 400
@@ -157,8 +168,8 @@ $script:OpenedOverflow = $false
 function Click-HiddenIconsButton {
     $chevron = Find-ShellButton 'Shell_TrayWnd' 'SystemTrayIcon' '*Hidden Icons*'
     if (-not $chevron) { throw 'No Periphery icon and no "Show Hidden Icons" button in the taskbar. Is the taskbar hidden (full-screen app or auto-hide)?' }
-    $r = $chevron.Current.BoundingRectangle
-    [Native]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $false)
+    # Invoke, not a click: the taskbar ignores most synthetic clicks on this button (1 in 6 opened the overflow).
+    $chevron.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 
 # The hidden-icons flyout's window exists only while it's open.
@@ -174,7 +185,13 @@ function Close-OverflowUnderFlyout {
     $visible = { $f = if (Get-Process Periphery -ErrorAction SilentlyContinue) { Get-Flyout }; $f -and -not $f.Current.IsOffscreen }
     $shown = & $visible
     if ($shown) {
-        $close = (Get-All (Get-Flyout)) | Where-Object { $_.Current.ControlType -eq $CT::Button -and $_.Current.Name -eq 'Close' } | Select-Object -First 1
+        # The first show after a --background start loads the page, so its Close button can take a few seconds.
+        for ($i = 0; $i -lt 25; $i++) {
+            $close = (Get-All (Get-Flyout)) | Where-Object { $_.Current.ControlType -eq $CT::Button -and $_.Current.Name -eq 'Close' } | Select-Object -First 1
+            if ($close) { break }
+            Start-Sleep -Milliseconds 200
+        }
+        if (-not $close) { throw 'The flyout shows no Close button; the hidden-icons flyout is still open' }
         # A click right after the flyout opens can be lost, so click until it's gone.
         for ($i = 0; $i -lt 3 -and (& $visible); $i++) { Click-Element $close }
     }
@@ -211,7 +228,8 @@ switch ($Command) {
         for ($i = 0; $i -lt 20; $i++) {
             Start-Sleep -Milliseconds 150
             $w = Get-Flyout
-            if ($w -and -not $w.Current.IsOffscreen) { 'visible'; return }
+            # Wait out the page's rise-in animation: a click during it is often lost.
+            if ($w -and -not $w.Current.IsOffscreen) { Start-Sleep -Milliseconds 700; 'visible'; return }
         }
         throw 'flyout did not become visible'
     }
@@ -220,13 +238,17 @@ switch ($Command) {
         for ($i = 0; $i -lt $all.Count; $i++) { '{0,3} {1}' -f $i, (Describe $all[$i]) }
     }
     'tab' {
-        # Back twice reaches the home view from anywhere (closes a panel, then leaves the device).
+        # Back until the home cards show (a panel, then the device). Back stays clickable at home, invisible but a
+        # few pixels wide, and a click there re-renders the page, so never press it once the cards are up.
         $root = Get-Flyout
-        $back = (Get-All $root) | Where-Object { $_.Current.ControlType -eq $CT::Button -and $_.Current.Name -eq 'Back' } | Select-Object -First 1
-        1..2 | ForEach-Object { if ($back.Current.BoundingRectangle.Width -gt 0) { Click-Element $back } }
+        $homeCards = { @((Get-All $root) | Where-Object { $_.Current.Name -match '^(Headset|Keyboard|Mouse): ' -and $_.Current.IsEnabled }) }
+        for ($i = 0; $i -lt 2 -and -not (& $homeCards).Count; $i++) {
+            $back = (Get-All $root) | Where-Object { $_.Current.ControlType -eq $CT::Button -and $_.Current.Name -eq 'Back' } | Select-Object -First 1
+            Click-Element $back
+        }
         # The page's accessibility tree catches up with its DOM a moment later.
         for ($i = 0; $i -lt 15; $i++) {
-            $cards = @((Get-All $root) | Where-Object { $_.Current.Name -match '^(Headset|Keyboard|Mouse): ' -and $_.Current.IsEnabled })
+            $cards = & $homeCards
             if ($cards.Count) { break }
             Start-Sleep -Milliseconds 200
         }
@@ -234,24 +256,39 @@ switch ($Command) {
         if (-not $card) { throw "No device '$A' (have: $(($cards | ForEach-Object { $_.Current.HelpText }) -join ' | '))" }
         $name = $card.Current.HelpText
         Click-Element $card
-        Start-Sleep -Milliseconds 400
-        # Its All settings panel has every setting as a labelled row, like the old tab did.
-        $all = (Get-All $root) | Where-Object { $_.Current.ControlType -eq $CT::Button -and $_.Current.Name -like '*All settings*' } | Select-Object -First 1
+        # Its All settings panel has every setting as a labelled row, like the old tab did. Opening a device
+        # reloads it ("Reading…"), so give the button a few seconds to appear.
+        for ($i = 0; $i -lt 15; $i++) {
+            $all = (Get-All $root) | Where-Object { $_.Current.ControlType -eq $CT::Button -and $_.Current.Name -like '*All settings*' } | Select-Object -First 1
+            if ($all) { break }
+            Start-Sleep -Milliseconds 200
+        }
         if ($all) { Click-Element $all }
         "opened $name$(if ($all) { ' · All settings' } else { ' (no settings panel: asleep, off or unsupported)' })"
     }
     'select' {
-        # The page's lists are native <select>s, whose items UIA can't reach; pick one as a user does: open the
-        # list, type the start of the item (its number for "5 · Breathing"), press Enter.
+        # The page's lists are native <select>s. Their items show in UIA only while the list is open, and can't be
+        # invoked, so pick one as a user does with the keyboard: open the list, Home, Down to the item, Enter.
+        # Type-ahead isn't used: it searches on from the current item and a space ends it ("1" from "4 ms" is "10 ms").
+        # <item> is the item's text, its start ("2000" for "2000 Hz"), or its name after the number ("Breathing").
         $combo = Find-AfterLabel (Get-Flyout) $A @('ComboBox')
-        $typed = if ($B -match '^(\d+) ') { $Matches[1] } else { $B }
         Click-Element $combo
-        [System.Windows.Forms.SendKeys]::SendWait(($typed -replace '[+^%~(){}\[\]]', '{$0}'))
-        [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+        # Only enabled items: Home and Down skip the disabled "—" a list shows when its value is none of its items.
+        $items = @($combo.FindAll($TreeScope::Descendants,
+            (New-Object System.Windows.Automation.PropertyCondition($UIA::ControlTypeProperty, $CT::ListItem))) |
+            Where-Object { $_.Current.IsEnabled } | ForEach-Object { $_.Current.Name })
+        if (-not $items.Count) { [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); throw "'$A' opened no list" }
+        $hits = @(0..($items.Count - 1) | Where-Object { $items[$_] -eq $B })
+        if (-not $hits.Count) { $hits = @(0..($items.Count - 1) | Where-Object { $items[$_] -like "$B *" -or $items[$_] -like "* · $B" }) }
+        if ($hits.Count -ne 1) {
+            [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+            throw "'$B' matches $($hits.Count) items in '$A' (has: $($items -join ' | '))"
+        }
+        [System.Windows.Forms.SendKeys]::SendWait('{HOME}' + ('{DOWN}' * $hits[0]) + '{ENTER}')
         Start-Sleep -Milliseconds 500
         Show-Again
         $now = (Find-AfterLabel (Get-Flyout) $A @('ComboBox')).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value
-        if ($now -notlike "$B*") { throw "'$A' shows '$now' after picking '$B'" }
+        if ($now -ne $items[$hits[0]]) { throw "'$A' shows '$now' after picking '$($items[$hits[0]])'" }
         "$A = $now"
     }
     'toggle' {

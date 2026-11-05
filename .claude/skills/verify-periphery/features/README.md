@@ -8,7 +8,8 @@ this index before driving the app, then use the matching feature file as the rec
 - The commit under test is built in its own worktree and running through
   `session.ps1 launch`, and `session.ps1 doctor` prints `OK`.
 - The test bench has an ATK A9 Air (wireless, 8k dongle), an EVision "RGB Keyboard"
-  (FEKER IK75, wired) and an MCHOSE V9 PRO headset with MCHOSE HUB installed. A feature whose
+  (FEKER IK75, wired) and an MCHOSE V9 PRO headset with MCHOSE HUB installed. The A9 Air's USB
+  cable keeps it awake for mouse work. A feature whose
   device is absent reports BLOCKED, not PASS.
 - A baseline Diag dump is saved as `artifacts/verification/<date>/baseline.txt`, and for mouse
   work `mouse-state save artifacts/verification/<date>/baseline-mouse.json`.
@@ -43,8 +44,9 @@ stable handles, required state, commands and observable proof.
 
 ## Features
 
-- [Tray icon and flyout](./tray-and-flyout.md): opening, closing, single instance, tray menu, tooltip, rescan, background start and exit.
+- [Tray icon and flyout](./tray-and-flyout.md): the desk's three device cards, opening, closing, single instance, tray menu, tooltip, rescan, background start and exit.
 - [Mouse settings](./mouse-settings.md): polling rate, DPI stages, lift-off, debounce, sleep and sensor switches on ATK mice, plus the asleep card.
 - [Keyboard lighting and keys](./keyboard.md): effect, brightness, speed, colour, Windows-key lock and WASD swap on EVision keyboards.
 - [Headset audio](./headset.md): volume and mute, mic, equalizer presets and bands, and sound/mic effects on C-Media headsets.
-- [Start with Windows](./start-with-windows.md): the tray menu's per-user Run key toggle.
+- [Start with Windows](./start-with-windows.md): the per-user Run key toggle in the tray menu and the Settings popover.
+- [Flyout preferences](./flyout-preferences.md): the gear's Settings popover: view, frame cap, device labels and reduced motion.
