@@ -8,7 +8,7 @@
         Deactivated="OnDeactivated">
     <!-- The whole panel is the page in Web/. WebView2 is a child window, so nothing WPF can draw over it;
          the message below only shows if WebView2 fails to start. -->
-    <Grid>
+    <Grid x:Name="Root">
         <TextBlock x:Name="Fallback" Visibility="Collapsed" Margin="32" TextWrapping="Wrap" VerticalAlignment="Center"
                    TextAlignment="Center" Foreground="#F4F7FC" FontFamily="Segoe UI" FontSize="13" />
         <wv2:WebView2 x:Name="Web" />
