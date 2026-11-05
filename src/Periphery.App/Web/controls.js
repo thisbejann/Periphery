@@ -47,6 +47,13 @@ const RENDER = {
   bands: {
     line: c => `<div class="bands ${c.enabled ? '' : 'off'}">${c.bands.map((b, i) => `<label><b data-show="${c.key}${i}" data-unit="">${b.value}</b><input type="range" data-set="${c.key}" data-band="${i}" min="${c.min}" max="${c.max}" value="${b.value}" ${c.enabled ? '' : 'disabled'} aria-label="${esc(b.label)} band">${esc(b.label)}</label>`).join('')}</div>`,
   },
+  stages: {
+    line: c => `<div class="stages">${c.stages.map((dpi, i) => `<label><input type="radio" name="${c.key}" data-set="${c.key}" data-value="${val({ active: i })}" ${i === c.active ? 'checked' : ''} aria-label="Make stage ${i + 1} active">`
+      + `Stage ${i + 1}<span>${i === c.active ? 'active' : ''}</span><input class="num" type="number" data-set="${c.key}" data-stage="${i}" value="${dpi}" ${c.editable ? '' : 'disabled'} aria-label="DPI for stage ${i + 1}"> DPI</label>`).join('')}</div>`,
+  },
+  info: {
+    card: c => card(c.anchor, esc(c.label), `<b>${c.swatch ? `<i class="sk" style="background:${esc(c.swatch)}"></i>` : ''}${esc(c.value)}</b>`, { attrs: c.source ? `title="${esc(c.source)}"` : '' }),
+  },
   battery: { card: c => batteryCard(c.anchor, esc(c.label), c.value, c.note) },
   away: { card: c => awayCard(c.anchor, esc(c.label), c.value, c.hint) },
 };

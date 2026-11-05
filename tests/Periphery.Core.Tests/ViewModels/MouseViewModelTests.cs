@@ -41,7 +41,7 @@ public sealed class MouseViewModelTests : IDisposable
 
     void Wait(int ms) => _time.Advance(TimeSpan.FromMilliseconds(ms));
 
-    void SetStageDpi(int index, int dpi) => _vm.Set("stageDpi", Json(new { index, dpi }));
+    void SetStageDpi(int index, int dpi) => _vm.Set("stages", Json(new { index, dpi }));
 
     static int? Dpi(RawDpi raw) => CompxDpi.Decode(FakeMouse.TestSensor, raw)?.X;
 
