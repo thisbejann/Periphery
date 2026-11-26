@@ -4,3 +4,4 @@ obj/
 *.user
 artifacts/
 __pycache__/
+.claude/worktrees/
