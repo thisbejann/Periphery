@@ -20,7 +20,8 @@ sealed class TrayMenuRenderer : Forms.ToolStripRenderer
         menu.Renderer = new TrayMenuRenderer();
         menu.BackColor = Panel;
         menu.ForeColor = Text;
-        menu.Padding = new Forms.Padding(4);
+        // Per open, so it follows DeviceDpi like the item text does.
+        menu.Opening += (_, _) => menu.Padding = new Forms.Padding(menu.LogicalToDeviceUnits(4));
         menu.HandleCreated += (_, _) => UseRoundCorners(menu.Handle);
     }
 
@@ -33,10 +34,12 @@ sealed class TrayMenuRenderer : Forms.ToolStripRenderer
     protected override void OnRenderMenuItemBackground(Forms.ToolStripItemRenderEventArgs e)
     {
         if (!e.Item.Selected || !e.Item.Enabled) return;
-        var r = new Rectangle(2, 0, e.Item.Width - 4, e.Item.Height);
+        var strip = e.ToolStrip!;
+        int inset = strip.LogicalToDeviceUnits(2), radius = strip.LogicalToDeviceUnits(8);
+        var r = new Rectangle(inset, 0, e.Item.Width - 2 * inset, e.Item.Height);
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
         using var fill = new SolidBrush(Hover);
-        e.Graphics.FillRoundedRectangle(fill, r, new Size(8, 8));
+        e.Graphics.FillRoundedRectangle(fill, r, new Size(radius, radius));
     }
 
     protected override void OnRenderItemText(Forms.ToolStripItemTextRenderEventArgs e)
@@ -60,9 +63,9 @@ sealed class TrayMenuRenderer : Forms.ToolStripRenderer
 
     protected override void OnRenderSeparator(Forms.ToolStripSeparatorRenderEventArgs e)
     {
-        int y = e.Item.Height / 2;
+        int y = e.Item.Height / 2, inset = e.ToolStrip!.LogicalToDeviceUnits(8);
         using var pen = new Pen(Stroke);
-        e.Graphics.DrawLine(pen, 8, y, e.Item.Width - 8, y);
+        e.Graphics.DrawLine(pen, inset, y, e.Item.Width - inset, y);
     }
 
     /// <summary>Rounds the popup like Windows 11's own menus and the flyout.</summary>
