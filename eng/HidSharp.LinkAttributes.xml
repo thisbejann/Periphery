@@ -1,0 +1,16 @@
+<linker>
+  <!-- HidSharp's Linux uname() reads Mono's Utsname through reflection. Periphery
+       only runs on Windows, so that path never executes. Suppressing this one
+       warning keeps every other trim warning, HidSharp's included, an error. -->
+  <assembly fullname="HidSharp">
+    <type fullname="HidSharp.Platform.Linux.NativeMethods">
+      <method name="uname">
+        <attribute fullname="System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessageAttribute">
+          <argument>Trimming</argument>
+          <argument>IL2075</argument>
+          <property name="Justification">Linux-only reflection on Mono.Unix; never runs on Windows.</property>
+        </attribute>
+      </method>
+    </type>
+  </assembly>
+</linker>

@@ -26,3 +26,6 @@ jobs:
       - run: dotnet build .claude/skills/verify-periphery/scripts/mouse-state -c Release
 
       - run: dotnet test Periphery.sln -c Release --no-build
+
+      # Nothing ships trimmed yet. This keeps the trimmer's warnings-as-errors build passing (#38).
+      - run: dotnet publish src/Periphery.Diag -c Release -r win-x64 --self-contained -p:PublishTrimmed=true -o artifacts/diag-trimmed
