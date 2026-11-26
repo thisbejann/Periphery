@@ -17,7 +17,7 @@
 | Rule | Enforced by |
 | --- | --- |
 | No PRs from `proto/*` or `prototype/*` branches | `.claude/hooks/block-prototype-pr.mjs` (PreToolUse hook on `gh pr create`) |
-| Shipping work never lands on `main` | `.claude/hooks/block-main-edits.mjs` (PreToolUse hook on Edit/Write: tracked files and `src/`, `tests/`, `tools/`, `.claude/`) |
+| Shipping work never lands on `main` | `.claude/hooks/block-main-edits.mjs` (PreToolUse hook: Edit/Write to tracked files and `src/`, `tests/`, `tools/`, `.claude/`; `git commit` from the shell) |
 | One worktree per ticket, two tickets at most | `/ticket` pre-flight (`.claude/skills/ticket`) |
 | PRs are watched until checks are green | This file and `/ticket` |
 | Prototypes go on `prototype/<name>` branches | This file only (judgment call) |

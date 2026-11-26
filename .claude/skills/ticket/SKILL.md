@@ -29,7 +29,7 @@ Done when: the issue is open, unblocked, and at most one other ticket is in flig
 Pick the first that applies:
 
 1. A worktree already holds a `*/<n>-*` branch: `EnterWorktree` with its `path`, or work there if this session already is.
-2. This session runs in a linked worktree (a T3 worktree thread) with no commits ahead of `origin/main`: stay, `git reset --hard origin/main`, and `git branch -m` to the name below.
+2. This session runs in a linked worktree (a T3 worktree thread) with an empty `git status --porcelain` and no commits ahead of `origin/main`: stay, `git reset --hard origin/main`, and `git branch -m` to the name below.
 3. Otherwise: `EnterWorktree` with name `ticket-<n>`, then `git branch -m` to the name below.
 
 The branch is `fix/<n>-<slug>` for a bug, `feat/<n>-<slug>` otherwise.
