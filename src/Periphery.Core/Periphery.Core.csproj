@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="atk_mice.json" LogicalName="Periphery.Core.atk_mice.json" />
+    <EmbeddedResource Include="akko_models.json" LogicalName="Periphery.Core.akko_models.json" />
   </ItemGroup>
 
 </Project>

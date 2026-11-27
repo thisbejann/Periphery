@@ -1,0 +1,105 @@
+using HidSharp;
+
+namespace Periphery.Core.Keyboard;
+
+/// <summary>
+/// Read-only access to a ry5088 keyboard through its Rongyuan 8K dongle (38EE:0000, interface MI_02).
+/// The only bytes it sends are F7, F6 0A, FC and <see cref="Ry5088Protocol.Frame"/> of a read.
+/// </summary>
+public sealed class Ry5088Dongle : IDisposable
+{
+    const int VendorId = 0x38EE, ProductId = 0x0000;
+    const uint VendorUsage = 0xFFFF_0002;
+    const int FeatureLength = Ry5088Protocol.FrameLength + 1;
+
+    const byte Status = 0xF7, Address = 0xF6, AddressKeyboard = 0x0A, Fetch = 0xFC;
+    const int Polls = 5, PollIntervalMs = 100, Attempts = 3;
+
+    readonly HidStream _stream;
+    readonly Lock _gate = new();
+
+    Ry5088Dongle(HidStream stream) => _stream = stream;
+
+    public static Ry5088Dongle? TryOpen()
+    {
+        foreach (var device in DeviceList.Local.GetHidDevices(VendorId, ProductId))
+        {
+            if (!IsRelayInterface(device)) continue;
+            try
+            {
+                if (device.TryOpen(out HidStream stream)) return new Ry5088Dongle(stream);
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"Open failed for {device.DevicePath}: {ex.Message}");
+            }
+        }
+        return null;
+    }
+
+    static bool IsRelayInterface(HidDevice device)
+    {
+        try
+        {
+            return device.GetMaxFeatureReportLength() == FeatureLength
+                && device.GetReportDescriptor().DeviceItems.Any(item => item.Usages.GetAllValues().Contains(VendorUsage));
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public Ry5088DongleStatus ReadStatus()
+    {
+        lock (_gate) return Ry5088Protocol.ParseStatus(Exchange([Status]));
+    }
+
+    /// <summary>Relays the read <paramref name="cmd"/> to the keyboard and returns its 64-byte reply.</summary>
+    public byte[] Query(byte cmd)
+    {
+        var frame = Ry5088Protocol.Frame(cmd);
+        lock (_gate)
+        {
+            for (int attempt = 0; attempt < Attempts; attempt++)
+            {
+                if (!PollStatus(s => s.CanSend)) continue;
+                Send([Address, AddressKeyboard]);
+                Send(frame);
+                if (!PollStatus(s => s.ReplyReady)) continue;
+                var reply = Exchange([Fetch]);
+                if (Ry5088Protocol.Echoes(reply, cmd)) return reply;
+            }
+        }
+        throw new TimeoutException($"No reply to 0x{cmd:X2} from the ry5088 dongle");
+    }
+
+    bool PollStatus(Func<Ry5088DongleStatus, bool> ready)
+    {
+        for (int i = 0; i < Polls; i++)
+        {
+            if (ready(Ry5088Protocol.ParseStatus(Exchange([Status])))) return true;
+            Thread.Sleep(PollIntervalMs);
+        }
+        return false;
+    }
+
+    byte[] Exchange(ReadOnlySpan<byte> payload)
+    {
+        Send(payload);
+        var buffer = new byte[FeatureLength];
+        _stream.GetFeature(buffer);
+        return buffer[1..];
+    }
+
+    /// <summary>Sets feature report 0 and gives the dongle the 10 ms Akko Cloud waits before reading.</summary>
+    void Send(ReadOnlySpan<byte> payload)
+    {
+        var buffer = new byte[FeatureLength];
+        payload.CopyTo(buffer.AsSpan(1));
+        _stream.SetFeature(buffer);
+        Thread.Sleep(10);
+    }
+
+    public void Dispose() => _stream.Dispose();
+}
