@@ -1,0 +1,3026 @@
+{
+ "2114": {
+  "name": "ry5088_kg906_agk87_dm_hall_8k",
+  "displayName": "AGK87",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2116": {
+  "name": "ry5088_mk636_dm_8k_hall",
+  "displayName": "TITAN68HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2220": {
+  "name": "ry5088_mk658_dm_8k_hall",
+  "displayName": "TITAN60",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2227": {
+  "name": "ry5088_x78rt001_mag75_8k_dm",
+  "displayName": "VK MAG75 Pro",
+  "vid": 14154,
+  "pid": 41494
+ },
+ "2234": {
+  "name": "ry5088_x78rt004_mag75_8k_dm",
+  "displayName": "VK MAG75 Lite",
+  "vid": 14154,
+  "pid": 41491
+ },
+ "2246": {
+  "name": "ry5088_x78rt001_mag75_8k_dm",
+  "displayName": "VK MAG 75",
+  "vid": 14154,
+  "pid": 41494
+ },
+ "2255": {
+  "name": "ry5088_sg9005_rt004_dm_hall_8k",
+  "displayName": "AK680 MAX",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2268": {
+  "name": "ry5088_sg9023_dm_8k_rt002",
+  "displayName": "X65HE",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2270": {
+  "name": "ry5088_x68rt004_8k_dm",
+  "displayName": "X68HE",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2278": {
+  "name": "ry5088_xs_kf068_dm_8k",
+  "displayName": "KF068",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2281": {
+  "name": "ry5088_agk75u2_soc_8k_002",
+  "displayName": "AGK75 U2",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2301": {
+  "name": "ry5088_k80_dm_8k_002",
+  "displayName": "K68",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2308": {
+  "name": "ry5088_sg9006_8k_002",
+  "displayName": "X65PRO",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2310": {
+  "name": "ry5088_sg_sg8948_1m_8k_v300",
+  "displayName": "ZENITH PRO",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2320": {
+  "name": "ry5088_x118mag68_dm_8k_002",
+  "displayName": "VK MAG68",
+  "vid": 14154,
+  "pid": 41509
+ },
+ "2326": {
+  "name": "ry5088_k65rt002_dm_hall_8k",
+  "displayName": "Beat65-keyboard",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2328": {
+  "name": "ry5088_agk75pro_soc_8k",
+  "displayName": "AGK75 PRO",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2330": {
+  "name": "ry5088_wj_kg906_agk87_dm_hall_8k",
+  "displayName": "AGK87",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2334": {
+  "name": "ry5088_tk75_1m_8k_hall",
+  "displayName": "TK75-HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2335": {
+  "name": "ry5088_sg_sg9015_1m_8k",
+  "displayName": "M82HE",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2336": {
+  "name": "ry5088_sg9005_8k_8k_002",
+  "displayName": "AK680 MAX",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2338": {
+  "name": "ry5088_xs_2338",
+  "displayName": "KF068",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2342": {
+  "name": "ry5088_hc_ff101_machine",
+  "displayName": "FF101",
+  "vid": 12625,
+  "pid": 20531
+ },
+ "2343": {
+  "name": "ry5088_sg9005_8k_1k_002",
+  "displayName": "AK680 MAX",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2344": {
+  "name": "ry5088_kc68rt_dm",
+  "displayName": "KC68",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2348": {
+  "name": "ry5088_battle68pro_dm_8k_hall_002",
+  "displayName": "ZAP68",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2356": {
+  "name": "ry5088_sg_sg9015_3m_8k",
+  "displayName": "X82PRO HE",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2368": {
+  "name": "ry5088_mk666_soc_8k_002",
+  "displayName": "X60HE",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2370": {
+  "name": "ry5088_x68_8k_002",
+  "displayName": "X68PRO HE",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2371": {
+  "name": "ry5088_sg9005_ns68_002_8k_1k_nolight",
+  "displayName": "AK680 MAX",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2376": {
+  "name": "ry5088_fq_x83_soc_8k_002",
+  "displayName": "HE65 Mag",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2384": {
+  "name": "ry5088_osd_mk231_uk_1m_8k_argb_kb_v300",
+  "displayName": "KY-MK231",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2386": {
+  "name": "ry5088_fq_x107_1m_8k",
+  "displayName": "X107",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2398": {
+  "name": "ry5088_fq_x78_3m_8k_8k",
+  "displayName": "MAG75 Max",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2410": {
+  "name": "ry5088_fq_vk99_3m_8k",
+  "displayName": "VK99",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2425": {
+  "name": "ry5088_agk75pro_soc_8k_002",
+  "displayName": "AGK75 PRO",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2426": {
+  "name": "ry5088_zap68_8k_1k_hall",
+  "displayName": "ZAP68",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2436": {
+  "name": "ry5088_beat65_8k_1k_002",
+  "displayName": "Beat65-keyboard",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2445": {
+  "name": "ry5088_mk825_jp_8k_1k",
+  "displayName": "RT75 PRO",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2446": {
+  "name": "ry5088_hc68_8k_dm_002",
+  "displayName": "Chronos 68",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2447": {
+  "name": "ry5088_k2413a_soc_hall_8k_8k",
+  "displayName": "NX68pro",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2450": {
+  "name": "ry5088_gk75_dm_8k_002",
+  "displayName": "GK75",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2453": {
+  "name": "ry5088_mod007v5he_soc_8k_8k",
+  "displayName": "MOD007 V5 HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2454": {
+  "name": "ry5088_nj81cp_8k_8k",
+  "displayName": "NJ81-CP",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2465": {
+  "name": "ry5088_x82he68_dm_8k",
+  "displayName": "HE68 Mag",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2472": {
+  "name": "ry5088_x682_8k_dm",
+  "displayName": "X68HE",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2485": {
+  "name": "ry5088_yx_k80_x68_dm_8k_hall_002",
+  "displayName": "X68",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2494": {
+  "name": "ry5088_cherrymx82_8k_8k",
+  "displayName": "MX8.2",
+  "vid": 1130,
+  "pid": 301
+ },
+ "2496": {
+  "name": "ry5088_fx_x78_dm_8k_002",
+  "displayName": "Mechlands M75",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2499": {
+  "name": "ry5088_kf109_defender68_1m_8k",
+  "displayName": "DEFENDER 68",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2500": {
+  "name": "ry5088_k2414_8k_1k_machine",
+  "displayName": "AR87G",
+  "vid": 12625,
+  "pid": 20531
+ },
+ "2501": {
+  "name": "ry5088_tk75_8k_dm_hall",
+  "displayName": "TK75-HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2507": {
+  "name": "ry5088_gk75_dm_8k_002_nolight",
+  "displayName": "GK75",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2510": {
+  "name": "ry5088_zap68ultra_8k_8k_hall",
+  "displayName": "ZAP68Ultra",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2515": {
+  "name": "ry5088_nj68procp_8k_8k_002",
+  "displayName": "NJ68 PRO-CP",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2518": {
+  "name": "ry5088_womiersk75he_8k_8k",
+  "displayName": "SK75 TMR",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2520": {
+  "name": "ry5088_x87a_he75mag_8k_8k_002",
+  "displayName": "HE75 Mag",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2527": {
+  "name": "ry5088_zap87_8k_1k_002",
+  "displayName": "ZAP87",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2535": {
+  "name": "ry5088_beat652_8k_dm_002",
+  "displayName": "Beat65-keyboard",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2546": {
+  "name": "ry5088_k80a_dm_8k_002",
+  "displayName": "K-68M",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2550": {
+  "name": "ry5088_mmdkm60c_dm_8k_002",
+  "displayName": "Epomaker M65",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2552": {
+  "name": "ry5088_sg_sg8948g_1m_8k",
+  "displayName": "K85",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2554": {
+  "name": "ry5088_zap68ultra_8k_dm",
+  "displayName": "ZAP68Ultra",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2555": {
+  "name": "ry5088_yzi_mk825_8k_1k",
+  "displayName": "B75pro",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2560": {
+  "name": "ry5088_fq_ns68_3m_8k_8k_rt002",
+  "displayName": "NB68",
+  "vid": 14154,
+  "pid": 41512
+ },
+ "2563": {
+  "name": "ry5088_rts1v2_dm_hall_8k",
+  "displayName": "RTS1 V2",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2572": {
+  "name": "ry5088_yx_k80_ns68_1m_8k_rt002",
+  "displayName": "NS68",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2574": {
+  "name": "ry5088_x110b_deep80_8k_1k",
+  "displayName": "DEEP80",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2576": {
+  "name": "ry5088_nj98cp_8k_8k_002",
+  "displayName": "NJ98-CP",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2578": {
+  "name": "ry5088_x111_8k_1k",
+  "displayName": "DEEP68",
+  "vid": 12625,
+  "pid": 20517
+ },
+ "2581": {
+  "name": "ry5088_mjk_mineral02_8k_8k",
+  "displayName": "Mineral02",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2585": {
+  "name": "ry5088_akko_mjk_m3v5_8k_8k",
+  "displayName": "M3 V5",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2586": {
+  "name": "ry5088_kiiboom68c_dm_8k",
+  "displayName": "KIIBOOM-68C",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2589": {
+  "name": "ry5088_zdm_xm_beat68_1m_8k",
+  "displayName": "Beat68-keyboard",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2590": {
+  "name": "ry5088_zdm_xm_beat68_3m_8k_1k",
+  "displayName": "Beat68-keyboard",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2592": {
+  "name": "ry5088_shengkuan_sg9028_3m_hall_8k_8k_001",
+  "displayName": "ALUX68 PRO",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2593": {
+  "name": "ry5088_shengkuan_sg9028nolight_3m_8k_1k",
+  "displayName": "ALUX68 PRO",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2594": {
+  "name": "ry5088_zdm_zyl_free_wolf_f68_3m_8k_1k",
+  "displayName": "F68 PRO",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2599": {
+  "name": "ry5088_shengkuan_sg9028variant_3m_8k_1k",
+  "displayName": "ALUX68 PRO",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2600": {
+  "name": "ry5088_akko_fun60_1m_8k",
+  "displayName": "FUN60 PRO",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2601": {
+  "name": "ry5088_akko_mjk_m2v5_8k_8k",
+  "displayName": "M2 V5",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2605": {
+  "name": "ry5088_ak680mcc_8k_8k",
+  "displayName": "AK680MC",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2608": {
+  "name": "ry5088_ak680mce_8k_dm",
+  "displayName": "AK680MC",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2609": {
+  "name": "ry5088_ak680mcd_8k_1k",
+  "displayName": "AK680MC",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2611": {
+  "name": "ry5088_mk610_8k_dm",
+  "displayName": "Gaming Keyboard",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2618": {
+  "name": "ry5088_gk06_8k_1k",
+  "displayName": "GK06-61",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2619": {
+  "name": "ry5088_mjk_gem02_8k_8k",
+  "displayName": "Gem02",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2621": {
+  "name": "ry5088_sg9040_dm_8k_002",
+  "displayName": "ALUX60",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2622": {
+  "name": "ry5088_sg9040_dm_8k_002_nolight",
+  "displayName": "ALUX60",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2624": {
+  "name": "ry5088_yc100_8k_1k",
+  "displayName": "YC100",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2626": {
+  "name": "ry5088_cherry_k5_tmr_8k_dm",
+  "displayName": "K5",
+  "vid": 1130,
+  "pid": 321
+ },
+ "2628": {
+  "name": "ry5088_mk606_68k_dm_8k_uk",
+  "displayName": "GKX68",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2629": {
+  "name": "ry5088_wm_agk75_pro_a_3m_8k_1k",
+  "displayName": "AGK75 PRO",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2633": {
+  "name": "ry5088_beat75_8k_1k",
+  "displayName": "Beat75",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2634": {
+  "name": "ry5088_zdm_zyl_free_wolf_f68_1m_1k",
+  "displayName": "F68",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2637": {
+  "name": "ry5088_smart875he_8k_8k",
+  "displayName": "SMART 875",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2638": {
+  "name": "ry5088_k80ns68_8k_1k_002",
+  "displayName": "NS68",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2642": {
+  "name": "ry5088_mydj_agk75_u2a_3m_pan1080_1k",
+  "displayName": "AGK75 U2",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2648": {
+  "name": "ry5088_mgk_fun75_8k_dm",
+  "displayName": "FUN75",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2650": {
+  "name": "ry5088_sg9041_soc_8k_1k",
+  "displayName": "X68Ultra",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2651": {
+  "name": "ry5088_agk75prob_8k_1k_002",
+  "displayName": "AGK75 PRO",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2652": {
+  "name": "ry5088_fq_x110a_3m_8k_8k",
+  "displayName": "DEEP80",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2653": {
+  "name": "ry5088_fq_x110c_1m_8k",
+  "displayName": "DEEP80",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2660": {
+  "name": "ry5088_sg9035_8k_1k_soc",
+  "displayName": "X87Ultra",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2664": {
+  "name": "ry5088_k268_dm_8k",
+  "displayName": "K268",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2669": {
+  "name": "ry5088_k242_8k_8k",
+  "displayName": "GP75HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2671": {
+  "name": "ry5088_zdm_xm_beat68elite_8k_1k",
+  "displayName": "Beat68-keyboard",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2674": {
+  "name": "ry5088_gk61_dm_8k",
+  "displayName": "GK61",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2677": {
+  "name": "ry5088_nbd_mk902_3m_8k_1k",
+  "displayName": "Gaming Keyboard",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2680": {
+  "name": "ry5088_zdm_xm_beat68_3m_8k_8k",
+  "displayName": "Beat68-keyboard",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2681": {
+  "name": "ry5088_jz_gk68_dm_8k",
+  "displayName": "GK68",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2683": {
+  "name": "ry5088_mod007sv3he_dm_8k",
+  "displayName": "MOD007S V3-HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2690": {
+  "name": "ry5088_osd_dk82_3m_8k_8k",
+  "displayName": "DK82 HE",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2699": {
+  "name": "ry5088_k2402_dm_8k",
+  "displayName": "Blend HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2703": {
+  "name": "ry5088_k258_8k_8k",
+  "displayName": "MK870 HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2704": {
+  "name": "ry5088_mod007sv3he_uk_8k_dm",
+  "displayName": "MOD007S V3-HE UK",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2708": {
+  "name": "ry5088_k239_8k_dm_uk",
+  "displayName": "K239 UK",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2709": {
+  "name": "ry5088_hf_kf810_3m_8k_1k",
+  "displayName": "LK75",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2710": {
+  "name": "ry5088_x111a_3m_8k_8k",
+  "displayName": "DEEP68",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2711": {
+  "name": "ry5088_x111c_1m_8k",
+  "displayName": "DEEP68",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2712": {
+  "name": "ry5088_nbd_mk25022b_3m_8k_1k",
+  "displayName": "MK25022",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2723": {
+  "name": "ry5088_mopao_k67_1m_8k",
+  "displayName": "K67",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2727": {
+  "name": "ry5088_hc_gv10m_3m_8k",
+  "displayName": "GV10M-8K",
+  "vid": 12625,
+  "pid": 20531
+ },
+ "2731": {
+  "name": "ry5088_zmd_k982d_3m_1k",
+  "displayName": "K982D",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2737": {
+  "name": "ry5088_mk25031_dm_8k",
+  "displayName": "Lomz 75S",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2740": {
+  "name": "ry5088_nbd_mk25020_3m_8k_1k",
+  "displayName": "MK25020",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2743": {
+  "name": "ry5088_k0026_8k_1k",
+  "displayName": "RAY68",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2745": {
+  "name": "ry5088_zhiwan_h10_1m_8k_hitbox",
+  "displayName": "EasySMX H10",
+  "vid": 12625,
+  "pid": 20552
+ },
+ "2746": {
+  "name": "ry5088_sg9038_8k_8k",
+  "displayName": "NS67 PRO",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2749": {
+  "name": "ry5088_k239_8k_dm",
+  "displayName": "K239 US",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2752": {
+  "name": "ry5088_osd_dk82_uk_3m_8k_8k",
+  "displayName": "Nyf HE 82K",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2755": {
+  "name": "ry5088_sg9041_dm_8k",
+  "displayName": "X68MAX",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2756": {
+  "name": "ry5088_sg8995_3m_8k_1k",
+  "displayName": "SWIFT X85",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2757": {
+  "name": "ry5088_fq_x82vk_nb68max_3m_8k_8k",
+  "displayName": "NB68 Max",
+  "vid": 14154,
+  "pid": 41526
+ },
+ "2761": {
+  "name": "ry5088_hf_kf109_3m_8k_1k",
+  "displayName": "HE68 Llte",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2762": {
+  "name": "ry5088_hf_kf109_1m_8k",
+  "displayName": "HE68 Llte",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2763": {
+  "name": "ry5088_gzs_mk129us_1m_8k",
+  "displayName": "Kanabo K6",
+  "vid": 13082,
+  "pid": 12304
+ },
+ "2764": {
+  "name": "ry5088_dyh_cz61_dm_8k",
+  "displayName": "H60Pro",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2766": {
+  "name": "ry5088_sg9000_3m_8k_1k",
+  "displayName": "MK-23",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2769": {
+  "name": "ry5088_zdm_zyl_x85ultra_8k_1k_3m",
+  "displayName": "X85Ultra",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2770": {
+  "name": "ry5088_zdm_beat75v2_8k_8k_3m",
+  "displayName": "Beat75",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2772": {
+  "name": "ry5088_sg8992_3m_8k_1k",
+  "displayName": "SG8992",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2773": {
+  "name": "ry5088_xz_wooting60he_1m_8k",
+  "displayName": "GT60",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2775": {
+  "name": "ry5088_nbd_mk25023_3m_8k_1k",
+  "displayName": "Gaming Keyboard",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2776": {
+  "name": "ry5088_sg8905_3m_8k_1k",
+  "displayName": "SG8905",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2780": {
+  "name": "ry5088_sg8948j_dm_8k_002",
+  "displayName": "N-J100",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2781": {
+  "name": "ry5088_jc_gk6980gw_8k_8k",
+  "displayName": "Neon75",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2782": {
+  "name": "ry5088_akko_tac75he_8k_dm",
+  "displayName": "TAC75 HE",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2785": {
+  "name": "ry5088_akko_fun60_3m_8k_1k",
+  "displayName": "FUN60 PRO",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2788": {
+  "name": "ry5088_xgh_alice69_3m_8k",
+  "displayName": "DS KEY",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2789": {
+  "name": "ry5088_nbd_mk25022jp_3m_8k_1k_1k",
+  "displayName": "CAPTAIN87",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2791": {
+  "name": "ry5088_k2404_uk_3m_8k_8k",
+  "displayName": "GEO65HE",
+  "vid": 14234,
+  "pid": 6147
+ },
+ "2792": {
+  "name": "ry5088_sg_sg9009_3m_8k_1k",
+  "displayName": "X96HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2793": {
+  "name": "ry5088_sg8967_8k_1k",
+  "displayName": "R86PROHE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2795": {
+  "name": "ry5088_zdm_k980_8k_1k",
+  "displayName": "K980",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2796": {
+  "name": "ry5088_sg9023b_dm_8k_002",
+  "displayName": "RK-X44-67",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2797": {
+  "name": "ry5088_zdm_beat75v2_8k_dm",
+  "displayName": "Beat75",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2798": {
+  "name": "ry5088_zdm_r82_8k_1k",
+  "displayName": "R82PROHE",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2799": {
+  "name": "ry5088_qxz_seek82_8k_1k",
+  "displayName": "SEEK75",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2800": {
+  "name": "ry5088_k2505_8k_8k",
+  "displayName": "HTK3880UA",
+  "vid": 14234,
+  "pid": 6147
+ },
+ "2801": {
+  "name": "ry5088_gv8m_8k_machine",
+  "displayName": "GV8M-8K",
+  "vid": 12625,
+  "pid": 20531
+ },
+ "2802": {
+  "name": "ry5088_kf304_dm_8k",
+  "displayName": "SUPER75",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2806": {
+  "name": "ry5088_k2405_uk_3m_8k_8k",
+  "displayName": "K2405",
+  "vid": 14234,
+  "pid": 6147
+ },
+ "2807": {
+  "name": "ry5088_akko5075b_3m_8k_1k_1049es",
+  "displayName": "5075 V3 HE",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2808": {
+  "name": "ry5088_hf_kf810_ry1049es_8k_1k",
+  "displayName": "NS75",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2810": {
+  "name": "ry5088_sg9038_8k_dm",
+  "displayName": "NS67",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2811": {
+  "name": "ry5088_akko_fun68_8k_8k_3m",
+  "displayName": "FUN68",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2816": {
+  "name": "ry5088_nbd_mk25033_stom68_1m_8k",
+  "displayName": "Storm68",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2819": {
+  "name": "ry5088_akko_m1v5_3m_8k_8k",
+  "displayName": "M1 V5 HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2820": {
+  "name": "ry5088_mk806b_8k_machine",
+  "displayName": "Gaming Keyboard",
+  "vid": 12625,
+  "pid": 20531
+ },
+ "2828": {
+  "name": "ry5088_mk25032_8k_dm",
+  "displayName": "Lomz 75S",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2829": {
+  "name": "ry5088_akko_5087b_3m_8k_1k",
+  "displayName": "5087 V3 HE",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2831": {
+  "name": "ry5088_fq_vk99_8k_8k",
+  "displayName": "VK99 Gaming",
+  "vid": 14154,
+  "pid": 41497
+ },
+ "2832": {
+  "name": "ry5088_shine60_8k_1k",
+  "displayName": "Shine60",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2833": {
+  "name": "ry5088_sg9041_3m_8k_1k",
+  "displayName": "X68Ultra",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2834": {
+  "name": "ry5088_nbd_mk825_1m_8k",
+  "displayName": "Gaming Keyboard",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2835": {
+  "name": "ry5088_sg9004_8k_1k",
+  "displayName": "EK368RT",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2836": {
+  "name": "ry5088_shine60_dm_8k",
+  "displayName": "Shine60",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2839": {
+  "name": "ry5088_akko_mod007_v5_3m_8k_8k",
+  "displayName": "MOD007 V5 HE",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2844": {
+  "name": "ry5088_zdm_r82_dm",
+  "displayName": "R82HE",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2845": {
+  "name": "ry5088_akko_m2v5_3m_8k_8k",
+  "displayName": "M2 V5 HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2848": {
+  "name": "ry5088_nbd_mk826_1m_8k",
+  "displayName": "Gaming Keyboard",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2852": {
+  "name": "ry5088_sg9035_3m_8k_1k",
+  "displayName": "X87Ultra",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2853": {
+  "name": "ry5088_k2505he_ua_1m_8k",
+  "displayName": "HTK1880UA",
+  "vid": 14234,
+  "pid": 6147
+ },
+ "2856": {
+  "name": "ry5088_k2505he_ua_1m_8k",
+  "displayName": "HTK1880",
+  "vid": 14234,
+  "pid": 6147
+ },
+ "2857": {
+  "name": "ry5088_k2505_8k_8k",
+  "displayName": "HTK3880",
+  "vid": 14234,
+  "pid": 6147
+ },
+ "2858": {
+  "name": "ry5088_k2505hee_8k_uk",
+  "displayName": "HTK3880EU",
+  "vid": 14234,
+  "pid": 6147
+ },
+ "2859": {
+  "name": "ry5088_jc_gk8640w_8k_8k",
+  "displayName": "Neon75",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2865": {
+  "name": "ry5088_zmd_k982d_3m_8k_1k",
+  "displayName": "RT75PRO",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2866": {
+  "name": "ry5088_yh_h60_1m_8k",
+  "displayName": "H60",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2870": {
+  "name": "ry5088_epomaker65_dm_8k",
+  "displayName": "Epomaker 65",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2871": {
+  "name": "ry5088_mod007sv3he_8k_soc",
+  "displayName": "MOD007B V3-HE(US)",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2872": {
+  "name": "ry5088_mod007sv3he_uk_8k_soc",
+  "displayName": "MOD007B V3-HE ISO",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2874": {
+  "name": "ry5088_akko_m3v5_3m_8k_8k",
+  "displayName": "M3 V5 HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2875": {
+  "name": "ry5088_dyh_cz61_dm_8k_uk",
+  "displayName": "H60Pro",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2876": {
+  "name": "ry5088_k2506he_c_3m_8k_8k",
+  "displayName": "HTK3860UA",
+  "vid": 14234,
+  "pid": 6147
+ },
+ "2879": {
+  "name": "ry5088_hf_kf068_1m_8k",
+  "displayName": "SUPER68",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2881": {
+  "name": "ry5088_k0039_8k_1k",
+  "displayName": "K0039",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2883": {
+  "name": "ry5088_hf_kf109_1m_8k",
+  "displayName": "HE68 Llte",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2884": {
+  "name": "ry5088_qxz_seek82_8k_dm",
+  "displayName": "SEEK75",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2885": {
+  "name": "ry5088_mjk_mineral02_8k_8k",
+  "displayName": "Mineral02",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2886": {
+  "name": "ry5088_wa_mmdkm29c_1m_8k_ry1049e",
+  "displayName": "Cybrix29",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2887": {
+  "name": "ry5088_nbd_mk25023a_3m_8k_1k",
+  "displayName": "Gaming Keyboard",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2892": {
+  "name": "ry5088_x87a_dy_8k_8k_002",
+  "displayName": "Gaming Keyboard",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2893": {
+  "name": "ry5088_sy857_3m_8k_1k",
+  "displayName": "KM9",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2897": {
+  "name": "ry5088_hf_kf109_ak8668_1m_8k",
+  "displayName": "X68 Pro",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2899": {
+  "name": "ry5088_nbd_mk25051b_1m_8k",
+  "displayName": "Gaming Keyboard",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2901": {
+  "name": "ry5088_x68v2_8k",
+  "displayName": "X68PRO HE",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2902": {
+  "name": "ry5088_x68v2_8k_dm",
+  "displayName": "X68HE",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2903": {
+  "name": "ry5088_mjk_mineral01_8k_8k",
+  "displayName": "Mineral01",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2904": {
+  "name": "ry5088_jc_gk8640g_1m_8k",
+  "displayName": "Neon75",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2905": {
+  "name": "ry5088_jc_gk8640w_ulter_3m_8k_8k",
+  "displayName": "Neon75",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "2906": {
+  "name": "ry5088_fq_x110v2_b_deep80_1m_8k",
+  "displayName": "DEEP80 Pro",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2912": {
+  "name": "ry5088_zw_gmk82jp_1m_8k",
+  "displayName": "GMK82",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2916": {
+  "name": "ry5088_bd_jk82_3m_8k_1k",
+  "displayName": "JK82-1",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2917": {
+  "name": "ry5088_k2506he_a_ua_8k_dm",
+  "displayName": "HTK1860UA",
+  "vid": 14234,
+  "pid": 6147
+ },
+ "2918": {
+  "name": "ry5088_k2506he_b_us_8k_dm",
+  "displayName": "HTK1860",
+  "vid": 14234,
+  "pid": 6147
+ },
+ "2919": {
+  "name": "ry5088_k2506he_c_3m_8k_8k",
+  "displayName": "HTK3860",
+  "vid": 14234,
+  "pid": 6147
+ },
+ "2920": {
+  "name": "ry5088_k2506hee_uk_3m_8k_8k",
+  "displayName": "HTK3860EU",
+  "vid": 14234,
+  "pid": 6147
+ },
+ "2924": {
+  "name": "ry5088_k0026_8k_dm",
+  "displayName": "RAY68",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2928": {
+  "name": "ry5088_zdm_beat75v2_8k_dm",
+  "displayName": "B75",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2929": {
+  "name": "ry5088_nbd_mk666v2_1m_8k",
+  "displayName": "X60 HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2930": {
+  "name": "ry5088_sg_sg8948_1m_8k",
+  "displayName": "MK160B MAX",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "2935": {
+  "name": "ry5088_sg_sg9015_8k_1k",
+  "displayName": "X82PRO HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2938": {
+  "name": "ry5088_sg_sg9006_3m_8k_1k",
+  "displayName": "X65PRO",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2939": {
+  "name": "ry5088_mk825_dm_hall_8k",
+  "displayName": "MATATAKI (US)",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2942": {
+  "name": "ry5088_sg_sg9023_1m_8k",
+  "displayName": "X65",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2949": {
+  "name": "ry5088_akko_m1v5he_3m_8k_8k",
+  "displayName": "M1 V5 TMR",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2955": {
+  "name": "ry5088_fq_x111v2_deep68_1m_8k",
+  "displayName": "Deep68",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2957": {
+  "name": "ry5088_k228_8k_dm",
+  "displayName": "Radiant",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2959": {
+  "name": "ry5088_fq_x122_3m_8k_8k",
+  "displayName": "G84 HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2960": {
+  "name": "ry5088_osd_dk61he_ry1049e_1m_8k",
+  "displayName": "Nyf HE 61K",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2964": {
+  "name": "ry5088_sg_sg9009_1m_8k",
+  "displayName": "X98HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2966": {
+  "name": "ry5088_sg8992_3m_8k_8k",
+  "displayName": "SG8992",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2967": {
+  "name": "ry5088_jz_gk68_3m_8k_8k",
+  "displayName": "GK68",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2968": {
+  "name": "ry5088_sg9047_3m_8k_8k",
+  "displayName": "R85Ultra",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2969": {
+  "name": "ry5088_xz_MagexZM_1M_8K",
+  "displayName": "Mage x ZM",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2972": {
+  "name": "ry5088_sg_yfk_sg8905_3m_8k_8k",
+  "displayName": "SG8905",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2973": {
+  "name": "ry5088_fl_k2402_3m_8k_8k",
+  "displayName": "NX108",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2976": {
+  "name": "ry5088_zdm_beat75v2_lovely_8k",
+  "displayName": "Beat75",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2978": {
+  "name": "ry5088_sg_sg8948_3m_8k_1k",
+  "displayName": "K85PROHE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2980": {
+  "name": "ry5088_xg985_8k_soc",
+  "displayName": "GM870Pro",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2981": {
+  "name": "ry5088_xg985_dm_8k",
+  "displayName": "GM870Pro",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2982": {
+  "name": "ry5088_sg_sg8967_1m_8k",
+  "displayName": "R86PROHE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2986": {
+  "name": "ry5088_sg9000_1m_8k_1k",
+  "displayName": "SG9000",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2988": {
+  "name": "ry5088_fl_k245_3m_8k_8k",
+  "displayName": "X80HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "2991": {
+  "name": "ry5088_afd_fk51d2_1m_8k",
+  "displayName": "FK51D2",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2996": {
+  "name": "ry5088_nbd_mk812_1m_8k_ry1049es",
+  "displayName": "Gaming Keyboard",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2998": {
+  "name": "ry5088_nbd_mk811_1m_8k_ry1049es",
+  "displayName": "Gaming Keyboard",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "2999": {
+  "name": "ry5088_jz_gk61_3m_8k_8k",
+  "displayName": "GK61",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3002": {
+  "name": "ry5088_afd_fk51D2_3m_8k_8k",
+  "displayName": "FK51D2",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3005": {
+  "name": "ry5088_wm_agk75_u2v1_3m_8k_8k",
+  "displayName": "AGK75 U2",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3011": {
+  "name": "ry5088_zdm_zap87_3m_8k_1k",
+  "displayName": "ZAP87",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3012": {
+  "name": "ry5088_fl_k2402_3m_8k_8k",
+  "displayName": "NX108",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3017": {
+  "name": "ry5088_nbd_mk25057_1m_8k_ry1049es",
+  "displayName": "MAG 68 HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3025": {
+  "name": "ry5088_shengkuan_sg9028_3m_8k_8k_ry1049e",
+  "displayName": "ALUX68 AIR",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3026": {
+  "name": "ry5088_nbd_mk25058_us_matataki_1m_8k",
+  "displayName": "MATATAKI(US Separate)",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3032": {
+  "name": "ry5088_dyh_1m_8k_ry1049e",
+  "displayName": "H60",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3033": {
+  "name": "ry5088_dyh_uk_1m_8k_ry1049e",
+  "displayName": "H60",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3035": {
+  "name": "ry5088_zdm_zap68_v2_1m_8k",
+  "displayName": "ZAP68",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3036": {
+  "name": "ry5088_zdm_zap68_v2_3m_8k_1k",
+  "displayName": "ZAP68",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3040": {
+  "name": "ry5088_zdm_k980_8k_1k",
+  "displayName": "B98",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3043": {
+  "name": "ry5088_yx_k80_1m_8k_v400",
+  "displayName": "Phantom X68RB",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3044": {
+  "name": "ry5088_yx_x68pg_ry1049e_1m_8k",
+  "displayName": "Phantom X68PG",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3052": {
+  "name": "ry5088_akko_fun60_prob_jp_8k",
+  "displayName": "FUN60 KizunaAI SE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3054": {
+  "name": "ry5088_nbd_mk902b_3m_8k_1k",
+  "displayName": "Gaming Keyboard",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3055": {
+  "name": "ry5088_gbl_kb001_3m_8k_8k_v500h",
+  "displayName": "Fib(68)",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3063": {
+  "name": "ry5088_aifotu_1m_8k",
+  "displayName": "FK51H0-B",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3064": {
+  "name": "ry5088_mydj_agk75_u2_1m_pan1080_1K",
+  "displayName": "AGK75 U2",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "3065": {
+  "name": "ry5088_sg_3m_8k_8k_ry1049es",
+  "displayName": "NS87",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3066": {
+  "name": "ry5088_nbd_3m_8k_1k_ry1049es",
+  "displayName": "Gaming Keyboard",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3067": {
+  "name": "ry5088_nbd_1m_8k_ry1049es",
+  "displayName": "Gaming Keyboard",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3068": {
+  "name": "ry5088_sg9004_1m_8k",
+  "displayName": "LF67R1",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3069": {
+  "name": "ry5088_xg_3m_8k_1k_ry1049es",
+  "displayName": "TK35",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3070": {
+  "name": "ry5088_xg_5_1m_8k_ry1049es",
+  "displayName": "TK35",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3075": {
+  "name": "ry5088_kf304b_1m_8k",
+  "displayName": "GK75",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3076": {
+  "name": "ry5088_ty_vn66_3m_8k_1k",
+  "displayName": "Varna Atlas",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3078": {
+  "name": "ry5088_dyh_1m_8k_ry1049e",
+  "displayName": "H60HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3079": {
+  "name": "ry5088_dyh_uk_1m_8k_ry1049e",
+  "displayName": "H60HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3085": {
+  "name": "ry5088_fl_k245_3m_8k_8k_argb",
+  "displayName": "NX87PRO",
+  "vid": 12625,
+  "pid": 20531
+ },
+ "3086": {
+  "name": "ry5088_sg_1m_8k_ry1049es",
+  "displayName": "X82HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3087": {
+  "name": "ry5088_cx_1m_8k_ry1049es",
+  "displayName": "CX68-2",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3088": {
+  "name": "ry5088_frm_fk5m_1m_8k_ry1049es",
+  "displayName": "Hammerwolf",
+  "vid": 11944,
+  "pid": 8484
+ },
+ "3089": {
+  "name": "ry5088_hf_1m_8k_ry1049e",
+  "displayName": "Final 75",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3096": {
+  "name": "ry5088_zdm_b87_1m_8k",
+  "displayName": "B87",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3100": {
+  "name": "ry5088_nopita_mk825_3m_8k",
+  "displayName": "RT75 PRO",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3105": {
+  "name": "ry5088_alice_soc_8k",
+  "displayName": "Armor Alice",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3106": {
+  "name": "ry5088_saishun_ka67_3m_8k",
+  "displayName": "KA67",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3108": {
+  "name": "ry5088_mk231v2_uk_8k_dm",
+  "displayName": "TIRUS HE80",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3111": {
+  "name": "ry5088_0001_fq_x82_vk_nb68_max_3m_8k_8k",
+  "displayName": "VK NB 68 Max",
+  "vid": 14154,
+  "pid": 41526
+ },
+ "3112": {
+  "name": "ry5088_sg9061_8k_soc",
+  "displayName": "NS87",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3113": {
+  "name": "ry5088_akko_mod007_v5_he_1m_8k",
+  "displayName": "MOD007 V5 HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3114": {
+  "name": "ry5088_sgyfk_sg8905_dm_8k",
+  "displayName": "Rampage Kaisel",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3115": {
+  "name": "ry5088_jc_gk8145g_1m_8k",
+  "displayName": "IROK ND_63",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "3123": {
+  "name": "ry5088_sg9047_1m_8k",
+  "displayName": "R85HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3125": {
+  "name": "ry5088_fl_k2506_3m_8k_8k",
+  "displayName": "K2506",
+  "vid": 14234,
+  "pid": 6147
+ },
+ "3126": {
+  "name": "ry5088_fl_k2506_uk_3m_8k_8k",
+  "displayName": "K2506 UK",
+  "vid": 14234,
+  "pid": 6147
+ },
+ "3129": {
+  "name": "ry5088_akko_5075bv2he_1m",
+  "displayName": "5075 VЗ HE",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "3131": {
+  "name": "ry5088_akko_5087bv2he_1m_8k",
+  "displayName": "5087 V3 HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3137": {
+  "name": "ry5088_gk6940_3m_8k_8k",
+  "displayName": "GK6940 ultra",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3138": {
+  "name": "ry5088_chiehko_tk75v5_3m_8k_8k",
+  "displayName": "TK75",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3144": {
+  "name": "ry5088_dyh_yk84cz_uk_1m_8k",
+  "displayName": "75% HE Pro",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3145": {
+  "name": "ry5088_jc_gk6990gw_1m_8k",
+  "displayName": "6990",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3146": {
+  "name": "ry5088_mk25003_8k",
+  "displayName": "AIR68",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3151": {
+  "name": "ry5088_sg_sg8948k_dm_8k",
+  "displayName": "ASTRAL",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3155": {
+  "name": "ry5088_fl_k232_3m_8k_8k",
+  "displayName": "Q75HE",
+  "vid": 14505,
+  "pid": 0
+ },
+ "3157": {
+  "name": "ry5088_fl_k232_1m_8k",
+  "displayName": "Q75HE",
+  "vid": 14505,
+  "pid": 0
+ },
+ "3159": {
+  "name": "ry5088_lxlrm_z68a_1m_8k",
+  "displayName": "Z68A",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3162": {
+  "name": "ry5088_akko_mod68_8k_8k_3m",
+  "displayName": "MOD68",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3163": {
+  "name": "ry5088_akko_mod68_8k_1m",
+  "displayName": "MOD68",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3166": {
+  "name": "ry5088_fq_x82_gms_dm_8k",
+  "displayName": "KX69HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3167": {
+  "name": "ry5088_jk_tk75v5_8k",
+  "displayName": "TK75",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3171": {
+  "name": "ry5088_yx_k69_1m_8k",
+  "displayName": "K69",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3187": {
+  "name": "ry5088_akko_5087hejp_1m_8k",
+  "displayName": "FUN87 KizunaAI PE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3189": {
+  "name": "ry5088_xgh_alice69_3m_8k",
+  "displayName": "DS KEY",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "3193": {
+  "name": "ry5088_kcc04a_1m_8k",
+  "displayName": "KCC04A",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3194": {
+  "name": "ry5088_fq_x82vknb68max_3m_8k_8k",
+  "displayName": "VK MAG 68 Max",
+  "vid": 14154,
+  "pid": 41523
+ },
+ "3195": {
+  "name": "ry5088_nuobida_mk658glolal_8k_1m",
+  "displayName": "MK658",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3196": {
+  "name": "ry5088_ys_k87_3m_8k_8k",
+  "displayName": "K87",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3200": {
+  "name": "ry5088_akko_tac87_1m_8k",
+  "displayName": "TAC87",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3201": {
+  "name": "ry5088_nbd_mk25069_3m_8k_8k",
+  "displayName": "MK25069",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3203": {
+  "name": "ry5088_jc_gk6980gw_3m_8k_8k",
+  "displayName": "MG75",
+  "vid": 13434,
+  "pid": 41526
+ },
+ "3204": {
+  "name": "ry5088_mk9060_dm_8k",
+  "displayName": "MK9060",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3215": {
+  "name": "ry5088_nbd_ik75_1m_8k",
+  "displayName": "IK75",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3218": {
+  "name": "ry5088_sg9040b_dm_8k",
+  "displayName": "ALUX60",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3219": {
+  "name": "ry5088_kk_68rtv1_soc",
+  "displayName": "RT68",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3221": {
+  "name": "ry5088_sg_sg9045_3m_8k_1k",
+  "displayName": "X820pro",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3224": {
+  "name": "ry5088_nbd_mk25070_8k_machine",
+  "displayName": "MK25070",
+  "vid": 12625,
+  "pid": 20531
+ },
+ "3226": {
+  "name": "ry5088_kk_y75pro_3m_8k_8k",
+  "displayName": "YZ75 PRO-CZ",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3236": {
+  "name": "ry5088_hjk685_8k_dm",
+  "displayName": "XC-1",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3237": {
+  "name": "ry5088_jc_gk8640v1_3m_8k_8k",
+  "displayName": "Neon75",
+  "vid": 12625,
+  "pid": 20564
+ },
+ "3242": {
+  "name": "ry5088_dyh_cz61_dm_8k",
+  "displayName": "H60",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3243": {
+  "name": "ry5088_gms_kx78he_8k_soc",
+  "displayName": "KX78HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3244": {
+  "name": "ry5088_hongfeng_kf109_koda_a68_1m_8k",
+  "displayName": "A68",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3246": {
+  "name": "ry5088_kk_yumi68_1m_8k",
+  "displayName": "yumi68",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3248": {
+  "name": "ry5088_fl_k232hec_1m_8k",
+  "displayName": "APEX75",
+  "vid": 14505,
+  "pid": 0
+ },
+ "3250": {
+  "name": "ry5088_fq_ns68_3m_8k_8k_rt002",
+  "displayName": "VK Cyber 68",
+  "vid": 14154,
+  "pid": 41572
+ },
+ "3257": {
+  "name": "ry5088_qch_x147b_8k_soc",
+  "displayName": "QY98 Ultra",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3264": {
+  "name": "ry5088_dyh_yk84cz_1m_8k",
+  "displayName": "C84",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3267": {
+  "name": "ry5088_sg_9004_uk_1m_8k",
+  "displayName": "Maegnus Magnetic Keyboard",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3271": {
+  "name": "ry5088_lxl_mk9010_1m_8k",
+  "displayName": "MK9010",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3273": {
+  "name": "ry5088_gem02_8k_8k",
+  "displayName": "Gem 02",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3275": {
+  "name": "ry5088_gem01_8k_8k",
+  "displayName": "Gem 01",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3277": {
+  "name": "ry5088_zdm_x98v3_3m_8k",
+  "displayName": "X98 V3",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3278": {
+  "name": "ry5088_sskd82uk_1m_8k",
+  "displayName": "RAPID",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3282": {
+  "name": "ry5088_xj_vm108_3m_8k",
+  "displayName": "VM108 PRO",
+  "vid": 12625,
+  "pid": 20531
+ },
+ "3284": {
+  "name": "ry5088_jb_agx60_v1_1m_8k",
+  "displayName": "K1",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3289": {
+  "name": "ry5088_nbd_vk_mk25061_vk_cyber_68pro_3m_8k",
+  "displayName": "VK Cyber 68PRO",
+  "vid": 14154,
+  "pid": 41572
+ },
+ "3290": {
+  "name": "ry5088_osd_dk68_he_3m_8k_1k",
+  "displayName": "DK68 HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3291": {
+  "name": "ry5088_hf_kf109cokev68_1m_8k",
+  "displayName": "Coke V68",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3292": {
+  "name": "ry5088_hf_kf109astv68_1m_8k",
+  "displayName": "AST V68",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3294": {
+  "name": "ry5088_sg_sg8948_m_1m_8k_ry1049es",
+  "displayName": "N-J100 V1",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "3300": {
+  "name": "ry5088_m1v5he_3m_8k_8k",
+  "displayName": "M1 V5 HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3316": {
+  "name": "ry5088_osd_dk68he_soc",
+  "displayName": "HG68 HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3321": {
+  "name": "ry5088_akko_mod007sv3he_us_b_1m_8k",
+  "displayName": "MOD007S V3-HE US",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3322": {
+  "name": "ry5088_akko_mod007sv3he_uk_b_1m_8k",
+  "displayName": "MOD007S V3-HE UK",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3332": {
+  "name": "ry5088_jhtw_rk852_3m_8k_1k",
+  "displayName": "RK A72HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3333": {
+  "name": "ry5088_yht29003_3m_8k_8k",
+  "displayName": "RK A72HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3334": {
+  "name": "ry5088_sg_sg8948n_1m_8k",
+  "displayName": "K85",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "3335": {
+  "name": "ry5088_fl_k245_1m_8k",
+  "displayName": "X80HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3336": {
+  "name": "ry5088_fl_k2402c_1m_8k_ry1049es_argb",
+  "displayName": "NX108",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3340": {
+  "name": "ry5088_sg_sg8948_p_1m_8k",
+  "displayName": "KM82 HE",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "3341": {
+  "name": "ry5088_akko_mod68_uk_8k_8k_3m",
+  "displayName": "MOD68 ISO",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3342": {
+  "name": "ry5088_yh_h60_b_1m_8k_ry1049es",
+  "displayName": "H60",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3343": {
+  "name": "ry5088_gzs_ky_mk132_1m_8k_ry1049es",
+  "displayName": "MK132",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3344": {
+  "name": "ry5088_fl_k247_3m_8k_8k_ry1049es",
+  "displayName": "CMK75",
+  "vid": 14505,
+  "pid": 0
+ },
+ "3345": {
+  "name": "ry5088_zcx_g1011_1m_8k",
+  "displayName": "G1011",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3355": {
+  "name": "ry5088_saishun_ka67uk_1m_8k",
+  "displayName": "Renegade",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3356": {
+  "name": "ry5088_hf_kf109_72_1m_8k_v500l",
+  "displayName": "KF109-72",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3357": {
+  "name": "ry5088_akko_5075_v3_he_3m_8k_8k",
+  "displayName": "5075 V3 HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3359": {
+  "name": "ry5088_akko_5087_v3_he_3m_8k_8k",
+  "displayName": "5087 V3 HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3362": {
+  "name": "ry5088_osd_mk230variant_1m_8k",
+  "displayName": "Magic A68",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "3365": {
+  "name": "ry5088_fq_x113c_8k",
+  "displayName": "EpomakerHE108",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3367": {
+  "name": "ry5088_osd_mk231a_1m_8k",
+  "displayName": "Magic A75",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3371": {
+  "name": "ry5088_jc_gk8640gw1_3m_8k_8k",
+  "displayName": "GK8640GW PRO",
+  "vid": 14154,
+  "pid": 41526
+ },
+ "3376": {
+  "name": "ry5088_jc_gk8670wc_8k_0001",
+  "displayName": "8670",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3378": {
+  "name": "ry5088_akko_mod68_uk_8k_1m_v500",
+  "displayName": "MOD68 ISO",
+  "vid": 14574,
+  "pid": 9
+ },
+ "3379": {
+  "name": "ry5088_sg_sg9023_uk_1m_8k",
+  "displayName": "RK-X44-68",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3380": {
+  "name": "ry5088_nbd_mk25020uk_3m_8k_1k",
+  "displayName": "MK25020",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3383": {
+  "name": "ry5088_zdm_e7_68_pro_v2_1m_8k_v400",
+  "displayName": "E7 68 PRO V2",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "3386": {
+  "name": "ry5088_zdm_beat65lovely_8k",
+  "displayName": "Beat65",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3388": {
+  "name": "ry5088_wj_r701_8k_8k_3m_v400",
+  "displayName": "R701",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3389": {
+  "name": "ry5088_nbd_mk25065_3m_8k_8k",
+  "displayName": "AMGK80-001",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3390": {
+  "name": "ry5088_fx_x82_vknb68max_dm_8k_0001",
+  "displayName": "VK MAG 68",
+  "vid": 14154,
+  "pid": 41522
+ },
+ "3397": {
+  "name": "ry5088_akko_mod68_3m_8k_8k_v400",
+  "displayName": "MOD68",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3401": {
+  "name": "ry5088_akko_mod007_v5_he_b_3m_8k_8k_v500",
+  "displayName": "MOD007 V5 HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3402": {
+  "name": "ry5088_akko_mod007_v5_he_b_1m_8k_8k_v500",
+  "displayName": "MOD007 V5 HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3403": {
+  "name": "ry5088_zdm_howl75_8k_dm",
+  "displayName": "HOWL 75",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3404": {
+  "name": "ry5088_womierkf305_8k_8k",
+  "displayName": "KF305",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3409": {
+  "name": "ry5088_jc_gk8631_8k_0001",
+  "displayName": "STRIKE 700 HE",
+  "vid": 3504,
+  "pid": 12992
+ },
+ "3414": {
+  "name": "ry5088_dk68he_dm_0001",
+  "displayName": "HG68HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3417": {
+  "name": "ry5088_MLCY_EPOMAKERHE65Pro",
+  "displayName": "HE65 V2",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3421": {
+  "name": "ry5088_jc_gk8670wc_8k_0001_dm",
+  "displayName": "8670",
+  "vid": 14621,
+  "pid": 8193
+ },
+ "3424": {
+  "name": "ry5088_akko_5087_v3_he_3m_8k_8k_v400",
+  "displayName": "5087V3 HE TMR",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3425": {
+  "name": "ry5088_nbd_gzanhm_mk25082_1m_8k",
+  "displayName": "PSY P1",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3427": {
+  "name": "ry5088_sg_sg9009_3m_8k_8k",
+  "displayName": "Legion K98",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3431": {
+  "name": "ry5088_dyh_h60_pro_8k_1k_3m",
+  "displayName": "H60-Pro",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3436": {
+  "name": "ry5088_dyh_h60_pro_8k_1m",
+  "displayName": "H60-Pro",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3437": {
+  "name": "ry5088_zdm_yb_howl_2_75_1m_8k",
+  "displayName": "HOWL 75",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3439": {
+  "name": "ry5088_fq_akx88_dm_8k_008",
+  "displayName": "FUEGO GKB904",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "3449": {
+  "name": "ry5088_jhtw_702_3m_8k_8k",
+  "displayName": "702",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3457": {
+  "name": "ry5088_akko_hitbox_1m_8k",
+  "displayName": "FUNBOX",
+  "vid": 14574,
+  "pid": 6
+ },
+ "3459": {
+  "name": "ry5088_nj81cp_8k_8k_0001",
+  "displayName": "NJ81-CP V3",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3464": {
+  "name": "ry5088_dyh_h64_pro_3m_8k_1k",
+  "displayName": "H64 Pro",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3465": {
+  "name": "ry5088_dyh_h64_pro_1m_8k",
+  "displayName": "H64 Pro",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3466": {
+  "name": "ry5088_nj80cpv3_8k_8k_0001",
+  "displayName": "NJ80-CP V3",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3467": {
+  "name": "ry5088_dyh_h60_pro_b_8k_1k_3m",
+  "displayName": "H60-Pro",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3468": {
+  "name": "ry5088_dyh_h60_pro_b_8k_1m",
+  "displayName": "H60-Pro",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3473": {
+  "name": "ry5088_hf_kf800_er_75pro_3m_8k_8k",
+  "displayName": "ER 75PRO",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3474": {
+  "name": "ry5088_dyh_yk84cz_b_uk_1m_8k",
+  "displayName": "75% HE Pro",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3475": {
+  "name": "ry5088_nbd_mk25022_b_1m_8k",
+  "displayName": "GK7 MX",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3481": {
+  "name": "ry5088_sg8995_3m_8k_1k",
+  "displayName": "SWIFT X85",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "3486": {
+  "name": "ry5088_zmd_mtqxz_x87_tmr_3m_8k_8k",
+  "displayName": "X87",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3487": {
+  "name": "ry5088_dyh_yk84cz_3m_8k_1k",
+  "displayName": "K84-CZ",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3496": {
+  "name": "ry5088_nj98cpv4_8k_8k_0001",
+  "displayName": "NJ98-CP V4",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3503": {
+  "name": "ry5088_nbd_lsl_mk25001_3m_8k_8k",
+  "displayName": "MK25001",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3508": {
+  "name": "ry5088_kk_yumi68_3m_8k_8k",
+  "displayName": "yumi68",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3512": {
+  "name": "ry5088_wm_agk75_u2_v2_3m_8k_8k",
+  "displayName": "AGK75 U2",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3513": {
+  "name": "ry5088_ml_core68_he_1m_8k",
+  "displayName": "Core68HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3518": {
+  "name": "ry5088_jc_gk8642gw_bmq_v1_3m_8k_8k",
+  "displayName": "EPOMAKER HE75 V2",
+  "vid": 12625,
+  "pid": 20564
+ },
+ "3520": {
+  "name": "ry5088_ss_kb98_1m_8k",
+  "displayName": "KB98",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3530": {
+  "name": "ry5088_cx_k73_3m_8k_8k",
+  "displayName": "K73",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3531": {
+  "name": "ry5088_cx_k73_1m_8k",
+  "displayName": "K73",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3536": {
+  "name": "ry5088_nbd_mk25065_b_us_3m_8k_8k",
+  "displayName": "AMGK80-001",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3537": {
+  "name": "ry5088_nbd_mk25065_b_jp_3m_8k_8k",
+  "displayName": "AMGK80-001",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3566": {
+  "name": "ry5088_jc_gk8670w_v1_1m_8k",
+  "displayName": "8670",
+  "vid": 14621,
+  "pid": 8193
+ },
+ "3567": {
+  "name": "ry5088_jb_agx60_1m_8k",
+  "displayName": "AGX60",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3570": {
+  "name": "ry5088_akx82v2_dm_8k_008",
+  "displayName": "KB900L",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3576": {
+  "name": "ry5088_nbd_mk825_us_krux_morr_1m_8k",
+  "displayName": "Krux Morr",
+  "vid": 12953,
+  "pid": 10047
+ },
+ "3578": {
+  "name": "ry5088_osd_keyceo_8d_mk231_1m_8k",
+  "displayName": "Magnetic Keyboard",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3587": {
+  "name": "ry5088_zdm_beat68_v2_1m_8k",
+  "displayName": "Zero 68",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3588": {
+  "name": "ry5088_fq_x88_v2_1m_8k",
+  "displayName": "KB904L",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3590": {
+  "name": "ry5088_jk_tk75_v6_us_3m_8k_8k",
+  "displayName": "TK75 TMR",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3591": {
+  "name": "ry5088_jk_tk75_v6_uk_3m_8k_8k",
+  "displayName": "TK75-V6",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3595": {
+  "name": "ry5088_jc_gk8631gw_8k_0001",
+  "displayName": "STRIKE 700 HE",
+  "vid": 3504,
+  "pid": 60350
+ },
+ "3598": {
+  "name": "ry5088_zdm_beat68_v2_zero_1m_8k",
+  "displayName": "Zero 68",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3609": {
+  "name": "ry5088_zdm_beat68_v2_zero_3m_8k",
+  "displayName": "Zero 68",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3611": {
+  "name": "ry5088_zdm_beat68_zero68_1m_8k",
+  "displayName": "Zero 68",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3613": {
+  "name": "ry5088_jc_8642_tmr_3m_8k_8k",
+  "displayName": "8642",
+  "vid": 12625,
+  "pid": 20564
+ },
+ "3640": {
+  "name": "ry5088_akko_5087_v5_he_3m_8k_8k",
+  "displayName": "5087 V5 HE",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3643": {
+  "name": "ry5088_akko_5075_v5_he_3m_8k_8k_ry1049es",
+  "displayName": "5087 V5 HE",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3650": {
+  "name": "ry5088_r68he_8k_dm",
+  "displayName": "R68HE",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "3662": {
+  "name": "ry5088_hf_k1_1m_8k",
+  "displayName": "H60",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3663": {
+  "name": "ry5088_sg9027b_uk_ry1049es",
+  "displayName": "C800 ALU",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3664": {
+  "name": "ry5088_hf_kf109_he68_llte_b_uk_1m_8k",
+  "displayName": "HE68 Llte",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3669": {
+  "name": "ry5088_sg_9006_b_1m_8k",
+  "displayName": "Ronin HS65",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3670": {
+  "name": "ry5088_xz_gy_01_1m_8k",
+  "displayName": "GY-01",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3675": {
+  "name": "ry5088_sj_mk10_3m_8k_1k",
+  "displayName": "MK10",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3676": {
+  "name": "ry5088_sj_mk10_dm",
+  "displayName": "MK10",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3677": {
+  "name": "ry5088_mb_top75_3m_8k_1k",
+  "displayName": "Hawk Gaming HK610S",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3678": {
+  "name": "ry5088_afd_fk51h4he_8k_1k",
+  "displayName": "FK51H4 HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3679": {
+  "name": "ry5088_fl_k247_1m_8k",
+  "displayName": "T80HE",
+  "vid": 14505,
+  "pid": 0
+ },
+ "3682": {
+  "name": "ry5088_cx_k67_8k_8k",
+  "displayName": "K67",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3683": {
+  "name": "ry5088_cx_k67_8k",
+  "displayName": "K67",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3691": {
+  "name": "ry5088_fq_x80_1m_8k",
+  "displayName": "HE60 Wired",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3692": {
+  "name": "ry5088_fq_x80_3m_8k_8k",
+  "displayName": "HE60 Wireless",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3694": {
+  "name": "ry5088_jc_gk8670gw_3m_8k_8k",
+  "displayName": "8670",
+  "vid": 14621,
+  "pid": 8193
+ },
+ "3697": {
+  "name": "ry5088_fq_ak_x82_velox_6701_ry1049e_1m_8k",
+  "displayName": "VELOX 6701",
+  "vid": 12625,
+  "pid": 20525
+ },
+ "3703": {
+  "name": "ry5088_fq_x122_ry1049es_3m_jp",
+  "displayName": "G84 HE JIS",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3705": {
+  "name": "ry5088_hf_kf210b_1m_8k_ry1049es",
+  "displayName": "KF210-B",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3708": {
+  "name": "ry5088_dyh_h60_pro_8k_1k_3m",
+  "displayName": "SK61HE",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3711": {
+  "name": "ry5088_ss_ke87_8k_1m",
+  "displayName": "KE87",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3714": {
+  "name": "ry5088_xgh_magic_80_8k_8k_3m",
+  "displayName": "Magic 80",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3719": {
+  "name": "ry5088_womier_m68_he_pro_1m_8k",
+  "displayName": "M68 HE PRO",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3725": {
+  "name": "ry5088_osd_dk82he_uk_1m_8k_ry1049es",
+  "displayName": "TIRUS HE80",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3734": {
+  "name": "ry5088_osd_dk82heb_uk_1m_8k",
+  "displayName": "DK82HE",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3735": {
+  "name": "ry5088_osd_dk68he_uk_b_3m_8k_1k",
+  "displayName": "DK68HE-UK",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "3736": {
+  "name": "ry5088_osd_dk968_uk_b_3m_8k_1k",
+  "displayName": "DK968HE-UK",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "3746": {
+  "name": "ry5088_jc_gk8149g_1m_8k_ry1049es",
+  "displayName": "Epomaker_HE60",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3755": {
+  "name": "ry5088_zdm_k982drt75pro_white_3m_8k_8k",
+  "displayName": "RT75PRO",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3757": {
+  "name": "ry5088_osd_mk231b_1m_8k_ry1049es",
+  "displayName": "Magnetic Keyboard",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3773": {
+  "name": "ry5088_akko_5108_v5_he_3m_8k_8k",
+  "displayName": "5108 V5 HE",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3779": {
+  "name": "ry5088_akko_5075_v5_he_3m_8k_8k",
+  "displayName": "5075 V5 HE",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3782": {
+  "name": "ry5088_akko_5087_v5_he_3m_8k_8k_ry1049es",
+  "displayName": "5087 V5 HE",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3785": {
+  "name": "ry5088_akko_5075_uk_tmr_3m_8k_8k",
+  "displayName": "5075 V5 HE TMR",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3791": {
+  "name": "ry5088_akko_5087_v5_he_tmr_3m_8k_8k",
+  "displayName": "5087 V5 HE TMR",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3793": {
+  "name": "ry5088_qn_nj98cpv4s_3m_8k_8k",
+  "displayName": "NJ98-CP V4S",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3798": {
+  "name": "ry5088_zdm_beat68_v2_zero_68_purple_1m_8k",
+  "displayName": "Zero 68",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3799": {
+  "name": "ry5088_zdm_beat68_v2_zero_68_purple_3m_8k",
+  "displayName": "Zero 68",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3800": {
+  "name": "ry5088_akko_5075_us_tmr_3m_8k_8k_ry1049es",
+  "displayName": "5075 V5 HE TMR",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3804": {
+  "name": "ry5088_womier_sk75he_europe_3m_8k_8k",
+  "displayName": "SK75 TMR",
+  "vid": 12625,
+  "pid": 20528
+ },
+ "3805": {
+  "name": "ry5088_xgh_alice69_b_3m_8k_1k",
+  "displayName": "DS KEY",
+  "vid": 12625,
+  "pid": 20527
+ },
+ "3809": {
+  "name": "ry5088_osd_mk230uk_1m_8k_ry1049es",
+  "displayName": "HE986 UK",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3813": {
+  "name": "ry5088_akko_5087_v5_he_tmr_us_b_3m_8k_8k",
+  "displayName": "5087 V5 HE TMR",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3814": {
+  "name": "ry5088_osd_dk82he_uk_3m_8k_1k",
+  "displayName": "DK82HE UK",
+  "vid": 12625,
+  "pid": 20521
+ },
+ "3815": {
+  "name": "ry5088_akko_mod68_he_3m_8k_8k",
+  "displayName": "MOD68 HE",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3820": {
+  "name": "ry5088_akko_mod68_he_1m_8k_8k",
+  "displayName": "MOD68 HE",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3827": {
+  "name": "ry5088_akko_5087_v5_he_uk_tmr_3m_8k_8k",
+  "displayName": "5087 V5 HE TMR ISO",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3842": {
+  "name": "ry5088_akko_mod007_v5_tmr_8k_8k_v500",
+  "displayName": "MOD007 V5 HE TMR",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3869": {
+  "name": "ry5088_akko_5108_v5_he_b_3m_8k_8k",
+  "displayName": "5108 V5 HE",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3900": {
+  "name": "ry5088_akko_5087_v5_he_us_b_3m_8k_8k",
+  "displayName": "5087V5 HE",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3951": {
+  "name": "ry5088_akko_5075_v5_he_us_b_3m_8k_8k",
+  "displayName": "5075 V5 HE-B",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3956": {
+  "name": "ry5088_akko_5098_v5_he_3m_8k_8k",
+  "displayName": "5098 V5 HE",
+  "vid": 14574,
+  "pid": 1
+ },
+ "3964": {
+  "name": "ry5088_akko_akko_5075_v5_he_iso_3m_8k_8k",
+  "displayName": "5075 V5 HE ISO",
+  "vid": 14574,
+  "pid": 1
+ },
+ "4030": {
+  "name": "ry5088_akko_0001_hf_kf105_3m_8k_8k",
+  "displayName": "KF105",
+  "vid": 14574,
+  "pid": 1
+ },
+ "4031": {
+  "name": "ry5088_akko_0001_hf_kf106_3m_8k_8k",
+  "displayName": "KF106",
+  "vid": 14574,
+  "pid": 1
+ },
+ "4049": {
+  "name": "ry5088_akko_raid_75_he",
+  "displayName": "RAID 75 HE",
+  "vid": 14574,
+  "pid": 22
+ },
+ "4060": {
+  "name": "ry5088_akko_akko_5075_v5_he_iso_b_1m_8k",
+  "displayName": "5075 V5 HE ISO",
+  "vid": 14574,
+  "pid": 1
+ },
+ "4134": {
+  "name": "ry5088_akko_5075_v5_he_argb_kb_v400_key75_1m_8k",
+  "displayName": "5075 V5 HE",
+  "vid": 14763,
+  "pid": 36886
+ },
+ "4176": {
+  "name": "ry5088_hf_kf105_3m_8k_8k",
+  "displayName": "KF105 TMR",
+  "vid": 14574,
+  "pid": 1
+ },
+ "4177": {
+  "name": "ry5088_hf_kf106_3m_8k_8k",
+  "displayName": "KF106 TMR",
+  "vid": 14574,
+  "pid": 1
+ },
+ "4208": {
+  "name": "ry5088_akko_5098_v5_he_tmr_3m_8k_8k",
+  "displayName": "5098 V5 HE TMR",
+  "vid": 14574,
+  "pid": 64
+ },
+ "4284": {
+  "name": "ry5088_akko_hitboxv2_1m_8k",
+  "displayName": "FUNBOX  v2",
+  "vid": 14574,
+  "pid": 3
+ },
+ "9999": {
+  "name": "ry5088_fq_vk99_3m_8k",
+  "displayName": "万能驱",
+  "vid": 12625,
+  "pid": 20521
+ }
+}

@@ -1,6 +1,6 @@
 # Vendor protocols
 
-How the three vendor apps on this machine talk to their devices, and what Periphery reimplements.
+How the vendor apps on this machine talk to their devices, and what Periphery reimplements.
 Recovered from shipped artifacts with REA plus targeted reads of the bundled JavaScript; every
 write path was then checked against the real hardware by writing current values back and re-reading
 (`Periphery.Diag --rewrite`).
@@ -10,6 +10,7 @@ write path was then checked against the real hardware by writing current values 
 | ATK A9 Air (via "Wireless mouse 8k dongle-L") | 373B:11D9 | ATK HUB 3.1.4 (Electron) | WebHID, report 8 |
 | FEKER IK75 ("RGB Keyboard", EVision controller) | 320F:5055 | none installed that supports it; ATK HUB knows the controller | WebHID, report 4 |
 | MCHOSE V9 PRO (C-Media) | 291D:385D | MCHOSE HUB (Electron, bytecode-compiled main) | `osConfLib.dll` → C-Media driver |
+| Akko 5075 V5 HE TMR (Rongyuan ry5088, via its 8K **Dongle**) | 38EE:0000 | Akko Cloud Driver v4 372.2.35 (Electron) | WebHID or `iot_manager`, feature report 0 |
 
 FEKER Driver 1.0.0 (Rongyuan, `iot_driver.exe` over gRPC) is installed but only lists Rongyuan
 VIDs (0x0461/0x05AC/0x0C45/0x3151) with 65-byte feature reports; it does not drive this keyboard.
@@ -107,9 +108,112 @@ has `productName` (`"MCHOSE V9 PRO"`), a `colorList` of `{color, pic}` (colour i
 HUB's HTTP cache. That `checkIndex` is the picked colour is inferred from the store layout (the
 renderer is remote); not yet confirmed by changing the colour in MCHOSE HUB.
 
+## Keyboard — Rongyuan ry5088 protocol (Akko Cloud Driver v4)
+
+Akko Cloud's renderer (`resources/app/dist/js`) holds the whole protocol. REA parsed all 752 bundles
+(`analyze_javascript_application`, no parse failures). The command layouts below come from targeted
+reads of three of them: `index.291e3a00.js` (device table, HID filters, the base classes `Jx` for a
+device and `Q7` for a **Dongle**), `295b1b1f.js` (the ry5088 keyboard class with every
+`FEA_CMD_*` id) and `ca6eb213.js` (the per-model subclasses). Static analysis covered everything
+release 1 needs, so no USB capture was taken. REA did not go into the Rust `iot_manager` binaries.
+The renderer uses them only as a gRPC pipe (`sendFeatureReport`/`getFeatureReport` on a device path)
+whenever it doesn't use WebHID directly.
+
+**Transport.** Vendor interface 2, usage page 0xFFFF, usage 2 (`MI_02`). It has one feature report,
+id 0, with 64 data bytes (65 with the id byte). There are no input reports. Every exchange is a
+`SetFeature` followed by a `GetFeature` 10 ms later. HID filters: **Dongle** 38EE:0000 (also 0002,
+0004), wired keyboards 38EE:0001/0003/0005/0009/000A/0016/0040/0045.
+
+**Frame.** A request is at least 9 bytes, zero-padded to 64:
+
+```
+[0] cmd  [1..6] args  [7] 0xFF - (Σ[0..6] & 0xFF)          "Bit7" checksum, used by every read
+[0] cmd  [1..7] args  [8] 0xFF - (Σ[0..7] & 0xFF)          "Bit8", used by the lighting writes (0x07, 0x08)
+```
+
+A reply echoes `cmd` in byte 0. That echo is the only way to match a reply to its request, so a
+reader drops any reply whose byte 0 differs and asks again.
+
+**Through the Dongle.** The **Dongle** answers a few commands itself and relays the rest to the
+paired keyboard (or mouse). Reaching the keyboard takes a handshake (`Q7.sendMsg`/`readMsg`):
+
+1. Poll `F7` until the status says *can send* (up to 5 tries, 100 ms apart).
+2. Send `F6 0A` to address the keyboard (`05` = mouse, `0D` = other).
+3. Send the framed command.
+4. Poll `F7` until it says *can read*, then send `FC` and read the feature report. That is the reply.
+
+`F7` is dongle-local, and its reply has no echo:
+
+| Byte | Meaning |
+|---|---|
+| 0 | 1 = a relayed reply is ready to read |
+| 1 | keyboard battery % |
+| 2 | mouse battery % |
+| 3 | 0 = keyboard online (anything else: asleep, off or out of range) |
+| 4 | 0 = mouse online |
+| 5 | 1 = ready to relay a command |
+| 6 | paired devices: 1 keyboard, 2 mouse, 3 both |
+| 8 | 1 = the paired device is in RF bootloader |
+
+Akko Cloud polls `F7` every 2 s, and that is its only source for battery and online state. On a
+direct (wired) connection the handshake is skipped and the framed command goes straight to the
+keyboard (`Jx.sendMsg`). Battery is then reported as 100 %.
+
+**Commands (reads).** Offsets are into the reply.
+
+| Cmd | Name in Akko Cloud | Reply |
+|---|---|---|
+| 0x8F | `FEA_CMD_GET_USB_VERSION` | `[1..4]` device id (u32 LE, `FFFFFFFF` = none); `[7..8]` firmware (u16 LE); `[9]` 1 = in bootloader; `[11]` 1 = light sync supported (wired only) |
+| 0x80 | `GET_RF_VERSION` | `[1..2]` RF firmware (u16 LE); 0 means none |
+| 0x87 | `GET_LEDPARAM` | `[1]` effect, `[2]` 4 − speed, `[3]` brightness 0–4, `[4]` option << 4 \| colour mode, `[5..7]` RGB |
+| 0x83 | `GET_REPORT` | `[2]` polling code: 0 = 8000, 1 = 4000, 2 = 2000, 3 = 1000, 4 = 500, 5 = 250, 6 = 125 Hz |
+| 0x91 | `GET_SLEEPTIME` | u16 LE seconds: `[8]` Bluetooth sleep, `[10]` 2.4G sleep, `[12]` Bluetooth deep sleep, `[14]` 2.4G deep sleep |
+| 0x84 | `GET_PROFILE` | `[1]` active profile |
+| 0x89 | `GET_KBOPTION` | `[1]` OS mode (0 Win, 1 Mac, 2 iOS, 3 Android), `[2]` Fn layer, `[3]` anti-mistouch, `[4]` RT stabilisation ÷ 25, `[5]` WASD swap |
+| 0xF1 | (dongle id) | `[1..2]` dongle id (u16 LE). Akko Cloud asks only the boot dongles 3151:5016/501A. This **Dongle** doesn't answer it. |
+
+The matching writes are `cmd & 0x7F` with the same layout: 0x03 polling (code in `[2]`), 0x07
+lighting, 0x11 sleep, 0x04 profile, 0x09 options. They are listed only to show the pairing. The
+Diag probe sends none of them.
+
+**Identification.** The keyboard's 0x8F device id (not the USB PID) is the key into Akko Cloud's
+model table, the `Ct` array in `index.*.js`: `{id, vid, pid, name, displayName, lightLayout, other}`.
+`tools/harvest-akko-models.mjs` extracts its 504 ry5088 entries into
+`src/Periphery.Core/akko_models.json`. Rerun it after an Akko Cloud update and don't edit the JSON by
+hand. This keyboard answers id 3800, `ry5088_akko_5075_us_tmr_3m_8k_8k_ry1049es`, "5075 V5 HE TMR".
+Its table entry gives vid/pid 3151:5030, not 38EE:0001, which suggests the cable enumerates under
+Rongyuan's own VID (not checked).
+
+**Lighting.** `[1]` indexes Akko Cloud's `LightList`: 0 Off, 1 Always on, 2 Breath, 3 Neon, 4 Wave,
+5 Ripple, 6 Raindrop, 7 Snake, 8 Press action, 9 Converge, 10 Sine wave, 11 Kaleidoscope,
+12 Line wave, 13 User picture, 14 Laser, 15 Circle wave, 16 Dazzling, 17 Rain down, 18 Meteor,
+19 Press action off, 20 Music 3, 21 Screen colour, 22 Music 2, 23 Train, 24 Fireworks,
+25 User colour. The model's `lightLayout` (`ge` for this one) lists which of them it offers.
+Brightness and speed run 0–4. In `[4]`, the low nibble is the colour mode and the high nibble the
+effect's option (direction or pattern). The mode values depend on the model class: for this one
+(`J8` → `i`) 8 is a fixed colour from `[5..7]`, 7 is "dazzle" (rainbow), and 0–6 pick a preset
+colour (red, green, blue, orange `FF5500`, purple `7700FF`, yellow, white). Akko Cloud writes white as
+`FAFFFA` and reads `FAFFFA` back as white.
+
+**Wired USB (#68).** The command set and frame are the same (`Jx` sends the framed command as a
+feature report). Only the dongle handshake drops out.
+
+**On the real keyboard (Akko Cloud closed).** `F7` → `00 28 00 00 01 01 01`: 40 %, keyboard online,
+mouse slot offline, ready to relay, keyboard paired. `8F` → id `00000ED8` (3800), firmware `0x0511`.
+`87` → `01 04 00 08 FF 59 00`: Always on, speed 0, brightness 0, fixed colour `FF5900`. `83` → 8000 Hz.
+`91` → sleep 120 s and deep sleep 780 s on both links. `80` → 0 (no RF version).
+
 ## Not verified
 
 - EQ gain units and band centre frequencies (labels assume the usual C-Media 31 Hz–16 kHz set).
 - Keyboard effect numbering: names come from ATK's list for EVision boards (1–20 and 29 in ATK HUB's
   `main/app.asar`). This keyboard reports effect 21, which ATK never offers and names nowhere, so it is
   shown as "Unlisted" and only kept in the list while it's the current effect.
+- Akko: that brightness 0 is the dimmest lit level and not off. The keyboard reports 0 with
+  "Always on", and Akko Cloud offers 0–4.
+- Akko: the firmware display form. Akko Cloud compares `0x0511` as the hex digits "511".
+- Akko: the wired USB ID (table says 3151:5030) and that the wired path answers the same frames (#68).
+- Akko: the Bluetooth path (`55`-prefixed output reports, battery in input report `77`). It is out of
+  scope and was only read.
+- Akko: the writes (0x03, 0x07, 0x11, 0x04, 0x09). They come from the code only, and nothing has
+  sent them yet.
