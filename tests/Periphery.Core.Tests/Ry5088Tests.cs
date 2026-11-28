@@ -19,6 +19,7 @@ public class Ry5088ProtocolTests
     [InlineData(0x83, 0x7C)]
     [InlineData(0x87, 0x78)]
     [InlineData(0x91, 0x6E)]
+    [InlineData(0x80, 0x7F)]
     public void Frame_carries_the_checksum_the_keyboard_echoes(byte cmd, byte checksum)
     {
         var frame = Ry5088Protocol.Frame(cmd);
@@ -28,10 +29,13 @@ public class Ry5088ProtocolTests
         Assert.Equal(checksum, frame[7]);
     }
 
-    [Fact]
-    public void Frame_refuses_a_write_command()
+    [Theory]
+    [InlineData(0x07)]
+    [InlineData(0x03)]
+    [InlineData(0x84)]
+    public void Frame_refuses_anything_but_the_probe_reads(byte cmd)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => Ry5088Protocol.Frame(0x07));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Ry5088Protocol.Frame(cmd));
     }
 
     [Fact]
@@ -39,7 +43,28 @@ public class Ry5088ProtocolTests
     {
         var status = Ry5088Protocol.ParseStatus(Reply(0x00, 0x28, 0x00, 0x00, 0x01, 0x01, 0x01));
 
-        Assert.Equal(new Ry5088DongleStatus(ReplyReady: false, KeyboardBattery: 40, KeyboardOnline: true, CanSend: true, Paired: 1, RfBoot: false), status);
+        Assert.Equal(new Ry5088DongleStatus(ReplyReady: false, Paired: Ry5088Paired.Keyboard, KeyboardOnline: true, KeyboardBattery: 40, CanSend: true, RfBoot: false), status);
+    }
+
+    [Fact]
+    public void Status_ignores_keyboard_bytes_when_only_a_mouse_is_paired()
+    {
+        var status = Ry5088Protocol.ParseStatus(Reply(0x00, 0x28, 0x50, 0x00, 0x00, 0x01, 0x02))!;
+
+        Assert.False(status.KeyboardOnline);
+        Assert.Equal(0, status.KeyboardBattery);
+    }
+
+    [Fact]
+    public void Status_rejects_a_relayed_reply_read_in_its_place()
+    {
+        Assert.Null(Ry5088Protocol.ParseStatus(Reply(0x87, 0x01, 0x04, 0x00, 0x08, 0xFF, 0x59, 0x00)));
+    }
+
+    [Fact]
+    public void Rf_version_zero_means_none()
+    {
+        Assert.Equal((ushort)0, Ry5088Protocol.ParseRfVersion(Reply(0x80, 0, 0, 0, 0, 0, 0, 0x7F)));
     }
 
     [Fact]
@@ -55,8 +80,20 @@ public class Ry5088ProtocolTests
     {
         var lighting = Ry5088Protocol.ParseLighting(Reply(0x87, 0x01, 0x04, 0x00, 0x08, 0xFF, 0x59, 0x00));
 
-        Assert.Equal(new Ry5088Lighting(Effect: 1, Speed: 0, Brightness: 0, Option: 0, ColourMode: 8, Rgb: (0xFF, 0x59, 0x00)), lighting);
-        Assert.Equal("Always on", Ry5088Protocol.EffectNames[lighting!.Effect]);
+        Assert.Equal(new Ry5088Lighting(Effect: 1, Speed: 0, Brightness: 0, Option: 0, ColorMode: 8, Rgb: (0xFF, 0x59, 0x00)), lighting);
+        Assert.Equal("Always on", lighting!.EffectName);
+        Assert.Equal("#FF5900", lighting.ShownColor);
+    }
+
+    [Theory]
+    [InlineData(0x07, 0xFF, 0x59, 0x00, "rainbow")]
+    [InlineData(0x03, 0x12, 0x34, 0x56, "preset #FF5500")]
+    [InlineData(0x08, 0xFA, 0xFF, 0xFA, "#FFFFFF")]
+    public void Shown_color_follows_the_color_mode(byte mode, byte r, byte g, byte b, string shown)
+    {
+        var lighting = Ry5088Protocol.ParseLighting(Reply(0x87, 0x02, 0x02, 0x03, mode, r, g, b))!;
+
+        Assert.Equal(shown, lighting.ShownColor);
     }
 
     [Fact]

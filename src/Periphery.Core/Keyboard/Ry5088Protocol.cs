@@ -1,10 +1,31 @@
 namespace Periphery.Core.Keyboard;
 
-public sealed record Ry5088DongleStatus(bool ReplyReady, int KeyboardBattery, bool KeyboardOnline, bool CanSend, byte Paired, bool RfBoot);
+[Flags]
+public enum Ry5088Paired : byte { None = 0, Keyboard = 1, Mouse = 2 }
+
+public sealed record Ry5088DongleStatus(bool ReplyReady, Ry5088Paired Paired, bool KeyboardOnline, int KeyboardBattery, bool CanSend, bool RfBoot);
 
 public sealed record Ry5088Identity(uint DeviceId, ushort Firmware, bool InBootloader);
 
-public sealed record Ry5088Lighting(byte Effect, int Speed, int Brightness, byte Option, byte ColourMode, (byte R, byte G, byte B) Rgb);
+public sealed record Ry5088Lighting(byte Effect, int Speed, int Brightness, byte Option, byte ColorMode, (byte R, byte G, byte B) Rgb)
+{
+    public string EffectName => Effect < Ry5088Protocol.EffectNames.Length ? Ry5088Protocol.EffectNames[Effect] : $"unknown({Effect})";
+
+    /// <summary>
+    /// The colour the keys show. Mode 8 uses <see cref="Rgb"/>, 7 is rainbow, 0–6 pick a preset.
+    /// These values are those of the 5075 V5 HE TMR's model class; other ry5088 classes swap 7 and 8.
+    /// </summary>
+    public string ShownColor => ColorMode switch
+    {
+        8 when Rgb == (0xFA, 0xFF, 0xFA) => "#FFFFFF",
+        8 => $"#{Rgb.R:X2}{Rgb.G:X2}{Rgb.B:X2}",
+        7 => "rainbow",
+        < 7 => $"preset {Presets[ColorMode]}",
+        _ => $"mode {ColorMode}",
+    };
+
+    static readonly string[] Presets = ["#FF0000", "#00FF00", "#0000FF", "#FF5500", "#7700FF", "#FFFF00", "#FFFFFF"];
+}
 
 /// <summary>Seconds.</summary>
 public sealed record Ry5088Sleep(int BluetoothSleep, int WirelessSleep, int BluetoothDeepSleep, int WirelessDeepSleep);
@@ -24,15 +45,12 @@ public static class Ry5088Protocol
         public const byte GetLedParam = 0x87;
         public const byte GetReport = 0x83;
         public const byte GetSleepTime = 0x91;
-        public const byte GetProfile = 0x84;
-        public const byte GetKbOption = 0x89;
     }
 
     /// <summary>The only commands <see cref="Frame"/> builds. Every write is one of these with bit 7 cleared.</summary>
     public static readonly IReadOnlySet<byte> Reads = new HashSet<byte>
     {
-        Command.GetUsbVersion, Command.GetRfVersion, Command.GetLedParam, Command.GetReport,
-        Command.GetSleepTime, Command.GetProfile, Command.GetKbOption,
+        Command.GetUsbVersion, Command.GetRfVersion, Command.GetLedParam, Command.GetReport, Command.GetSleepTime,
     };
 
     /// <summary>Akko Cloud's LightList, indexed by <see cref="Ry5088Lighting.Effect"/>.</summary>
@@ -57,18 +75,32 @@ public static class Ry5088Protocol
         return frame;
     }
 
-    public static Ry5088DongleStatus ParseStatus(ReadOnlySpan<byte> reply) => new(
-        ReplyReady: reply[0] == 1,
-        KeyboardBattery: reply[1],
-        KeyboardOnline: reply[3] == 0,
-        CanSend: reply[5] == 1,
-        Paired: reply[6],
-        RfBoot: reply[8] == 1);
+    /// <summary>
+    /// Parses the dongle's F7 status. Its reply has no echo, so another program's relayed reply can arrive in its
+    /// place; anything whose flag bytes aren't 0/1 (or whose paired byte isn't 0–3) is rejected as null.
+    /// </summary>
+    public static Ry5088DongleStatus? ParseStatus(ReadOnlySpan<byte> reply)
+    {
+        if (reply.Length < FrameLength || reply[0] > 1 || reply[5] > 1 || reply[6] > 3 || reply[8] > 1) return null;
+        var paired = (Ry5088Paired)reply[6];
+        bool keyboard = paired.HasFlag(Ry5088Paired.Keyboard);
+        return new(
+            ReplyReady: reply[0] == 1,
+            Paired: paired,
+            KeyboardOnline: keyboard && reply[3] == 0,
+            KeyboardBattery: keyboard ? reply[1] : 0,
+            CanSend: reply[5] == 1,
+            RfBoot: reply[8] == 1);
+    }
 
     public static Ry5088Identity? ParseIdentity(ReadOnlySpan<byte> reply) =>
         Echoes(reply, Command.GetUsbVersion)
             ? new(BitConverter.ToUInt32(reply[1..5]), BitConverter.ToUInt16(reply[7..9]), reply[9] == 1)
             : null;
+
+    /// <summary>RF firmware; 0 means the keyboard reports none.</summary>
+    public static ushort? ParseRfVersion(ReadOnlySpan<byte> reply) =>
+        Echoes(reply, Command.GetRfVersion) ? BitConverter.ToUInt16(reply[1..3]) : null;
 
     public static Ry5088Lighting? ParseLighting(ReadOnlySpan<byte> reply) =>
         Echoes(reply, Command.GetLedParam)

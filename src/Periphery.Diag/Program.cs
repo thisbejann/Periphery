@@ -142,18 +142,18 @@ static void DumpRy5088(Ry5088Dongle dongle)
 
     var id = Ry5088Protocol.ParseIdentity(dongle.Query(Ry5088Protocol.Command.GetUsbVersion))!;
     var model = AkkoModelCatalog.Find(id.DeviceId);
+    var rf = Ry5088Protocol.ParseRfVersion(dongle.Query(Ry5088Protocol.Command.GetRfVersion));
     Console.WriteLine($"   model id={id.DeviceId} displayName={model?.DisplayName ?? "?"} name={model?.Name ?? "?"}");
-    Console.WriteLine($"   firmware=0x{id.Firmware:X4} bootloader={id.InBootloader}");
+    Console.WriteLine($"   firmware=0x{id.Firmware:X4} rf={(rf is > 0 ? $"0x{rf:X4}" : "none")} bootloader={id.InBootloader}");
 
-    var l = Ry5088Protocol.ParseLighting(dongle.Query(Ry5088Protocol.Command.GetLedParam))!;
-    var effect = l.Effect < Ry5088Protocol.EffectNames.Length ? Ry5088Protocol.EffectNames[l.Effect] : $"unknown({l.Effect})";
-    Console.WriteLine($"   effect={effect} brightness={l.Brightness} speed={l.Speed} option={l.Option} colourMode={l.ColourMode} color=#{l.Rgb.R:X2}{l.Rgb.G:X2}{l.Rgb.B:X2}");
+    var lighting = Ry5088Protocol.ParseLighting(dongle.Query(Ry5088Protocol.Command.GetLedParam))!;
+    Console.WriteLine($"   effect={lighting.EffectName} brightness={lighting.Brightness} speed={lighting.Speed} option={lighting.Option} color={lighting.ShownColor}");
 
     var polling = Ry5088Protocol.ParsePollingHz(dongle.Query(Ry5088Protocol.Command.GetReport));
     Console.WriteLine($"   polling={(polling is { } hz ? $"{hz}Hz" : "unknown")}");
 
-    var s = Ry5088Protocol.ParseSleep(dongle.Query(Ry5088Protocol.Command.GetSleepTime))!;
-    Console.WriteLine($"   sleep bt={s.BluetoothSleep}s 2.4g={s.WirelessSleep}s deepSleep bt={s.BluetoothDeepSleep}s 2.4g={s.WirelessDeepSleep}s");
+    var sleep = Ry5088Protocol.ParseSleep(dongle.Query(Ry5088Protocol.Command.GetSleepTime))!;
+    Console.WriteLine($"   sleep bt={sleep.BluetoothSleep}s 2.4g={sleep.WirelessSleep}s deepSleep bt={sleep.BluetoothDeepSleep}s 2.4g={sleep.WirelessDeepSleep}s");
 }
 
 static async Task DumpEndpoints(AudioHeadset headset)

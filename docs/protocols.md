@@ -131,8 +131,12 @@ id 0, with 64 data bytes (65 with the id byte). There are no input reports. Ever
 [0] cmd  [1..7] args  [8] 0xFF - (Σ[0..7] & 0xFF)          "Bit8", used by the lighting writes (0x07, 0x08)
 ```
 
-A reply echoes `cmd` in byte 0. That echo is the only way to match a reply to its request, so a
-reader drops any reply whose byte 0 differs and asks again.
+A reply echoes `cmd` in byte 0. Akko Cloud doesn't match replies to requests. It serializes its
+own exchanges in-process (`isUsing`) and only retries when nothing comes back; it checks the echo
+only for the 0x8F id. Nothing coordinates two programs on the same **Dongle**, so Periphery adds its
+own rule: a relayed reply counts only if byte 0 echoes the command, and the whole handshake is redone
+otherwise (3 tries). `F7` has no echo, so its reply is accepted only when its flag bytes are 0/1 and
+byte 6 is 0–3. A relayed reply read in its place fails that check.
 
 **Through the Dongle.** The **Dongle** answers a few commands itself and relays the rest to the
 paired keyboard (or mouse). Reaching the keyboard takes a handshake (`Q7.sendMsg`/`readMsg`):
@@ -154,6 +158,9 @@ paired keyboard (or mouse). Reaching the keyboard takes a handshake (`Q7.sendMsg
 | 5 | 1 = ready to relay a command |
 | 6 | paired devices: 1 keyboard, 2 mouse, 3 both |
 | 8 | 1 = the paired device is in RF bootloader |
+
+Akko Cloud reads the keyboard bytes (1, 3) only when byte 6 is 1 or 3, and the mouse bytes (2, 4)
+only when it is 2 or 3.
 
 Akko Cloud polls `F7` every 2 s, and that is its only source for battery and online state. On a
 direct (wired) connection the handshake is skipped and the framed command goes straight to the
@@ -215,5 +222,8 @@ mouse slot offline, ready to relay, keyboard paired. `8F` → id `00000ED8` (380
 - Akko: the wired USB ID (table says 3151:5030) and that the wired path answers the same frames (#68).
 - Akko: the Bluetooth path (`55`-prefixed output reports, battery in input report `77`). It is out of
   scope and was only read.
+- Akko: reading while Akko Cloud runs. The echo and status-shape checks are meant to cover its 2 s
+  `F7` poll and its own handshakes. Nobody has checked yet whether its `lockDevice` (exclusive access
+  through `iot_manager`) keeps Periphery from opening the **Dongle**.
 - Akko: the writes (0x03, 0x07, 0x11, 0x04, 0x09). They come from the code only, and nothing has
   sent them yet.

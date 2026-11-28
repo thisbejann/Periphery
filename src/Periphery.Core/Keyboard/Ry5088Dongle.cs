@@ -13,7 +13,7 @@ public sealed class Ry5088Dongle : IDisposable
     const int FeatureLength = Ry5088Protocol.FrameLength + 1;
 
     const byte Status = 0xF7, Address = 0xF6, AddressKeyboard = 0x0A, Fetch = 0xFC;
-    const int Polls = 5, PollIntervalMs = 100, Attempts = 3;
+    const int Polls = 5, PollIntervalMs = 100, Attempts = 3, SettleMs = 10;
 
     readonly HidStream _stream;
     readonly Lock _gate = new();
@@ -52,7 +52,15 @@ public sealed class Ry5088Dongle : IDisposable
 
     public Ry5088DongleStatus ReadStatus()
     {
-        lock (_gate) return Ry5088Protocol.ParseStatus(Exchange([Status]));
+        lock (_gate)
+        {
+            for (int attempt = 0; attempt < Attempts; attempt++)
+            {
+                if (Ry5088Protocol.ParseStatus(Exchange([Status])) is { } status) return status;
+                Thread.Sleep(PollIntervalMs);
+            }
+        }
+        throw new TimeoutException("No status reply from the ry5088 dongle");
     }
 
     /// <summary>Relays the read <paramref name="cmd"/> to the keyboard and returns its 64-byte reply.</summary>
@@ -78,7 +86,7 @@ public sealed class Ry5088Dongle : IDisposable
     {
         for (int i = 0; i < Polls; i++)
         {
-            if (ready(Ry5088Protocol.ParseStatus(Exchange([Status])))) return true;
+            if (Ry5088Protocol.ParseStatus(Exchange([Status])) is { } status && ready(status)) return true;
             Thread.Sleep(PollIntervalMs);
         }
         return false;
@@ -98,7 +106,7 @@ public sealed class Ry5088Dongle : IDisposable
         var buffer = new byte[FeatureLength];
         payload.CopyTo(buffer.AsSpan(1));
         _stream.SetFeature(buffer);
-        Thread.Sleep(10);
+        Thread.Sleep(SettleMs);
     }
 
     public void Dispose() => _stream.Dispose();
