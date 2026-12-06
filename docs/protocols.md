@@ -210,6 +210,12 @@ mouse slot offline, ready to relay, keyboard paired. `8F` → id `00000ED8` (380
 `87` → `01 04 00 08 FF 59 00`: Always on, speed 0, brightness 0, fixed colour `FF5900`. `83` → 8000 Hz.
 `91` → sleep 120 s and deep sleep 780 s on both links. `80` → 0 (no RF version).
 
+**With Akko Cloud running.** The probe opens the **Dongle** beside it; `lockDevice` doesn't keep it
+out. Back-to-back runs with Akko Cloud closed and then open gave the same model, firmware, lighting
+(brightness 4, `FFD4CC` after a lighting change between sessions), polling and sleep values. One run
+in three timed out on `91` (no reply that echoed it) and printed no value rather than a wrong one; a
+retry read it. A driver should expect the odd timeout while Akko Cloud polls and retry.
+
 ## Not verified
 
 - EQ gain units and band centre frequencies (labels assume the usual C-Media 31 Hz–16 kHz set).
@@ -219,11 +225,9 @@ mouse slot offline, ready to relay, keyboard paired. `8F` → id `00000ED8` (380
 - Akko: that brightness 0 is the dimmest lit level and not off. The keyboard reports 0 with
   "Always on", and Akko Cloud offers 0–4.
 - Akko: the firmware display form. Akko Cloud compares `0x0511` as the hex digits "511".
-- Akko: the wired USB ID (table says 3151:5030) and that the wired path answers the same frames (#68).
+- Akko: that the wired path answers the same frames (#68). On the cable this keyboard enumerates as
+  `38EE:0001` with a vendor `MI_02` like the dongle's, not the table's 3151:5030; nothing was sent to it.
 - Akko: the Bluetooth path (`55`-prefixed output reports, battery in input report `77`). It is out of
   scope and was only read.
-- Akko: reading while Akko Cloud runs. The echo and status-shape checks are meant to cover its 2 s
-  `F7` poll and its own handshakes. Nobody has checked yet whether its `lockDevice` (exclusive access
-  through `iot_manager`) keeps Periphery from opening the **Dongle**.
 - Akko: the writes (0x03, 0x07, 0x11, 0x04, 0x09). They come from the code only, and nothing has
   sent them yet.
