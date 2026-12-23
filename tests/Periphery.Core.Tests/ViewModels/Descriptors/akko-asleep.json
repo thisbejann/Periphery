@@ -11,12 +11,12 @@
   "summary": "Asleep",
   "rank": 1,
   "look": {
-    "pattern": "static",
+    "pattern": "off",
     "level": 0,
-    "speed": 0.5,
+    "speed": 0,
     "rainbow": false,
     "reverse": false,
-    "color": "#3B82F6"
+    "color": "#000000"
   },
   "cards": [
     {

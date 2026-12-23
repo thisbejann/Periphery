@@ -34,13 +34,16 @@ sealed class Devices : IDisposable
         LongDistance = false,
     });
     readonly FakeKeyboard _keyboard;
+    readonly FakeAkkoKeyboard _akko = new();
+    readonly bool _useAkko;
     // Endpoint ids no audio device has: reads find nothing and writes fail, so no real volume changes.
     readonly FakeHeadset _headset = new(
         new EndpointInfo("{test-speaker}", "Speakers (Test headset)", false),
         new EndpointInfo("{test-mic}", "Microphone (Test headset)", true));
 
-    Devices()
+    Devices(bool useAkko)
     {
+        _useAkko = useAkko;
         SynchronizationContext.SetSynchronizationContext(null);
         var config = new EvisionConfig(new byte[EvisionProtocol.DataLength]);
         config[EvisionConfig.LedMode] = 6;
@@ -48,20 +51,23 @@ sealed class Devices : IDisposable
         _keyboard = new(config);
         Mouse = new(_mouse, _mouse, _time);
         Keyboard = new(_keyboard, _keyboard, _time);
+        Akko = new(_akko, _akko, _time);
         Headset = new(_headset, _time);
     }
 
     public MouseViewModel Mouse { get; }
     public KeyboardViewModel Keyboard { get; }
+    public AkkoKeyboardViewModel Akko { get; }
     public HeadsetViewModel Headset { get; }
-    public DeviceViewModel[] All => [Headset, Keyboard, Mouse];
+    public DeviceViewModel[] All => [Headset, _useAkko ? Akko : Keyboard, Mouse];
 
     public DeviceViewModel this[string kind] => All.Single(d => d.Kind.ToString().Equals(kind, StringComparison.OrdinalIgnoreCase));
 
     /// <param name="eqGains">The headset's EQ band gains; the default is all zero, the Flat preset.</param>
-    public static async Task<Devices> LoadAsync(int[]? eqGains = null)
+    /// <param name="useAkko">Puts the Akko keyboard on the desk in place of the EVision one.</param>
+    public static async Task<Devices> LoadAsync(int[]? eqGains = null, bool useAkko = false)
     {
-        var devices = new Devices();
+        var devices = new Devices(useAkko);
         if (eqGains is not null) devices._headset.Eq = Task.FromResult(eqGains);
         foreach (var device in devices.All) await device.LoadAsync();
         return devices;
@@ -71,6 +77,7 @@ sealed class Devices : IDisposable
     {
         _mouse.Dispose();
         _keyboard.Dispose();
+        _akko.Dispose();
         _headset.Dispose();
     }
 }

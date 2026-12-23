@@ -8,15 +8,15 @@
   "busy": false,
   "loaded": true,
   "finish": null,
-  "summary": "71%",
+  "summary": "71% · Always on",
   "rank": 1,
   "look": {
     "pattern": "static",
-    "level": 0.5,
-    "speed": 0.5,
+    "level": 1,
+    "speed": 0,
     "rainbow": false,
     "reverse": false,
-    "color": "#3B82F6"
+    "color": "#3653AB"
   },
   "cards": [
     {
@@ -26,18 +26,285 @@
       "key": "battery",
       "label": "Battery",
       "name": "Battery",
-      "anchor": "kb.center"
+      "anchor": "kb.port"
     },
     {
-      "type": "info",
-      "value": "2.4G dongle",
-      "key": "connection",
-      "label": "Connection",
-      "name": "Connection",
-      "anchor": "kb.port"
+      "type": "choice",
+      "value": 1,
+      "options": [
+        {
+          "value": 0,
+          "label": "Off"
+        },
+        {
+          "value": 1,
+          "label": "Always on"
+        },
+        {
+          "value": 2,
+          "label": "Breath"
+        },
+        {
+          "value": 18,
+          "label": "Meteor"
+        },
+        {
+          "value": 5,
+          "label": "Ripple"
+        },
+        {
+          "value": 23,
+          "label": "Train"
+        },
+        {
+          "value": 17,
+          "label": "Rain down"
+        },
+        {
+          "value": 9,
+          "label": "Converge"
+        },
+        {
+          "value": 7,
+          "label": "Snake"
+        },
+        {
+          "value": 3,
+          "label": "Neon"
+        },
+        {
+          "value": 4,
+          "label": "Wave"
+        },
+        {
+          "value": 6,
+          "label": "Raindrop"
+        },
+        {
+          "value": 8,
+          "label": "Press action"
+        },
+        {
+          "value": 10,
+          "label": "Sine wave"
+        },
+        {
+          "value": 11,
+          "label": "Kaleidoscope"
+        },
+        {
+          "value": 12,
+          "label": "Line wave"
+        },
+        {
+          "value": 14,
+          "label": "Laser"
+        },
+        {
+          "value": 15,
+          "label": "Circle wave"
+        },
+        {
+          "value": 16,
+          "label": "Dazzling"
+        },
+        {
+          "value": 19,
+          "label": "Press action off"
+        },
+        {
+          "value": 24,
+          "label": "Fireworks"
+        }
+      ],
+      "key": "effect",
+      "label": "Effect",
+      "name": "Effect",
+      "anchor": "kb.space"
+    },
+    {
+      "type": "range",
+      "value": 4,
+      "min": 0,
+      "max": 4,
+      "unit": "",
+      "stepper": true,
+      "key": "brightness",
+      "label": "Brightness",
+      "name": "Brightness",
+      "anchor": "kb.esc"
+    },
+    {
+      "type": "toggle",
+      "value": false,
+      "key": "rainbow",
+      "label": "Rainbow colors",
+      "name": "Rainbow colors",
+      "anchor": "kb.edge"
+    },
+    {
+      "type": "colour",
+      "value": "#3653AB",
+      "swatches": [
+        "#FF0000",
+        "#FF7A00",
+        "#FFD400",
+        "#00FF00",
+        "#00E5FF",
+        "#0000FF",
+        "#8A00FF",
+        "#FF00C8",
+        "#FFFFFF"
+      ],
+      "selected": true,
+      "key": "color",
+      "label": "Colour",
+      "name": "Colour",
+      "anchor": "kb.center"
     }
   ],
-  "more": false,
-  "sections": [],
+  "more": true,
+  "sections": [
+    {
+      "title": "Lighting",
+      "controls": [
+        {
+          "type": "choice",
+          "value": 1,
+          "options": [
+            {
+              "value": 0,
+              "label": "Off"
+            },
+            {
+              "value": 1,
+              "label": "Always on"
+            },
+            {
+              "value": 2,
+              "label": "Breath"
+            },
+            {
+              "value": 18,
+              "label": "Meteor"
+            },
+            {
+              "value": 5,
+              "label": "Ripple"
+            },
+            {
+              "value": 23,
+              "label": "Train"
+            },
+            {
+              "value": 17,
+              "label": "Rain down"
+            },
+            {
+              "value": 9,
+              "label": "Converge"
+            },
+            {
+              "value": 7,
+              "label": "Snake"
+            },
+            {
+              "value": 3,
+              "label": "Neon"
+            },
+            {
+              "value": 4,
+              "label": "Wave"
+            },
+            {
+              "value": 6,
+              "label": "Raindrop"
+            },
+            {
+              "value": 8,
+              "label": "Press action"
+            },
+            {
+              "value": 10,
+              "label": "Sine wave"
+            },
+            {
+              "value": 11,
+              "label": "Kaleidoscope"
+            },
+            {
+              "value": 12,
+              "label": "Line wave"
+            },
+            {
+              "value": 14,
+              "label": "Laser"
+            },
+            {
+              "value": 15,
+              "label": "Circle wave"
+            },
+            {
+              "value": 16,
+              "label": "Dazzling"
+            },
+            {
+              "value": 19,
+              "label": "Press action off"
+            },
+            {
+              "value": 24,
+              "label": "Fireworks"
+            }
+          ],
+          "key": "effect",
+          "label": "Effect",
+          "name": "Effect",
+          "anchor": "kb.space"
+        },
+        {
+          "type": "range",
+          "value": 4,
+          "min": 0,
+          "max": 4,
+          "unit": "",
+          "stepper": true,
+          "key": "brightness",
+          "label": "Brightness",
+          "name": "Brightness",
+          "anchor": "kb.esc"
+        },
+        {
+          "type": "toggle",
+          "value": false,
+          "key": "rainbow",
+          "label": "Rainbow colors",
+          "name": "Rainbow colors",
+          "anchor": "kb.edge"
+        },
+        {
+          "type": "colour",
+          "value": "#3653AB",
+          "swatches": [
+            "#FF0000",
+            "#FF7A00",
+            "#FFD400",
+            "#00FF00",
+            "#00E5FF",
+            "#0000FF",
+            "#8A00FF",
+            "#FF00C8",
+            "#FFFFFF"
+          ],
+          "selected": true,
+          "key": "color",
+          "label": "Colour",
+          "name": "Colour",
+          "anchor": "kb.center"
+        }
+      ],
+      "note": null
+    }
+  ],
   "footer": "Firmware 511"
 }

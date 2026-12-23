@@ -20,14 +20,34 @@ public sealed record Ry5088Lighting(byte Effect, int Speed, int Brightness, byte
     /// </summary>
     public string ShownColor => ColorMode switch
     {
-        8 when Rgb == (0xFA, 0xFF, 0xFA) => "#FFFFFF",
-        8 => $"#{Rgb.R:X2}{Rgb.G:X2}{Rgb.B:X2}",
-        7 => "rainbow",
-        < 7 => $"preset {Presets[ColorMode]}",
+        FixedColor => ColorHex,
+        Rainbow => "rainbow",
+        < Rainbow => $"preset {ColorHex}",
         _ => $"mode {ColorMode}",
     };
 
+    /// <summary>The colour as #RRGGBB. Under a rainbow it is the last fixed one, which the keyboard keeps.</summary>
+    public string ColorHex => ColorMode < Rainbow ? Presets[ColorMode]
+        : Rgb == StoredWhite ? "#FFFFFF"
+        : $"#{Rgb.R:X2}{Rgb.G:X2}{Rgb.B:X2}";
+
+    /// <summary>Akko Cloud stores white as this greener one and shows it as white.</summary>
+    static readonly (byte, byte, byte) StoredWhite = (0xFA, 0xFF, 0xFA);
+
+    public Ry5088Lighting WithColor((byte R, byte G, byte B) rgb) =>
+        this with { ColorMode = FixedColor, Rgb = rgb == (0xFF, 0xFF, 0xFF) ? StoredWhite : rgb };
+
+    /// <summary>Switches the effect, moving <see cref="Option"/> to one the new effect has.</summary>
+    public Ry5088Lighting WithEffect(Ry5088Effect effect) =>
+        this with { Effect = effect.Id, Option = effect.Options.Contains(Option) ? Option : effect.Options[0] };
+
     static readonly string[] Presets = ["#FF0000", "#00FF00", "#0000FF", "#FF5500", "#7700FF", "#FFFF00", "#FFFFFF"];
+}
+
+/// <summary>An effect the keyboard offers. <paramref name="Options"/> are its valid directions or patterns; [0] when it has none.</summary>
+public sealed record Ry5088Effect(byte Id, bool HasSpeed, bool HasColor, params IReadOnlyList<byte> Options)
+{
+    public string Name => Ry5088Protocol.EffectNames[Id];
 }
 
 /// <summary>Seconds.</summary>
@@ -69,6 +89,20 @@ public static class Ry5088Protocol
         "Converge", "Sine wave", "Kaleidoscope", "Line wave", "User picture", "Laser", "Circle wave",
         "Dazzling", "Rain down", "Meteor", "Press action off", "Music 3", "Screen colour", "Music 2",
         "Train", "Fireworks", "User colour",
+    ];
+
+    /// <summary>
+    /// The effects Akko Cloud offers for the 5075 V5 HE TMR (its light layout "ge"), in its order, after Off.
+    /// Left out are the ones that need Akko Cloud running or a picture drawn there: User picture, Music 2 and Screen colour.
+    /// </summary>
+    public static readonly IReadOnlyList<Ry5088Effect> OfferedEffects =
+    [
+        new(0, false, false, 0), new(1, false, true, 0), new(2, true, true, 0), new(18, true, true, 0),
+        new(5, true, true, 0), new(23, true, true, 0), new(17, true, true, 0), new(9, true, true, 0),
+        new(7, true, true, 0, 1), new(3, true, false, 0), new(4, true, true, 2, 3), new(6, true, true, 0),
+        new(8, true, true, 0), new(10, true, true, 0), new(11, true, true, 0, 1), new(12, true, true, 0),
+        new(14, true, true, 0), new(15, true, true, 0, 1), new(16, true, true, 0), new(19, true, true, 0),
+        new(24, true, true, 0, 1),
     ];
 
     /// <summary>Polling codes of 0x83 reply byte 2, as Hz.</summary>
