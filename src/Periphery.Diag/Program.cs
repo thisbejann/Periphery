@@ -55,6 +55,22 @@ foreach (var device in manager.Devices)
     }
 }
 
+if (Ry5088Dongle.TryOpen() is { } akko)
+{
+    using (akko)
+    {
+        Console.WriteLine("== Keyboard (ry5088 dongle 38EE:0000)");
+        try
+        {
+            DumpRy5088(akko);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"   error: {ex.Message}");
+        }
+    }
+}
+
 // --rewrite: write every current value back unchanged and confirm a re-read matches.
 // Exercises all write paths without altering the devices.
 if (args.Contains("--rewrite"))
@@ -117,6 +133,28 @@ if (args.Contains("--rewrite"))
 
 static bool Same(MouseSettings a, MouseSettings b) =>
     a with { Stages = [] } == b with { Stages = [] } && a.Stages.SequenceEqual(b.Stages);
+
+static void DumpRy5088(Ry5088Dongle dongle)
+{
+    var status = dongle.ReadStatus();
+    Console.WriteLine($"   online={status.KeyboardOnline} battery={status.KeyboardBattery}% paired={status.Paired}");
+    if (!status.KeyboardOnline) return;
+
+    var id = Ry5088Protocol.ParseIdentity(dongle.Query(Ry5088Protocol.Command.GetUsbVersion))!;
+    var model = AkkoModelCatalog.Find(id.DeviceId);
+    var rf = Ry5088Protocol.ParseRfVersion(dongle.Query(Ry5088Protocol.Command.GetRfVersion));
+    Console.WriteLine($"   model id={id.DeviceId} displayName={model?.DisplayName ?? "?"} name={model?.Name ?? "?"}");
+    Console.WriteLine($"   firmware=0x{id.Firmware:X4} rf={(rf is > 0 ? $"0x{rf:X4}" : "none")} bootloader={id.InBootloader}");
+
+    var lighting = Ry5088Protocol.ParseLighting(dongle.Query(Ry5088Protocol.Command.GetLedParam))!;
+    Console.WriteLine($"   effect={lighting.EffectName} brightness={lighting.Brightness} speed={lighting.Speed} option={lighting.Option} color={lighting.ShownColor}");
+
+    var polling = Ry5088Protocol.ParsePollingHz(dongle.Query(Ry5088Protocol.Command.GetReport));
+    Console.WriteLine($"   polling={(polling is { } hz ? $"{hz}Hz" : "unknown")}");
+
+    var sleep = Ry5088Protocol.ParseSleep(dongle.Query(Ry5088Protocol.Command.GetSleepTime))!;
+    Console.WriteLine($"   sleep bt={sleep.BluetoothSleep}s 2.4g={sleep.WirelessSleep}s deepSleep bt={sleep.BluetoothDeepSleep}s 2.4g={sleep.WirelessDeepSleep}s");
+}
 
 static async Task DumpEndpoints(AudioHeadset headset)
 {
