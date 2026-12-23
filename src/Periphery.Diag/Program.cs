@@ -98,6 +98,14 @@ if (args.Contains("--rewrite"))
                     var light = await akko.ReadLightingAsync();
                     await akko.WriteLightingAsync(light);
                     Console.WriteLine($"keyboard lighting rewrite: OK, unchanged ({light})");
+                    if (await akko.ReadPollingHzAsync() is { } rate)
+                    {
+                        await akko.WritePollingHzAsync(rate);
+                        Console.WriteLine($"keyboard polling rewrite: OK, unchanged ({rate} Hz)");
+                    }
+                    var sleep = await akko.ReadSleepAsync();
+                    await akko.WriteSleepAsync(sleep);
+                    Console.WriteLine($"keyboard sleep rewrite: OK, unchanged ({sleep})");
                     break;
                 case RongyuanKeyboard:
                     Console.WriteLine("keyboard rewrite: skipped (keyboard asleep)");

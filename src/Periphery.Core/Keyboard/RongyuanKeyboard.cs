@@ -14,6 +14,11 @@ public interface IRongyuanKeyboard
     Task<Ry5088Lighting> ReadLightingAsync();
     /// <summary>Writes the lighting and reads it back. Throws when the keyboard didn't take it.</summary>
     Task WriteLightingAsync(Ry5088Lighting lighting);
+    /// <summary>Null for a polling code this driver doesn't know.</summary>
+    Task<int?> ReadPollingHzAsync();
+    Task WritePollingHzAsync(int hz);
+    Task<Ry5088Sleep> ReadSleepAsync();
+    Task WriteSleepAsync(Ry5088Sleep sleep);
 }
 
 /// <summary>
@@ -102,9 +107,13 @@ public sealed class RongyuanKeyboard : Peripheral, IRongyuanKeyboard
         throw new InvalidDataException($"the keyboard kept its old {what}");
     });
 
-    /// <summary>Null for a polling code this table doesn't know.</summary>
-    public Task<int?> ReadPollingHzAsync() => RunAsync(dongle => ParsePollingHz(dongle.Query(Command.GetReport)));
-    public Task<Ry5088Sleep> ReadSleepAsync() => RunAsync(dongle => ParseSleep(dongle.Query(Command.GetSleepTime))!);
+    public Task<int?> ReadPollingHzAsync() => RunAsync(ReadPollingHz);
+    public Task WritePollingHzAsync(int hz) => WriteAsync(PollingFrame(hz), ReadPollingHz, hz, "polling rate");
+    public Task<Ry5088Sleep> ReadSleepAsync() => RunAsync(ReadSleep);
+    public Task WriteSleepAsync(Ry5088Sleep sleep) => WriteAsync(SleepFrame(sleep), ReadSleep, sleep, "sleep times");
+
+    static int? ReadPollingHz(Ry5088Dongle dongle) => ParsePollingHz(dongle.Query(Command.GetReport));
+    static Ry5088Sleep ReadSleep(Ry5088Dongle dongle) => ParseSleep(dongle.Query(Command.GetSleepTime))!;
 
     /// <summary>
     /// Runs one exchange on the pool. A handle goes stale when the dongle is replugged faster than a device scan
