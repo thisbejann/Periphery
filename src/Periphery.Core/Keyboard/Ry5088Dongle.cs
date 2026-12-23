@@ -13,32 +13,30 @@ public sealed class Ry5088Dongle : IDisposable
     const int FeatureLength = Ry5088Protocol.FrameLength + 1;
 
     const byte Status = 0xF7, Address = 0xF6, AddressKeyboard = 0x0A, Fetch = 0xFC;
-    const int Polls = 5, PollIntervalMs = 100, Attempts = 3, SettleMs = 10;
+    const int Polls = 5, PollIntervalMs = 100, Attempts = 5, SettleMs = 10;
 
     readonly HidStream _stream;
     readonly Lock _gate = new();
 
     Ry5088Dongle(HidStream stream) => _stream = stream;
 
-    public static Ry5088Dongle? TryOpen()
+    public static Ry5088Dongle? TryOpen(HidDevice device)
     {
-        foreach (var device in DeviceList.Local.GetHidDevices(VendorId, ProductId))
+        try
         {
-            if (!IsRelayInterface(device)) continue;
-            try
-            {
-                if (device.TryOpen(out HidStream stream)) return new Ry5088Dongle(stream);
-            }
-            catch (Exception ex)
-            {
-                Log.Warn($"Open failed for {device.DevicePath}: {ex.Message}");
-            }
+            return device.TryOpen(out HidStream stream) ? new Ry5088Dongle(stream) : null;
         }
-        return null;
+        catch (Exception ex)
+        {
+            Log.Warn($"Open failed for {device.DevicePath}: {ex.Message}");
+            return null;
+        }
     }
 
-    static bool IsRelayInterface(HidDevice device)
+    /// <summary>Whether this is the dongle's vendor interface, the one that relays to the keyboard.</summary>
+    public static bool IsCandidate(HidDevice device)
     {
+        if (device.VendorID != VendorId || device.ProductID != ProductId) return false;
         try
         {
             return device.GetMaxFeatureReportLength() == FeatureLength

@@ -1,0 +1,43 @@
+{
+  "id": "akko",
+  "kind": "keyboard",
+  "name": "Test Akko",
+  "detail": "",
+  "badge": "71%",
+  "status": null,
+  "busy": false,
+  "loaded": true,
+  "finish": null,
+  "summary": "71%",
+  "rank": 1,
+  "look": {
+    "pattern": "static",
+    "level": 0.5,
+    "speed": 0.5,
+    "rainbow": false,
+    "reverse": false,
+    "color": "#3B82F6"
+  },
+  "cards": [
+    {
+      "type": "battery",
+      "value": 71,
+      "note": null,
+      "key": "battery",
+      "label": "Battery",
+      "name": "Battery",
+      "anchor": "kb.center"
+    },
+    {
+      "type": "info",
+      "value": "2.4G dongle",
+      "key": "connection",
+      "label": "Connection",
+      "name": "Connection",
+      "anchor": "kb.port"
+    }
+  ],
+  "more": false,
+  "sections": [],
+  "footer": "Firmware 511"
+}

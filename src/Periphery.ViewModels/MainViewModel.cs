@@ -67,6 +67,8 @@ public sealed partial class MainViewModel : ObservableObject
     public async Task OnShownAsync()
     {
         if (Selected is { IsBusy: false } selected) await selected.LoadAsync();
+        // The Akko sleeps after two minutes and wakes with a key press, so its card is often out of date.
+        await RefreshKeyboardStatusAsync();
     }
 
     partial void OnSelectedChanged(DeviceViewModel? value)
@@ -109,9 +111,26 @@ public sealed partial class MainViewModel : ObservableObject
     {
         CompxMouse m => new MouseViewModel(m, m, _time),
         EvisionKeyboard k => new KeyboardViewModel(k, k, _time),
+        RongyuanKeyboard k => new AkkoKeyboardViewModel(k, k, _time),
         AudioHeadset h => new HeadsetViewModel(h, _time),
         _ => new UnsupportedViewModel(device, _time),
     };
+
+    async Task RefreshKeyboardStatusAsync()
+    {
+        foreach (var keyboard in Devices.OfType<AkkoKeyboardViewModel>())
+        {
+            if (keyboard.IsBusy) continue;
+            try
+            {
+                await keyboard.RefreshStatusAsync();
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"Keyboard status refresh failed: {ex.Message}");
+            }
+        }
+    }
 
     async Task RefreshBatteryBadgesAsync()
     {
@@ -132,6 +151,7 @@ public sealed partial class MainViewModel : ObservableObject
                 Log.Warn($"Battery refresh failed: {ex.Message}");
             }
         }
+        await RefreshKeyboardStatusAsync();
         foreach (var headset in Devices.OfType<HeadsetViewModel>())
         {
             if (!headset.HasBattery || headset.IsBusy) continue;
