@@ -137,6 +137,90 @@
       "label": "Brightness",
       "name": "Brightness",
       "anchor": "kb.esc"
+    },
+    {
+      "type": "choice",
+      "value": 8000,
+      "options": [
+        {
+          "value": 125,
+          "label": "125 Hz"
+        },
+        {
+          "value": 250,
+          "label": "250 Hz"
+        },
+        {
+          "value": 500,
+          "label": "500 Hz"
+        },
+        {
+          "value": 1000,
+          "label": "1000 Hz"
+        },
+        {
+          "value": 2000,
+          "label": "2000 Hz"
+        },
+        {
+          "value": 4000,
+          "label": "4000 Hz"
+        },
+        {
+          "value": 8000,
+          "label": "8000 Hz"
+        }
+      ],
+      "key": "polling",
+      "label": "Polling rate",
+      "name": "Polling rate",
+      "anchor": "kb.port"
+    },
+    {
+      "type": "choice",
+      "value": 120,
+      "options": [
+        {
+          "value": 60,
+          "label": "1 minute"
+        },
+        {
+          "value": 120,
+          "label": "2 minutes"
+        },
+        {
+          "value": 180,
+          "label": "3 minutes"
+        },
+        {
+          "value": 300,
+          "label": "5 minutes"
+        },
+        {
+          "value": 600,
+          "label": "10 minutes"
+        },
+        {
+          "value": 900,
+          "label": "15 minutes"
+        },
+        {
+          "value": 1200,
+          "label": "20 minutes"
+        },
+        {
+          "value": 1800,
+          "label": "30 minutes"
+        },
+        {
+          "value": 3600,
+          "label": "60 minutes"
+        }
+      ],
+      "key": "sleep",
+      "label": "Sleep after",
+      "name": "Sleep after",
+      "anchor": "kb.edge"
     }
   ],
   "more": true,
@@ -253,6 +337,96 @@
           "label": "Brightness",
           "name": "Brightness",
           "anchor": "kb.esc"
+        }
+      ],
+      "note": null
+    },
+    {
+      "title": "Keyboard",
+      "controls": [
+        {
+          "type": "choice",
+          "value": 8000,
+          "options": [
+            {
+              "value": 125,
+              "label": "125 Hz"
+            },
+            {
+              "value": 250,
+              "label": "250 Hz"
+            },
+            {
+              "value": 500,
+              "label": "500 Hz"
+            },
+            {
+              "value": 1000,
+              "label": "1000 Hz"
+            },
+            {
+              "value": 2000,
+              "label": "2000 Hz"
+            },
+            {
+              "value": 4000,
+              "label": "4000 Hz"
+            },
+            {
+              "value": 8000,
+              "label": "8000 Hz"
+            }
+          ],
+          "key": "polling",
+          "label": "Polling rate",
+          "name": "Polling rate",
+          "anchor": "kb.port"
+        },
+        {
+          "type": "choice",
+          "value": 120,
+          "options": [
+            {
+              "value": 60,
+              "label": "1 minute"
+            },
+            {
+              "value": 120,
+              "label": "2 minutes"
+            },
+            {
+              "value": 180,
+              "label": "3 minutes"
+            },
+            {
+              "value": 300,
+              "label": "5 minutes"
+            },
+            {
+              "value": 600,
+              "label": "10 minutes"
+            },
+            {
+              "value": 900,
+              "label": "15 minutes"
+            },
+            {
+              "value": 1200,
+              "label": "20 minutes"
+            },
+            {
+              "value": 1800,
+              "label": "30 minutes"
+            },
+            {
+              "value": 3600,
+              "label": "60 minutes"
+            }
+          ],
+          "key": "sleep",
+          "label": "Sleep after",
+          "name": "Sleep after",
+          "anchor": "kb.edge"
         }
       ],
       "note": null

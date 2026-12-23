@@ -14,6 +14,13 @@ public sealed partial class AkkoKeyboardViewModel(Peripheral device, IRongyuanKe
     /// <summary>The lighting block as shown. Null until the keyboard has been read once.</summary>
     [ObservableProperty] public partial Ry5088Lighting? Lighting { get; set; }
 
+    /// <summary>Null when the keyboard reports a rate Periphery doesn't know.</summary>
+    [ObservableProperty] public partial int? PollingHz { get; set; }
+    /// <summary>All four times, because a write sends them all. The flyout changes only the 2.4G one.</summary>
+    [ObservableProperty] public partial Ry5088Sleep? Sleep { get; set; }
+
+    static readonly int[] SleepMinutes = [1, 2, 3, 5, 10, 15, 20, 30, 60];
+
     static Ry5088Effect? Offered(byte effect) => Ry5088Protocol.OfferedEffects.FirstOrDefault(e => e.Id == effect);
 
     /// <summary>The look the 3D keys simulate for each effect. Effects not listed show the colour steadily.</summary>
@@ -44,10 +51,10 @@ public sealed partial class AkkoKeyboardViewModel(Peripheral device, IRongyuanKe
     protected override bool HasPanel => IsOnline && Lighting is not null;
 
     protected override IReadOnlyList<Control> Cards() => IsOnline
-        ? [new BatteryControl("battery", "Battery", BatteryPercent, null) { Anchor = "kb.port" }, .. LightingControls()]
+        ? [new BatteryControl("battery", "Battery", BatteryPercent, null) { Anchor = "kb.port" }, .. LightingControls(), .. PowerControls()]
         : [new AwayControl("power", "Keyboard", "Asleep", "Press a key, then retry") { Anchor = "kb.center" }];
 
-    protected override IReadOnlyList<ControlSection> Sections() => HasPanel ? [new("Lighting", LightingControls())] : [];
+    protected override IReadOnlyList<ControlSection> Sections() => HasPanel ? [new("Lighting", LightingControls()), new("Keyboard", PowerControls())] : [];
 
     /// <summary>Only what the current effect uses: Neon has no colour, Always on has no speed.</summary>
     List<Control> LightingControls()
@@ -67,6 +74,27 @@ public sealed partial class AkkoKeyboardViewModel(Peripheral device, IRongyuanKe
         }
         return controls;
     }
+
+    List<Control> PowerControls()
+    {
+        List<Control> controls =
+        [
+            new ChoiceControl("polling", "Polling rate", PollingHz, [.. Ry5088Protocol.PollingHz.Order().Select(hz => new ChoiceOption(hz, $"{hz} Hz"))]) { Anchor = "kb.port" },
+        ];
+        if (Sleep is { } sleep)
+        {
+            var seconds = SleepMinutes.Select(m => m * 60).Append(sleep.WirelessSleep).Distinct().Order();
+            controls.Add(new ChoiceControl("sleep", "Sleep after", sleep.WirelessSleep, [.. seconds.Select(s => new ChoiceOption(s, Duration(s)))]) { Anchor = "kb.edge" });
+        }
+        return controls;
+    }
+
+    static string Duration(int seconds) => seconds switch
+    {
+        60 => "1 minute",
+        _ when seconds % 60 == 0 => $"{seconds / 60} minutes",
+        _ => $"{seconds} seconds",
+    };
 
     /// <summary>The offered effects, plus the current one when Akko Cloud set one that isn't offered here.</summary>
     static ChoiceOption[] EffectChoices(byte current) =>
@@ -103,6 +131,20 @@ public sealed partial class AkkoKeyboardViewModel(Peripheral device, IRongyuanKe
                 var rgb = KeyboardViewModel.TryParseColor(value.GetString()) ?? throw new FormatException("not a #RRGGBB colour");
                 Change("color", l => l.WithColor(rgb), RestoreColor, debounce: true);
                 break;
+            case "polling":
+                int hz = OneOf(Ry5088Protocol.PollingHz, value.GetInt32());
+                var oldHz = PollingHz;
+                if (hz == oldHz) break;
+                PollingHz = hz;
+                Apply("polling", () => keyboard.WritePollingHzAsync(hz), "polling rate", () => PollingHz = oldHz);
+                break;
+            case "sleep" when Sleep is { } oldSleep:
+                int seconds = value.GetInt32();
+                if (seconds == oldSleep.WirelessSleep) break;
+                var sleep = oldSleep with { WirelessSleep = OneOf(SleepMinutes, seconds / 60) * 60 };
+                Sleep = sleep;
+                Apply("sleep", () => keyboard.WriteSleepAsync(sleep), "sleep time", () => Sleep = oldSleep);
+                break;
             default:
                 throw new InvalidOperationException($"unknown keyboard setting {key}");
         }
@@ -128,7 +170,12 @@ public sealed partial class AkkoKeyboardViewModel(Peripheral device, IRongyuanKe
     protected override async Task LoadCoreAsync()
     {
         var status = await keyboard.ReadStatusAsync();
-        if (status.Online) Lighting = await keyboard.ReadLightingAsync();
+        if (status.Online)
+        {
+            Lighting = await keyboard.ReadLightingAsync();
+            PollingHz = await keyboard.ReadPollingHzAsync();
+            Sleep = await keyboard.ReadSleepAsync();
+        }
         Show(status);
     }
 
