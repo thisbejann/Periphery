@@ -11,6 +11,9 @@ public sealed record RongyuanStatus(bool Online, int Battery, Ry5088Paired Paire
 public interface IRongyuanKeyboard
 {
     Task<RongyuanStatus> ReadStatusAsync();
+    Task<Ry5088Lighting> ReadLightingAsync();
+    /// <summary>Writes the lighting and reads it back. Throws when the keyboard didn't take it.</summary>
+    Task WriteLightingAsync(Ry5088Lighting lighting);
 }
 
 /// <summary>
@@ -19,6 +22,8 @@ public interface IRongyuanKeyboard
 /// </summary>
 public sealed class RongyuanKeyboard : Peripheral, IRongyuanKeyboard
 {
+    const int ReadBacks = 3, ReadBackIntervalMs = 100;
+
     readonly HidDevice _device;
     readonly Lock _gate = new();
     Ry5088Dongle? _dongle;
@@ -76,7 +81,27 @@ public sealed class RongyuanKeyboard : Peripheral, IRongyuanKeyboard
     });
 
     public Task<ushort> ReadRfVersionAsync() => RunAsync(dongle => ParseRfVersion(dongle.Query(Command.GetRfVersion))!.Value);
-    public Task<Ry5088Lighting> ReadLightingAsync() => RunAsync(dongle => ParseLighting(dongle.Query(Command.GetLedParam))!);
+    public Task<Ry5088Lighting> ReadLightingAsync() => RunAsync(ReadLighting);
+
+    public Task WriteLightingAsync(Ry5088Lighting lighting) => WriteAsync(LightingFrame(lighting), ReadLighting, lighting, "lighting");
+
+    static Ry5088Lighting ReadLighting(Ry5088Dongle dongle) => ParseLighting(dongle.Query(Command.GetLedParam))!;
+
+    /// <summary>
+    /// The keyboard never confirms a write, and one another program interrupts is lost silently,
+    /// so a write counts only once the value reads back.
+    /// </summary>
+    Task<T> WriteAsync<T>(byte[] frame, Func<Ry5088Dongle, T> read, T expected, string what) => RunAsync(dongle =>
+    {
+        dongle.Write(frame);
+        for (int i = 0; i < ReadBacks; i++)
+        {
+            if (i > 0) Thread.Sleep(ReadBackIntervalMs);
+            if (EqualityComparer<T>.Default.Equals(read(dongle), expected)) return expected;
+        }
+        throw new InvalidDataException($"the keyboard kept its old {what}");
+    });
+
     /// <summary>Null for a polling code this table doesn't know.</summary>
     public Task<int?> ReadPollingHzAsync() => RunAsync(dongle => ParsePollingHz(dongle.Query(Command.GetReport)));
     public Task<Ry5088Sleep> ReadSleepAsync() => RunAsync(dongle => ParseSleep(dongle.Query(Command.GetSleepTime))!);

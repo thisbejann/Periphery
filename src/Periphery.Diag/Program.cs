@@ -60,11 +60,13 @@ foreach (var device in manager.Devices)
 }
 
 // --rewrite: write every current value back unchanged and confirm a re-read matches.
-// Exercises all write paths without altering the devices.
+// Exercises all write paths without altering the devices. "--rewrite keyboard" does only that kind.
 if (args.Contains("--rewrite"))
 {
+    var only = args.SkipWhile(a => a != "--rewrite").Skip(1).FirstOrDefault();
     foreach (var device in manager.Devices)
     {
+        if (only is not null && !only.Equals(device.Kind.ToString(), StringComparison.OrdinalIgnoreCase)) continue;
         try
         {
             switch (device)
@@ -89,6 +91,16 @@ if (args.Contains("--rewrite"))
                     var reread = await keyboard.ReadConfigAsync();
                     var diffs = Enumerable.Range(0, 56).Where(i => before[i] != reread[i]).ToList();
                     Console.WriteLine($"keyboard rewrite: {(diffs.Count == 0 ? "OK, unchanged" : "changed bytes " + string.Join(",", diffs))}");
+                    break;
+
+                case RongyuanKeyboard akko when (await akko.ReadStatusAsync()).Online:
+                    // Each write reads itself back and throws on a mismatch, which stops the rest.
+                    var light = await akko.ReadLightingAsync();
+                    await akko.WriteLightingAsync(light);
+                    Console.WriteLine($"keyboard lighting rewrite: OK, unchanged ({light})");
+                    break;
+                case RongyuanKeyboard:
+                    Console.WriteLine("keyboard rewrite: skipped (keyboard asleep)");
                     break;
 
                 case CMediaHeadset cmedia:

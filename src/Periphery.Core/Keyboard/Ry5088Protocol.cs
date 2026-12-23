@@ -11,6 +11,9 @@ public sealed record Ry5088Lighting(byte Effect, int Speed, int Brightness, byte
 {
     public string EffectName => Effect < Ry5088Protocol.EffectNames.Length ? Ry5088Protocol.EffectNames[Effect] : $"unknown({Effect})";
 
+    /// <summary>The colour modes of the 5075 V5 HE TMR's model class; other ry5088 classes swap the two.</summary>
+    public const byte Rainbow = 7, FixedColor = 8;
+
     /// <summary>
     /// The colour the keys show. Mode 8 uses <see cref="Rgb"/>, 7 is rainbow, 0–6 pick a preset.
     /// These values are those of the 5075 V5 HE TMR's model class; other ry5088 classes swap 7 and 8.
@@ -37,6 +40,8 @@ public sealed record Ry5088Sleep(int BluetoothSleep, int WirelessSleep, int Blue
 public static class Ry5088Protocol
 {
     public const int FrameLength = 64;
+    /// <summary>Brightness and speed run from 0 to this.</summary>
+    public const int MaxLevel = 4;
 
     public static class Command
     {
@@ -45,9 +50,10 @@ public static class Ry5088Protocol
         public const byte GetLedParam = 0x87;
         public const byte GetReport = 0x83;
         public const byte GetSleepTime = 0x91;
+        public const byte SetLedParam = 0x07;
     }
 
-    /// <summary>The only commands <see cref="Frame"/> builds. Every write is one of these with bit 7 cleared.</summary>
+    /// <summary>The only commands <see cref="Frame"/> builds. Each write has its own builder, which checks its values.</summary>
     public static readonly IReadOnlySet<byte> Reads = new HashSet<byte>
     {
         Command.GetUsbVersion, Command.GetRfVersion, Command.GetLedParam, Command.GetReport, Command.GetSleepTime,
@@ -73,6 +79,37 @@ public static class Ry5088Protocol
         frame[0] = cmd;
         frame[7] = (byte)(0xFF - cmd);
         return frame;
+    }
+
+    /// <summary>
+    /// Builds the 0x07 lighting write, which sends the whole block and carries the "Bit8" checksum.
+    /// Throws for values the keyboard doesn't have, so a misread block can't be written back.
+    /// </summary>
+    public static byte[] LightingFrame(Ry5088Lighting lighting)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(lighting.Effect, EffectNames.Length);
+        ArgumentOutOfRangeException.ThrowIfNegative(lighting.Speed);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(lighting.Speed, MaxLevel);
+        ArgumentOutOfRangeException.ThrowIfNegative(lighting.Brightness);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(lighting.Brightness, MaxLevel);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(lighting.Option, 0x0F);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(lighting.ColorMode, Ry5088Lighting.FixedColor);
+        var frame = new byte[FrameLength];
+        frame[0] = Command.SetLedParam;
+        frame[1] = lighting.Effect;
+        frame[2] = (byte)(MaxLevel - lighting.Speed);
+        frame[3] = (byte)lighting.Brightness;
+        frame[4] = (byte)(lighting.Option << 4 | lighting.ColorMode);
+        (frame[5], frame[6], frame[7]) = lighting.Rgb;
+        frame[8] = Checksum(frame.AsSpan(0, 8));
+        return frame;
+    }
+
+    static byte Checksum(ReadOnlySpan<byte> bytes)
+    {
+        int sum = 0;
+        foreach (var b in bytes) sum += b;
+        return (byte)(0xFF - (sum & 0xFF));
     }
 
     /// <summary>
@@ -104,7 +141,7 @@ public static class Ry5088Protocol
 
     public static Ry5088Lighting? ParseLighting(ReadOnlySpan<byte> reply) =>
         Echoes(reply, Command.GetLedParam)
-            ? new(reply[1], 4 - reply[2], reply[3], (byte)(reply[4] >> 4), (byte)(reply[4] & 0x0F), (reply[5], reply[6], reply[7]))
+            ? new(reply[1], MaxLevel - reply[2], reply[3], (byte)(reply[4] >> 4), (byte)(reply[4] & 0x0F), (reply[5], reply[6], reply[7]))
             : null;
 
     public static int? ParsePollingHz(ReadOnlySpan<byte> reply) =>
