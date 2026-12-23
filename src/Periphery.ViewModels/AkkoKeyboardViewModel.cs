@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Periphery.Core;
 using Periphery.Core.Devices;
 using Periphery.Core.Keyboard;
 
@@ -16,10 +17,10 @@ public sealed partial class AkkoKeyboardViewModel(Peripheral device, IRongyuanKe
 
     /// <summary>Null when the keyboard reports a rate Periphery doesn't know.</summary>
     [ObservableProperty] public partial int? PollingHz { get; set; }
-    /// <summary>All four times, because a write sends them all. The flyout changes only the 2.4G one.</summary>
+    /// <summary>All four times, because a write sends them all. The flyout changes only the 2.4G one. Null when the last read timed out.</summary>
     [ObservableProperty] public partial Ry5088Sleep? Sleep { get; set; }
 
-    static readonly int[] SleepMinutes = [1, 2, 3, 5, 10, 15, 20, 30, 60];
+    static readonly int[] SleepSeconds = [60, 120, 180, 300, 600, 900, 1200, 1800, 3600];
 
     static Ry5088Effect? Offered(byte effect) => Ry5088Protocol.OfferedEffects.FirstOrDefault(e => e.Id == effect);
 
@@ -83,7 +84,7 @@ public sealed partial class AkkoKeyboardViewModel(Peripheral device, IRongyuanKe
         ];
         if (Sleep is { } sleep)
         {
-            var seconds = SleepMinutes.Select(m => m * 60).Append(sleep.WirelessSleep).Distinct().Order();
+            var seconds = SleepSeconds.Append(sleep.WirelessSleep).Distinct().Order();
             controls.Add(new ChoiceControl("sleep", "Sleep after", sleep.WirelessSleep, [.. seconds.Select(s => new ChoiceOption(s, Duration(s)))]) { Anchor = "kb.edge" });
         }
         return controls;
@@ -141,7 +142,7 @@ public sealed partial class AkkoKeyboardViewModel(Peripheral device, IRongyuanKe
             case "sleep" when Sleep is { } oldSleep:
                 int seconds = value.GetInt32();
                 if (seconds == oldSleep.WirelessSleep) break;
-                var sleep = oldSleep with { WirelessSleep = OneOf(SleepMinutes, seconds / 60) * 60 };
+                var sleep = oldSleep with { WirelessSleep = OneOf(SleepSeconds, seconds) };
                 Sleep = sleep;
                 Apply("sleep", () => keyboard.WriteSleepAsync(sleep), "sleep time", () => Sleep = oldSleep);
                 break;
@@ -174,17 +175,34 @@ public sealed partial class AkkoKeyboardViewModel(Peripheral device, IRongyuanKe
         {
             Lighting = await keyboard.ReadLightingAsync();
             PollingHz = await keyboard.ReadPollingHzAsync();
-            Sleep = await keyboard.ReadSleepAsync();
+            Sleep = await TryReadSleepAsync();
         }
         Show(status);
     }
 
-    /// <summary>Re-reads battery and connection; a keyboard that just woke gets a full load.</summary>
+    /// <summary>
+    /// This read can time out while Akko Cloud uses the dongle. That hides only the sleep control: old times aren't
+    /// kept, because the next write would send them all back.
+    /// </summary>
+    async Task<Ry5088Sleep?> TryReadSleepAsync()
+    {
+        try
+        {
+            return await keyboard.ReadSleepAsync();
+        }
+        catch (TimeoutException ex)
+        {
+            Log.Warn($"Sleep times on {Name}: {ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>Re-reads battery and connection; a keyboard that just woke, or whose sleep times are missing, gets a full load.</summary>
     public async Task RefreshStatusAsync()
     {
         bool wasOnline = IsOnline;
         Show(await keyboard.ReadStatusAsync());
-        if (IsOnline && !wasOnline) await LoadAsync();
+        if (IsOnline && (!wasOnline || Sleep is null)) await LoadAsync();
     }
 
     void Show(RongyuanStatus status)

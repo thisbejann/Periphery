@@ -116,12 +116,30 @@ public sealed class AkkoKeyboardViewModelTests : IDisposable
     [InlineData(0)]
     [InlineData(7200)]
     [InlineData(59)]
+    [InlineData(61)]
     public async Task A_sleep_time_that_is_not_offered_is_rejected(int seconds)
     {
         await _vm.LoadAsync();
 
         Assert.Throws<InvalidOperationException>(() => _vm.Set("sleep", Json(seconds)));
         Assert.Empty(_keyboard.SleepWrites);
+    }
+
+    [Fact]
+    public async Task A_sleep_read_that_times_out_hides_only_the_sleep_control_until_the_next_refresh()
+    {
+        _keyboard.SleepReadTimesOut = true;
+        await _vm.LoadAsync();
+
+        Assert.Equal("71% · Always on", _vm.Summary);
+        Assert.Equal(8000, _vm.PollingHz);
+        Assert.Null(_vm.Status);
+        Assert.Null(_vm.Sleep);
+
+        _keyboard.SleepReadTimesOut = false;
+        await _vm.RefreshStatusAsync();
+
+        Assert.Equal(_keyboard.Sleep, _vm.Sleep);
     }
 
     [Fact]
