@@ -26,8 +26,9 @@ Every feature follows this loop. Write no code for a feature before its tickets 
 - After opening a PR, watch it until every check is green.
 - A PR that changes anything visible (flyout, tray icon, menus) shows it in its description: screenshots or GIFs of the real app, with before/after when it changes existing UI. The user reviews from the PR without checking out the branch.
   - Capture with the `verify-periphery` skill.
+  - The repo is public, so crop each image to Periphery's own UI. Leave out other windows, chat or agent transcripts, browser tabs, other tray icons, wallpaper, names and file paths. Check every frame of a GIF.
   - Commit the images to `pr-<number>/` on the orphan `pr-screenshots` branch (never to the feature branch).
-  - Embed them with `https://github.com/thisbejann/Periphery/blob/pr-screenshots/pr-<number>/<file>?raw=true`. These links render in private repos too; `raw.githubusercontent.com` links don't.
+  - Embed them with `https://github.com/thisbejann/Periphery/blob/pr-screenshots/pr-<number>/<file>?raw=true`.
 
 ## Rules and what enforces them
 
