@@ -1,0 +1,35 @@
+{
+  "id": "akko",
+  "kind": "keyboard",
+  "name": "Test Akko",
+  "detail": "",
+  "badge": "asleep",
+  "status": null,
+  "busy": false,
+  "loaded": true,
+  "finish": null,
+  "summary": "Asleep",
+  "rank": 1,
+  "look": {
+    "pattern": "static",
+    "level": 0,
+    "speed": 0.5,
+    "rainbow": false,
+    "reverse": false,
+    "color": "#3B82F6"
+  },
+  "cards": [
+    {
+      "type": "away",
+      "value": "Asleep",
+      "hint": "Press a key, then retry",
+      "key": "power",
+      "label": "Keyboard",
+      "name": "Keyboard",
+      "anchor": "kb.center"
+    }
+  ],
+  "more": false,
+  "sections": [],
+  "footer": null
+}

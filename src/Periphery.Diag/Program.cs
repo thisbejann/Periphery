@@ -35,6 +35,10 @@ foreach (var device in manager.Devices)
                 Console.WriteLine($"   color=#{c[EvisionConfig.Red]:X2}{c[EvisionConfig.Green]:X2}{c[EvisionConfig.Blue]:X2} winLock={c[EvisionConfig.WinLock]} wasdSwap={c[EvisionConfig.WasdSwap]} polling={c[EvisionConfig.PollingRate]}");
                 break;
 
+            case RongyuanKeyboard akko:
+                await DumpRongyuan(akko);
+                break;
+
             case CMediaHeadset cmedia:
                 await DumpEndpoints(cmedia);
                 if (cmedia.ReadBatteryAsync() is { } read) Console.WriteLine($"   {await read}");
@@ -52,22 +56,6 @@ foreach (var device in manager.Devices)
     catch (Exception ex)
     {
         Console.WriteLine($"   error: {ex.Message}");
-    }
-}
-
-if (Ry5088Dongle.TryOpen() is { } akko)
-{
-    using (akko)
-    {
-        Console.WriteLine("== Keyboard (ry5088 dongle 38EE:0000)");
-        try
-        {
-            DumpRy5088(akko);
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"   error: {ex.Message}");
-        }
     }
 }
 
@@ -134,25 +122,23 @@ if (args.Contains("--rewrite"))
 static bool Same(MouseSettings a, MouseSettings b) =>
     a with { Stages = [] } == b with { Stages = [] } && a.Stages.SequenceEqual(b.Stages);
 
-static void DumpRy5088(Ry5088Dongle dongle)
+static async Task DumpRongyuan(RongyuanKeyboard keyboard)
 {
-    var status = dongle.ReadStatus();
-    Console.WriteLine($"   online={status.KeyboardOnline} battery={status.KeyboardBattery}% paired={status.Paired}");
-    if (!status.KeyboardOnline) return;
+    var status = await keyboard.ReadStatusAsync();
+    Console.WriteLine($"   online={status.Online} battery={status.Battery}% paired={status.Paired}");
+    if (!status.Online) return;
 
-    var id = Ry5088Protocol.ParseIdentity(dongle.Query(Ry5088Protocol.Command.GetUsbVersion))!;
-    var model = AkkoModelCatalog.Find(id.DeviceId);
-    var rf = Ry5088Protocol.ParseRfVersion(dongle.Query(Ry5088Protocol.Command.GetRfVersion));
-    Console.WriteLine($"   model id={id.DeviceId} displayName={model?.DisplayName ?? "?"} name={model?.Name ?? "?"}");
-    Console.WriteLine($"   firmware=0x{id.Firmware:X4} rf={(rf is > 0 ? $"0x{rf:X4}" : "none")} bootloader={id.InBootloader}");
+    if (status.Identity is { } id)
+    {
+        var rf = await keyboard.ReadRfVersionAsync();
+        Console.WriteLine($"   model id={id.DeviceId} name={AkkoModelCatalog.Find(id.DeviceId)?.Name ?? "?"}");
+        Console.WriteLine($"   firmware=0x{id.Firmware:X4} rf={(rf > 0 ? $"0x{rf:X4}" : "none")} bootloader={id.InBootloader}");
+    }
 
-    var lighting = Ry5088Protocol.ParseLighting(dongle.Query(Ry5088Protocol.Command.GetLedParam))!;
+    var lighting = await keyboard.ReadLightingAsync();
     Console.WriteLine($"   effect={lighting.EffectName} brightness={lighting.Brightness} speed={lighting.Speed} option={lighting.Option} color={lighting.ShownColor}");
-
-    var polling = Ry5088Protocol.ParsePollingHz(dongle.Query(Ry5088Protocol.Command.GetReport));
-    Console.WriteLine($"   polling={(polling is { } hz ? $"{hz}Hz" : "unknown")}");
-
-    var sleep = Ry5088Protocol.ParseSleep(dongle.Query(Ry5088Protocol.Command.GetSleepTime))!;
+    Console.WriteLine($"   polling={(await keyboard.ReadPollingHzAsync() is { } hz ? $"{hz}Hz" : "unknown")}");
+    var sleep = await keyboard.ReadSleepAsync();
     Console.WriteLine($"   sleep bt={sleep.BluetoothSleep}s 2.4g={sleep.WirelessSleep}s deepSleep bt={sleep.BluetoothDeepSleep}s 2.4g={sleep.WirelessDeepSleep}s");
 }
 

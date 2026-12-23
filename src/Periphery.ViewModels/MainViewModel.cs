@@ -109,6 +109,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         CompxMouse m => new MouseViewModel(m, m, _time),
         EvisionKeyboard k => new KeyboardViewModel(k, k, _time),
+        RongyuanKeyboard k => new AkkoKeyboardViewModel(k, k, _time),
         AudioHeadset h => new HeadsetViewModel(h, _time),
         _ => new UnsupportedViewModel(device, _time),
     };
@@ -130,6 +131,18 @@ public sealed partial class MainViewModel : ObservableObject
             catch (Exception ex)
             {
                 Log.Warn($"Battery refresh failed: {ex.Message}");
+            }
+        }
+        foreach (var keyboard in Devices.OfType<AkkoKeyboardViewModel>())
+        {
+            if (keyboard.IsBusy) continue;
+            try
+            {
+                await keyboard.RefreshStatusAsync();
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"Keyboard status refresh failed: {ex.Message}");
             }
         }
         foreach (var headset in Devices.OfType<HeadsetViewModel>())

@@ -20,25 +20,23 @@ public sealed class Ry5088Dongle : IDisposable
 
     Ry5088Dongle(HidStream stream) => _stream = stream;
 
-    public static Ry5088Dongle? TryOpen()
+    public static Ry5088Dongle? TryOpen(HidDevice device)
     {
-        foreach (var device in DeviceList.Local.GetHidDevices(VendorId, ProductId))
+        try
         {
-            if (!IsRelayInterface(device)) continue;
-            try
-            {
-                if (device.TryOpen(out HidStream stream)) return new Ry5088Dongle(stream);
-            }
-            catch (Exception ex)
-            {
-                Log.Warn($"Open failed for {device.DevicePath}: {ex.Message}");
-            }
+            return device.TryOpen(out HidStream stream) ? new Ry5088Dongle(stream) : null;
         }
-        return null;
+        catch (Exception ex)
+        {
+            Log.Warn($"Open failed for {device.DevicePath}: {ex.Message}");
+            return null;
+        }
     }
 
-    static bool IsRelayInterface(HidDevice device)
+    /// <summary>Whether this is the dongle's vendor interface, the one that relays to the keyboard.</summary>
+    public static bool IsCandidate(HidDevice device)
     {
+        if (device.VendorID != VendorId || device.ProductID != ProductId) return false;
         try
         {
             return device.GetMaxFeatureReportLength() == FeatureLength

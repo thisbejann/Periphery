@@ -100,6 +100,11 @@ public sealed class DeviceManager : IDisposable
                 claimed.Add((device.VendorID, device.ProductID));
                 found[device.DevicePath] = async () => await EvisionKeyboard.TryCreateAsync(device, device.DevicePath);
             }
+            else if (Ry5088Dongle.IsCandidate(device))
+            {
+                claimed.Add((device.VendorID, device.ProductID));
+                found[device.DevicePath] = async () => await RongyuanKeyboard.TryCreateAsync(device, device.DevicePath);
+            }
         }
 
         // Anything else that presents itself as a mouse or keyboard is listed without settings.

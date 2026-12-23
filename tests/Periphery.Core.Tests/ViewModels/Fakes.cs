@@ -117,6 +117,22 @@ sealed class FakeKeyboard(EvisionConfig config) : Peripheral, IEvisionKeyboard
     public override void Dispose() { }
 }
 
+sealed class FakeAkkoKeyboard : Peripheral, IRongyuanKeyboard
+{
+    public static readonly Ry5088Identity Identity = new(3800, 0x0511, false);
+
+    public RongyuanStatus Status { get; set; } = new(true, 71, Ry5088Paired.Keyboard, Identity);
+
+    public override string Id => "akko";
+    public override PeripheralKind Kind => PeripheralKind.Keyboard;
+    public override string Name => "Test Akko";
+    public override string Detail => "";
+
+    public Task<RongyuanStatus> ReadStatusAsync() => Task.FromResult(Status);
+
+    public override void Dispose() { }
+}
+
 sealed class FakeHeadset(EndpointInfo? speaker = null, EndpointInfo? mic = null) : AudioHeadset("Test headset", speaker, mic, ""), ICMediaHeadset
 {
     public HeadsetBattery? Battery { get; set; }

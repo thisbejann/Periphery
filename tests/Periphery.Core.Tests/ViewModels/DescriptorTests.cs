@@ -185,6 +185,24 @@ public sealed class DescriptorTests
     }
 
     [Fact]
+    public async Task Akko_keyboard_awake()
+    {
+        using var keyboard = new FakeAkkoKeyboard();
+        var vm = new AkkoKeyboardViewModel(keyboard, keyboard, _time);
+        await vm.LoadAsync();
+        AssertPinned("akko-awake", vm);
+    }
+
+    [Fact]
+    public async Task Akko_keyboard_asleep_offers_only_a_retry()
+    {
+        using var keyboard = new FakeAkkoKeyboard { Status = new(false, 0, Ry5088Paired.Keyboard, null) };
+        var vm = new AkkoKeyboardViewModel(keyboard, keyboard, _time);
+        await vm.LoadAsync();
+        AssertPinned("akko-asleep", vm);
+    }
+
+    [Fact]
     public void A_control_cannot_be_built_without_a_name()
     {
         Assert.Throws<ArgumentException>(() => new ToggleControl("key", " ", false));
