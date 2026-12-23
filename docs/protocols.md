@@ -180,7 +180,8 @@ keyboard (`Jx.sendMsg`). Battery is then reported as 100 %.
 | 0xF1 | (dongle id) | `[1..2]` dongle id (u16 LE). Akko Cloud asks only the boot dongles 3151:5016/501A. This **Dongle** doesn't answer it. |
 
 The matching writes are `cmd & 0x7F` with the same layout: 0x03 polling (code in `[2]`), 0x07
-lighting, 0x11 sleep, 0x04 profile, 0x09 options. Periphery sends 0x07 (lighting).
+lighting, 0x11 sleep, 0x04 profile, 0x09 options. Periphery sends 0x03, 0x07 and
+0x11, all with the layout of their read. 0x11 sends all four times.
 
 **Writes.** A write goes through the same handshake as a read, up to step 3; the keyboard doesn't confirm
 it. Akko Cloud assumes it landed. Periphery reads the block back and reports the write as failed when it
@@ -213,6 +214,10 @@ Akko Cloud's `setLightSetting` sends 0x07 as `[1]` effect, `[2]` 4 − speed, `[
 has no speed, and Neon has neither colour nor rainbow. Periphery doesn't offer User picture, Music 2 and
 Screen colour, which need Akko Cloud to draw or stream them.
 
+**Sleep times.** Akko Cloud calls the first 2.4G time the "close backlight" time and offers 1–60 minutes.
+For this model it offers a deep-sleep time over Bluetooth only (10–60 minutes), so Periphery changes just the
+2.4G sleep time and sends the other three back as read.
+
 **Wired USB (#68).** The command set and frame are the same (`Jx` sends the framed command as a
 feature report). Only the dongle handshake drops out.
 
@@ -240,5 +245,6 @@ retry read it. A driver should expect the odd timeout while Akko Cloud polls and
   `38EE:0001` with a vendor `MI_02` like the dongle's, not the table's 3151:5030; nothing was sent to it.
 - Akko: the Bluetooth path (`55`-prefixed output reports, battery in input report `77`). It is out of
   scope and was only read.
-- Akko: the writes 0x03, 0x11, 0x04 and 0x09. They come from the code only. 0x07 was sent to the real
-  keyboard with its current values, which read back unchanged.
+- Akko: the writes 0x04 and 0x09. They come from the code only, and Periphery doesn't send them.
+- Akko: that 0x03, 0x07 and 0x11 change a value. They were sent to the real keyboard with its current
+  values, which read back unchanged; that alone can't tell a landed write from an ignored one.

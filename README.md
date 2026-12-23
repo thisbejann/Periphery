@@ -8,7 +8,7 @@ the hardware as you make them.
 |---|---|
 | ATK / Compx mice (103 models, e.g. A9 Air) | polling rate, DPI stages + active stage, lift-off, debounce, motion sync, angle snapping, ripple control, long-distance mode, sleep; battery shown in tray |
 | EVision keyboards (e.g. FEKER IK75) | effect, brightness, speed, colour / rainbow, direction, polling rate, Win-key lock, WASD swap |
-| Akko 5075 V5 HE TMR (Rongyuan ry5088, 2.4G dongle) | effect, brightness, speed, colour / rainbow; battery shown in tray |
+| Akko 5075 V5 HE TMR (Rongyuan ry5088, 2.4G dongle) | effect, brightness, speed, colour / rainbow, polling rate, sleep; battery shown in tray |
 | C-Media headsets (e.g. MCHOSE V9 PRO) | volume + mute, mic volume + mute, 10-band EQ with presets, surround, virtual bass, voice clarity, brilliance, adaptive volume, AI / mic noise reduction |
 | Any other headset | volume + mute for headphones and mic |
 

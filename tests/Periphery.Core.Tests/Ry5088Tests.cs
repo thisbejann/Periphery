@@ -141,6 +141,38 @@ public class Ry5088ProtocolTests
         Assert.Equal(new Ry5088Sleep(120, 120, 780, 780), sleep);
     }
 
+    [Theory]
+    [InlineData(8000, 0, 0xFC)]
+    [InlineData(1000, 3, 0xF9)]
+    [InlineData(125, 6, 0xF6)]
+    public void Polling_write_carries_the_code_and_checksum(int hz, byte code, byte checksum)
+    {
+        Assert.Equal([0x03, 0, code, 0, 0, 0, 0, checksum], Ry5088Protocol.PollingFrame(hz)[..8]);
+    }
+
+    [Fact]
+    public void Polling_write_refuses_a_rate_without_a_code()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Ry5088Protocol.PollingFrame(3000));
+    }
+
+    [Fact]
+    public void Sleep_write_sends_all_four_times_where_the_read_has_them()
+    {
+        var frame = Ry5088Protocol.SleepFrame(new(120, 600, 780, 900));
+
+        Assert.Equal([0x11, 0, 0, 0, 0, 0, 0, 0xEE, 0x78, 0x00, 0x58, 0x02, 0x0C, 0x03, 0x84, 0x03], frame[..16]);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(59)]
+    [InlineData(3601)]
+    public void Sleep_write_refuses_times_akko_cloud_would_not_set(int seconds)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Ry5088Protocol.SleepFrame(new(120, seconds, 780, 780)));
+    }
+
     [Fact]
     public void Replies_to_another_command_are_rejected()
     {

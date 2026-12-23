@@ -18,7 +18,7 @@ public sealed partial class FlyoutPageTests(Browser browser)
         ["mouse"] = ["activeStage", "angleSnapping", "debounceMs", "liftOff", "longDistance", "motionSync", "pollingHz", "rippleControl", "sleep", "stageCount", "stages"],
         ["keyboard"] = ["brightness", "color", "effect", "polling", "rainbow", "reverse", "speed", "wasdSwap", "winLock"],
         // Speed is missing: the effects this walk lands on (Always on, Off) have none.
-        ["akko"] = ["brightness", "color", "effect", "rainbow"],
+        ["akko"] = ["brightness", "color", "effect", "polling", "rainbow", "sleep"],
         ["headset"] = ["band", "effect", "eqEnabled", "eqPreset", "micEffect", "micMuted", "micVolume", "muted", "volume"],
     };
 

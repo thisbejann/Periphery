@@ -102,6 +102,60 @@ public sealed class AkkoKeyboardViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task Changing_the_sleep_time_leaves_the_bluetooth_and_deep_sleep_times_alone()
+    {
+        _keyboard.Sleep = new(180, 120, 780, 900);
+        await _vm.LoadAsync();
+
+        _vm.Set("sleep", Json(600));
+
+        Assert.Equal(new Ry5088Sleep(180, 600, 780, 900), Assert.Single(_keyboard.SleepWrites));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(7200)]
+    [InlineData(59)]
+    [InlineData(61)]
+    public async Task A_sleep_time_that_is_not_offered_is_rejected(int seconds)
+    {
+        await _vm.LoadAsync();
+
+        Assert.Throws<InvalidOperationException>(() => _vm.Set("sleep", Json(seconds)));
+        Assert.Empty(_keyboard.SleepWrites);
+    }
+
+    [Fact]
+    public async Task A_sleep_read_that_times_out_hides_only_the_sleep_control_until_the_next_refresh()
+    {
+        _keyboard.SleepReadTimesOut = true;
+        await _vm.LoadAsync();
+
+        Assert.Equal("71% · Always on", _vm.Summary);
+        Assert.Equal(8000, _vm.PollingHz);
+        Assert.Null(_vm.Status);
+        Assert.Null(_vm.Sleep);
+
+        _keyboard.SleepReadTimesOut = false;
+        await _vm.RefreshStatusAsync();
+
+        Assert.Equal(_keyboard.Sleep, _vm.Sleep);
+    }
+
+    [Fact]
+    public async Task A_failed_polling_write_shows_the_old_rate_again()
+    {
+        await _vm.LoadAsync();
+        _keyboard.Results.Fail();
+
+        _vm.Set("polling", Json(1000));
+
+        Assert.Equal([1000], _keyboard.PollingWrites);
+        Assert.Equal(8000, _vm.PollingHz);
+        Assert.StartsWith("Couldn't apply polling rate", _vm.Status);
+    }
+
+    [Fact]
     public async Task The_badge_and_summary_show_the_battery()
     {
         await _vm.LoadAsync();

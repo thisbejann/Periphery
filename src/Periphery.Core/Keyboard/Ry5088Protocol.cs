@@ -62,6 +62,7 @@ public static class Ry5088Protocol
     public const int FrameLength = 64;
     /// <summary>Brightness and speed run from 0 to this.</summary>
     public const int MaxLevel = 4;
+    public const int MinSleepSeconds = 60, MaxSleepSeconds = 3600;
 
     public static class Command
     {
@@ -71,6 +72,8 @@ public static class Ry5088Protocol
         public const byte GetReport = 0x83;
         public const byte GetSleepTime = 0x91;
         public const byte SetLedParam = 0x07;
+        public const byte SetReport = 0x03;
+        public const byte SetSleepTime = 0x11;
     }
 
     /// <summary>The only commands <see cref="Frame"/> builds. Each write has its own builder, which checks its values.</summary>
@@ -103,7 +106,7 @@ public static class Ry5088Protocol
     ];
 
     /// <summary>Polling codes of 0x83 reply byte 2, as Hz.</summary>
-    static readonly int[] PollingHz = [8000, 4000, 2000, 1000, 500, 250, 125];
+    public static readonly IReadOnlyList<int> PollingHz = [8000, 4000, 2000, 1000, 500, 250, 125];
 
     /// <summary>Builds a read request with the "Bit7" checksum. Throws for anything outside <see cref="Reads"/>.</summary>
     public static byte[] Frame(byte cmd)
@@ -136,6 +139,38 @@ public static class Ry5088Protocol
         frame[4] = (byte)(lighting.Option << 4 | lighting.ColorMode);
         (frame[5], frame[6], frame[7]) = lighting.Rgb;
         frame[8] = Checksum(frame.AsSpan(0, 8));
+        return frame;
+    }
+
+    /// <summary>Builds the 0x03 polling-rate write. Throws for a rate the keyboard has no code for.</summary>
+    public static byte[] PollingFrame(int hz)
+    {
+        int code = PollingHz.ToList().IndexOf(hz);
+        if (code < 0) throw new ArgumentOutOfRangeException(nameof(hz), $"{hz} Hz is not a ry5088 polling rate");
+        var frame = new byte[FrameLength];
+        frame[0] = Command.SetReport;
+        frame[2] = (byte)code;
+        frame[7] = Checksum(frame.AsSpan(0, 7));
+        return frame;
+    }
+
+    /// <summary>
+    /// Builds the 0x11 sleep write, which sends all four times. Throws outside the 1–60 minutes
+    /// Akko Cloud offers, so a misread block can't be written back.
+    /// </summary>
+    public static byte[] SleepFrame(Ry5088Sleep sleep)
+    {
+        var frame = new byte[FrameLength];
+        frame[0] = Command.SetSleepTime;
+        int offset = 8;
+        foreach (int seconds in (int[])[sleep.BluetoothSleep, sleep.WirelessSleep, sleep.BluetoothDeepSleep, sleep.WirelessDeepSleep])
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(seconds, MinSleepSeconds, nameof(sleep));
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(seconds, MaxSleepSeconds, nameof(sleep));
+            BitConverter.TryWriteBytes(frame.AsSpan(offset, 2), (ushort)seconds);
+            offset += 2;
+        }
+        frame[7] = Checksum(frame.AsSpan(0, 7));
         return frame;
     }
 
@@ -179,7 +214,7 @@ public static class Ry5088Protocol
             : null;
 
     public static int? ParsePollingHz(ReadOnlySpan<byte> reply) =>
-        Echoes(reply, Command.GetReport) && reply[2] < PollingHz.Length ? PollingHz[reply[2]] : null;
+        Echoes(reply, Command.GetReport) && reply[2] < PollingHz.Count ? PollingHz[reply[2]] : null;
 
     public static Ry5088Sleep? ParseSleep(ReadOnlySpan<byte> reply) =>
         Echoes(reply, Command.GetSleepTime)

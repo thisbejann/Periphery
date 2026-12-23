@@ -142,6 +142,27 @@ sealed class FakeAkkoKeyboard : Peripheral, IRongyuanKeyboard
         return Results.Next();
     }
 
+    public Ry5088Sleep Sleep { get; set; } = new(120, 120, 780, 780);
+    public List<int> PollingWrites { get; } = [];
+    public List<Ry5088Sleep> SleepWrites { get; } = [];
+
+    public Task<int?> ReadPollingHzAsync() => Task.FromResult<int?>(8000);
+    public bool SleepReadTimesOut { get; set; }
+    public Task<Ry5088Sleep> ReadSleepAsync() =>
+        SleepReadTimesOut ? Task.FromException<Ry5088Sleep>(new TimeoutException("no reply")) : Task.FromResult(Sleep);
+
+    public Task WritePollingHzAsync(int hz)
+    {
+        PollingWrites.Add(hz);
+        return Results.Next();
+    }
+
+    public Task WriteSleepAsync(Ry5088Sleep sleep)
+    {
+        SleepWrites.Add(sleep);
+        return Results.Next();
+    }
+
     public override void Dispose() { }
 }
 
