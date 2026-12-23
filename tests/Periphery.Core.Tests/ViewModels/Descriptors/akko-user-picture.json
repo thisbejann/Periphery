@@ -1,0 +1,262 @@
+{
+  "id": "akko",
+  "kind": "keyboard",
+  "name": "Test Akko",
+  "detail": "",
+  "badge": "71%",
+  "status": null,
+  "busy": false,
+  "loaded": true,
+  "finish": null,
+  "summary": "71% · User picture",
+  "rank": 1,
+  "look": {
+    "pattern": "static",
+    "level": 0.75,
+    "speed": 0.5,
+    "rainbow": false,
+    "reverse": false,
+    "color": "#FF0000"
+  },
+  "cards": [
+    {
+      "type": "battery",
+      "value": 71,
+      "note": null,
+      "key": "battery",
+      "label": "Battery",
+      "name": "Battery",
+      "anchor": "kb.port"
+    },
+    {
+      "type": "choice",
+      "value": 13,
+      "options": [
+        {
+          "value": 0,
+          "label": "Off"
+        },
+        {
+          "value": 1,
+          "label": "Always on"
+        },
+        {
+          "value": 2,
+          "label": "Breath"
+        },
+        {
+          "value": 18,
+          "label": "Meteor"
+        },
+        {
+          "value": 5,
+          "label": "Ripple"
+        },
+        {
+          "value": 23,
+          "label": "Train"
+        },
+        {
+          "value": 17,
+          "label": "Rain down"
+        },
+        {
+          "value": 9,
+          "label": "Converge"
+        },
+        {
+          "value": 7,
+          "label": "Snake"
+        },
+        {
+          "value": 3,
+          "label": "Neon"
+        },
+        {
+          "value": 4,
+          "label": "Wave"
+        },
+        {
+          "value": 6,
+          "label": "Raindrop"
+        },
+        {
+          "value": 8,
+          "label": "Press action"
+        },
+        {
+          "value": 10,
+          "label": "Sine wave"
+        },
+        {
+          "value": 11,
+          "label": "Kaleidoscope"
+        },
+        {
+          "value": 12,
+          "label": "Line wave"
+        },
+        {
+          "value": 14,
+          "label": "Laser"
+        },
+        {
+          "value": 15,
+          "label": "Circle wave"
+        },
+        {
+          "value": 16,
+          "label": "Dazzling"
+        },
+        {
+          "value": 19,
+          "label": "Press action off"
+        },
+        {
+          "value": 24,
+          "label": "Fireworks"
+        },
+        {
+          "value": 13,
+          "label": "User picture (set in Akko Cloud)"
+        }
+      ],
+      "key": "effect",
+      "label": "Effect",
+      "name": "Effect",
+      "anchor": "kb.space"
+    },
+    {
+      "type": "range",
+      "value": 3,
+      "min": 0,
+      "max": 4,
+      "unit": "",
+      "stepper": true,
+      "key": "brightness",
+      "label": "Brightness",
+      "name": "Brightness",
+      "anchor": "kb.esc"
+    }
+  ],
+  "more": true,
+  "sections": [
+    {
+      "title": "Lighting",
+      "controls": [
+        {
+          "type": "choice",
+          "value": 13,
+          "options": [
+            {
+              "value": 0,
+              "label": "Off"
+            },
+            {
+              "value": 1,
+              "label": "Always on"
+            },
+            {
+              "value": 2,
+              "label": "Breath"
+            },
+            {
+              "value": 18,
+              "label": "Meteor"
+            },
+            {
+              "value": 5,
+              "label": "Ripple"
+            },
+            {
+              "value": 23,
+              "label": "Train"
+            },
+            {
+              "value": 17,
+              "label": "Rain down"
+            },
+            {
+              "value": 9,
+              "label": "Converge"
+            },
+            {
+              "value": 7,
+              "label": "Snake"
+            },
+            {
+              "value": 3,
+              "label": "Neon"
+            },
+            {
+              "value": 4,
+              "label": "Wave"
+            },
+            {
+              "value": 6,
+              "label": "Raindrop"
+            },
+            {
+              "value": 8,
+              "label": "Press action"
+            },
+            {
+              "value": 10,
+              "label": "Sine wave"
+            },
+            {
+              "value": 11,
+              "label": "Kaleidoscope"
+            },
+            {
+              "value": 12,
+              "label": "Line wave"
+            },
+            {
+              "value": 14,
+              "label": "Laser"
+            },
+            {
+              "value": 15,
+              "label": "Circle wave"
+            },
+            {
+              "value": 16,
+              "label": "Dazzling"
+            },
+            {
+              "value": 19,
+              "label": "Press action off"
+            },
+            {
+              "value": 24,
+              "label": "Fireworks"
+            },
+            {
+              "value": 13,
+              "label": "User picture (set in Akko Cloud)"
+            }
+          ],
+          "key": "effect",
+          "label": "Effect",
+          "name": "Effect",
+          "anchor": "kb.space"
+        },
+        {
+          "type": "range",
+          "value": 3,
+          "min": 0,
+          "max": 4,
+          "unit": "",
+          "stepper": true,
+          "key": "brightness",
+          "label": "Brightness",
+          "name": "Brightness",
+          "anchor": "kb.esc"
+        }
+      ],
+      "note": null
+    }
+  ],
+  "footer": "Firmware 511"
+}

@@ -3,8 +3,8 @@ using HidSharp;
 namespace Periphery.Core.Keyboard;
 
 /// <summary>
-/// Read-only access to a ry5088 keyboard through its Rongyuan 8K dongle (38EE:0000, interface MI_02).
-/// The only bytes it sends are F7, F6 0A, FC and <see cref="Ry5088Protocol.Frame"/> of a read.
+/// Relays <see cref="Ry5088Protocol"/> frames to a ry5088 keyboard through its Rongyuan 8K dongle (38EE:0000,
+/// interface MI_02). Of its own it sends only F7, F6 0A and FC.
 /// </summary>
 public sealed class Ry5088Dongle : IDisposable
 {
@@ -78,6 +78,22 @@ public sealed class Ry5088Dongle : IDisposable
             }
         }
         throw new TimeoutException($"No reply to 0x{cmd:X2} from the ry5088 dongle");
+    }
+
+    /// <summary>Relays a write. The keyboard doesn't confirm it, so read the value back.</summary>
+    public void Write(byte[] frame)
+    {
+        lock (_gate)
+        {
+            for (int attempt = 0; attempt < Attempts; attempt++)
+            {
+                if (!PollStatus(s => s.CanSend)) continue;
+                Send([Address, AddressKeyboard]);
+                Send(frame);
+                return;
+            }
+        }
+        throw new TimeoutException("The ry5088 dongle can't reach the keyboard");
     }
 
     bool PollStatus(Func<Ry5088DongleStatus, bool> ready)

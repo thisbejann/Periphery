@@ -11,20 +11,43 @@ public sealed record Ry5088Lighting(byte Effect, int Speed, int Brightness, byte
 {
     public string EffectName => Effect < Ry5088Protocol.EffectNames.Length ? Ry5088Protocol.EffectNames[Effect] : $"unknown({Effect})";
 
+    /// <summary>The colour modes of the 5075 V5 HE TMR's model class; other ry5088 classes swap the two.</summary>
+    public const byte Rainbow = 7, FixedColor = 8;
+
     /// <summary>
     /// The colour the keys show. Mode 8 uses <see cref="Rgb"/>, 7 is rainbow, 0–6 pick a preset.
     /// These values are those of the 5075 V5 HE TMR's model class; other ry5088 classes swap 7 and 8.
     /// </summary>
     public string ShownColor => ColorMode switch
     {
-        8 when Rgb == (0xFA, 0xFF, 0xFA) => "#FFFFFF",
-        8 => $"#{Rgb.R:X2}{Rgb.G:X2}{Rgb.B:X2}",
-        7 => "rainbow",
-        < 7 => $"preset {Presets[ColorMode]}",
+        FixedColor => ColorHex,
+        Rainbow => "rainbow",
+        < Rainbow => $"preset {ColorHex}",
         _ => $"mode {ColorMode}",
     };
 
+    /// <summary>The colour as #RRGGBB. Under a rainbow it is the last fixed one, which the keyboard keeps.</summary>
+    public string ColorHex => ColorMode < Rainbow ? Presets[ColorMode]
+        : Rgb == StoredWhite ? "#FFFFFF"
+        : $"#{Rgb.R:X2}{Rgb.G:X2}{Rgb.B:X2}";
+
+    /// <summary>Akko Cloud stores white as this greener one and shows it as white.</summary>
+    static readonly (byte, byte, byte) StoredWhite = (0xFA, 0xFF, 0xFA);
+
+    public Ry5088Lighting WithColor((byte R, byte G, byte B) rgb) =>
+        this with { ColorMode = FixedColor, Rgb = rgb == (0xFF, 0xFF, 0xFF) ? StoredWhite : rgb };
+
+    /// <summary>Switches the effect, moving <see cref="Option"/> to one the new effect has.</summary>
+    public Ry5088Lighting WithEffect(Ry5088Effect effect) =>
+        this with { Effect = effect.Id, Option = effect.Options.Contains(Option) ? Option : effect.Options[0] };
+
     static readonly string[] Presets = ["#FF0000", "#00FF00", "#0000FF", "#FF5500", "#7700FF", "#FFFF00", "#FFFFFF"];
+}
+
+/// <summary>An effect the keyboard offers. <paramref name="Options"/> are its valid directions or patterns; [0] when it has none.</summary>
+public sealed record Ry5088Effect(byte Id, bool HasSpeed, bool HasColor, params IReadOnlyList<byte> Options)
+{
+    public string Name => Ry5088Protocol.EffectNames[Id];
 }
 
 /// <summary>Seconds.</summary>
@@ -37,6 +60,8 @@ public sealed record Ry5088Sleep(int BluetoothSleep, int WirelessSleep, int Blue
 public static class Ry5088Protocol
 {
     public const int FrameLength = 64;
+    /// <summary>Brightness and speed run from 0 to this.</summary>
+    public const int MaxLevel = 4;
 
     public static class Command
     {
@@ -45,9 +70,10 @@ public static class Ry5088Protocol
         public const byte GetLedParam = 0x87;
         public const byte GetReport = 0x83;
         public const byte GetSleepTime = 0x91;
+        public const byte SetLedParam = 0x07;
     }
 
-    /// <summary>The only commands <see cref="Frame"/> builds. Every write is one of these with bit 7 cleared.</summary>
+    /// <summary>The only commands <see cref="Frame"/> builds. Each write has its own builder, which checks its values.</summary>
     public static readonly IReadOnlySet<byte> Reads = new HashSet<byte>
     {
         Command.GetUsbVersion, Command.GetRfVersion, Command.GetLedParam, Command.GetReport, Command.GetSleepTime,
@@ -62,6 +88,20 @@ public static class Ry5088Protocol
         "Train", "Fireworks", "User colour",
     ];
 
+    /// <summary>
+    /// The effects Akko Cloud offers for the 5075 V5 HE TMR (its light layout "ge"), in its order, after Off.
+    /// Left out are the ones that need Akko Cloud running or a picture drawn there: User picture, Music 2 and Screen colour.
+    /// </summary>
+    public static readonly IReadOnlyList<Ry5088Effect> OfferedEffects =
+    [
+        new(0, false, false, 0), new(1, false, true, 0), new(2, true, true, 0), new(18, true, true, 0),
+        new(5, true, true, 0), new(23, true, true, 0), new(17, true, true, 0), new(9, true, true, 0),
+        new(7, true, true, 0, 1), new(3, true, false, 0), new(4, true, true, 2, 3), new(6, true, true, 0),
+        new(8, true, true, 0), new(10, true, true, 0), new(11, true, true, 0, 1), new(12, true, true, 0),
+        new(14, true, true, 0), new(15, true, true, 0, 1), new(16, true, true, 0), new(19, true, true, 0),
+        new(24, true, true, 0, 1),
+    ];
+
     /// <summary>Polling codes of 0x83 reply byte 2, as Hz.</summary>
     static readonly int[] PollingHz = [8000, 4000, 2000, 1000, 500, 250, 125];
 
@@ -73,6 +113,37 @@ public static class Ry5088Protocol
         frame[0] = cmd;
         frame[7] = (byte)(0xFF - cmd);
         return frame;
+    }
+
+    /// <summary>
+    /// Builds the 0x07 lighting write, which sends the whole block and carries the "Bit8" checksum.
+    /// Throws for values the keyboard doesn't have, so a misread block can't be written back.
+    /// </summary>
+    public static byte[] LightingFrame(Ry5088Lighting lighting)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(lighting.Effect, EffectNames.Length);
+        ArgumentOutOfRangeException.ThrowIfNegative(lighting.Speed);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(lighting.Speed, MaxLevel);
+        ArgumentOutOfRangeException.ThrowIfNegative(lighting.Brightness);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(lighting.Brightness, MaxLevel);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(lighting.Option, 0x0F);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(lighting.ColorMode, Ry5088Lighting.FixedColor);
+        var frame = new byte[FrameLength];
+        frame[0] = Command.SetLedParam;
+        frame[1] = lighting.Effect;
+        frame[2] = (byte)(MaxLevel - lighting.Speed);
+        frame[3] = (byte)lighting.Brightness;
+        frame[4] = (byte)(lighting.Option << 4 | lighting.ColorMode);
+        (frame[5], frame[6], frame[7]) = lighting.Rgb;
+        frame[8] = Checksum(frame.AsSpan(0, 8));
+        return frame;
+    }
+
+    static byte Checksum(ReadOnlySpan<byte> bytes)
+    {
+        int sum = 0;
+        foreach (var b in bytes) sum += b;
+        return (byte)(0xFF - (sum & 0xFF));
     }
 
     /// <summary>
@@ -104,7 +175,7 @@ public static class Ry5088Protocol
 
     public static Ry5088Lighting? ParseLighting(ReadOnlySpan<byte> reply) =>
         Echoes(reply, Command.GetLedParam)
-            ? new(reply[1], 4 - reply[2], reply[3], (byte)(reply[4] >> 4), (byte)(reply[4] & 0x0F), (reply[5], reply[6], reply[7]))
+            ? new(reply[1], MaxLevel - reply[2], reply[3], (byte)(reply[4] >> 4), (byte)(reply[4] & 0x0F), (reply[5], reply[6], reply[7]))
             : null;
 
     public static int? ParsePollingHz(ReadOnlySpan<byte> reply) =>

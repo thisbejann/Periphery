@@ -17,6 +17,8 @@ public sealed partial class FlyoutPageTests(Browser browser)
     {
         ["mouse"] = ["activeStage", "angleSnapping", "debounceMs", "liftOff", "longDistance", "motionSync", "pollingHz", "rippleControl", "sleep", "stageCount", "stages"],
         ["keyboard"] = ["brightness", "color", "effect", "polling", "rainbow", "reverse", "speed", "wasdSwap", "winLock"],
+        // Speed is missing: the effects this walk lands on (Always on, Off) have none.
+        ["akko"] = ["brightness", "color", "effect", "rainbow"],
         ["headset"] = ["band", "effect", "eqEnabled", "eqPreset", "micEffect", "micMuted", "micVolume", "muted", "volume"],
     };
 
@@ -82,10 +84,13 @@ public sealed partial class FlyoutPageTests(Browser browser)
     [Theory]
     [InlineData("mouse")]
     [InlineData("keyboard")]
+    [InlineData("akko")]
     [InlineData("headset")]
-    public async Task Every_control_sends_a_change_the_view_model_accepts(string kind)
+    public async Task Every_control_sends_a_change_the_view_model_accepts(string which)
     {
-        using var devices = await Devices.LoadAsync();
+        bool akko = which == "akko";
+        string kind = akko ? "keyboard" : which;
+        using var devices = await Devices.LoadAsync(useAkko: akko);
         await using var flyout = await OpenAsync(devices);
         var device = devices[kind];
         var keys = new SortedSet<string>(StringComparer.Ordinal);
@@ -119,7 +124,7 @@ public sealed partial class FlyoutPageTests(Browser browser)
         await WorkControls(flyout.Page.Locator(".vbx-pop"), Act);
 
         Assert.True(rejected.Count == 0, string.Join('\n', rejected));
-        Assert.Equal(KeysSent[kind], keys);
+        Assert.Equal(KeysSent[which], keys);
     }
 
     static async Task WorkControls(ILocator scope, Func<Func<Task>, Task> act)
