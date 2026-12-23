@@ -13,7 +13,7 @@ public sealed class Ry5088Dongle : IDisposable
     const int FeatureLength = Ry5088Protocol.FrameLength + 1;
 
     const byte Status = 0xF7, Address = 0xF6, AddressKeyboard = 0x0A, Fetch = 0xFC;
-    const int Polls = 5, PollIntervalMs = 100, Attempts = 3, SettleMs = 10;
+    const int Polls = 5, PollIntervalMs = 100, Attempts = 5, SettleMs = 10;
 
     readonly HidStream _stream;
     readonly Lock _gate = new();
