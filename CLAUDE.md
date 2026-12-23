@@ -1,5 +1,22 @@
 # CLAUDE.md
 
+Periphery is a Windows tray app that configures the user's own mouse, keyboard and headset in place of each brand's own software.
+
+## Workflow
+
+Every feature follows this loop. Write no code for a feature before its tickets exist.
+
+1. **Plan, in one thread:** `/grill-with-docs` → `/to-spec` → `/to-tickets`. `/grill-with-docs` grills against the docs and code and fills in `GLOSSARY.md` and `docs/adr/` as terms and decisions settle; plain `/grilling` is for questions that don't touch code. Tickets are GitHub issues with blocking links.
+2. **Build, one thread per ticket:** `/ticket <n>` takes the issue to a green PR in its own worktree, with poteto-mode building it, then code review, PR, and watching checks. At most two tickets in flight, started in blocking order. `/ticket <n> --unattended` for scheduled overnight runs. An issue that already has a clear fix can skip step 1.
+3. **Merge by hand:** the user reviews the PR and merges it, then `git pull` on `main` before the next ticket.
+
+## Build (.NET)
+
+- `dotnet build -c Release` and `dotnet test -c Release` pass with zero warnings. `Directory.Build.props` treats warnings as errors and enforces `.editorconfig` style in the build, so fix the cause rather than suppressing it.
+- Suppress an analyzer rule only in `.editorconfig`, with a one-line comment that says why. Scope it to a folder glob when it applies to one area only.
+- The SDK is pinned in `global.json`; CI (`.github/workflows/ci.yml`) reads the same file.
+- CI also publishes `src/Periphery.Diag` trimmed, where trim warnings are errors too.
+
 ## Pull requests
 
 - Each new function, integration, redirection, or bugfix that is meant to ship gets its own branch off `main` and its own PR. Open it without being asked.
@@ -10,7 +27,7 @@
 - A PR that changes anything visible (flyout, tray icon, menus) shows it in its description: screenshots or GIFs of the real app, with before/after when it changes existing UI. The user reviews from the PR without checking out the branch.
   - Capture with the `verify-periphery` skill.
   - Commit the images to `pr-<number>/` on the orphan `pr-screenshots` branch (never to the feature branch).
-  - Embed them with `https://github.com/thisbejann/Periphery/blob/pr-screenshots/pr-<number>/<file>?raw=true`. The repo is private, so `raw.githubusercontent.com` links don't render.
+  - Embed them with `https://github.com/thisbejann/Periphery/blob/pr-screenshots/pr-<number>/<file>?raw=true`. These links render in private repos too; `raw.githubusercontent.com` links don't.
 
 ## Rules and what enforces them
 
