@@ -194,6 +194,15 @@ public sealed class DescriptorTests
     }
 
     [Fact]
+    public async Task Akko_keyboard_on_an_effect_periphery_does_not_offer()
+    {
+        using var keyboard = new FakeAkkoKeyboard { Lighting = new(Effect: 13, Speed: 2, Brightness: 3, Option: 0, ColorMode: 0, Rgb: (0, 200, 200)) };
+        var vm = new AkkoKeyboardViewModel(keyboard, keyboard, _time);
+        await vm.LoadAsync();
+        AssertPinned("akko-user-picture", vm);
+    }
+
+    [Fact]
     public async Task Akko_keyboard_asleep_offers_only_a_retry()
     {
         using var keyboard = new FakeAkkoKeyboard { Status = new(false, 0, Ry5088Paired.Keyboard, null) };

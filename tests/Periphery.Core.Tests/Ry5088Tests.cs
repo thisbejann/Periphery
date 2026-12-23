@@ -97,6 +97,31 @@ public class Ry5088ProtocolTests
     }
 
     [Fact]
+    public void Lighting_write_is_the_read_block_with_the_write_command_and_its_own_checksum()
+    {
+        var read = Reply(0x87, 0x04, 0x01, 0x03, 0x28, 0xFF, 0x59, 0x00);
+
+        var frame = Ry5088Protocol.LightingFrame(Ry5088Protocol.ParseLighting(read)!);
+
+        // 0xFF - ((07+04+01+03+28+FF+59+00) & 0xFF)
+        Assert.Equal([0x07, 0x04, 0x01, 0x03, 0x28, 0xFF, 0x59, 0x00, 0x70], frame[..9]);
+        Assert.Equal(64, frame.Length);
+        Assert.All(frame[9..], b => Assert.Equal(0, b));
+    }
+
+    [Theory]
+    [InlineData(26, 0, 0, 0, 8)]
+    [InlineData(1, 5, 0, 0, 8)]
+    [InlineData(1, -1, 0, 0, 8)]
+    [InlineData(1, 0, 5, 0, 8)]
+    [InlineData(1, 0, 0, 16, 8)]
+    [InlineData(1, 0, 0, 0, 9)]
+    public void Lighting_write_refuses_values_the_keyboard_does_not_have(byte effect, int speed, int brightness, byte option, byte mode)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Ry5088Protocol.LightingFrame(new(effect, speed, brightness, option, mode, (0, 0, 0))));
+    }
+
+    [Fact]
     public void Polling_reads_8000_Hz()
     {
         Assert.Equal(8000, Ry5088Protocol.ParsePollingHz(Reply(0x83, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x7C)));

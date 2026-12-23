@@ -130,6 +130,18 @@ sealed class FakeAkkoKeyboard : Peripheral, IRongyuanKeyboard
 
     public Task<RongyuanStatus> ReadStatusAsync() => Task.FromResult(Status);
 
+    public Ry5088Lighting Lighting { get; set; } = new(Effect: 1, Speed: 0, Brightness: 4, Option: 0, ColorMode: 8, Rgb: (0x36, 0x53, 0xAB));
+    public WriteResults Results { get; } = new();
+    public List<Ry5088Lighting> LightingWrites { get; } = [];
+
+    public Task<Ry5088Lighting> ReadLightingAsync() => Task.FromResult(Lighting);
+
+    public Task WriteLightingAsync(Ry5088Lighting lighting)
+    {
+        LightingWrites.Add(lighting);
+        return Results.Next();
+    }
+
     public override void Dispose() { }
 }
 

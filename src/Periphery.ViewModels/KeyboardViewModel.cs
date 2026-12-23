@@ -14,7 +14,8 @@ public sealed partial class KeyboardViewModel(Peripheral device, IEvisionKeyboar
     public IReadOnlyList<Option<int>> EffectOptions { get; private set; } = BuildEffects(null);
     public IReadOnlyList<Option<int>> PollingOptions { get; } =
         PollingHz.Select((hz, i) => new Option<int>(i, $"{hz} Hz")).ToList();
-    public IReadOnlyList<string> Swatches { get; } =
+    public IReadOnlyList<string> Swatches { get; } = DefaultSwatches;
+    internal static readonly string[] DefaultSwatches =
         ["#FF0000", "#FF7A00", "#FFD400", "#00FF00", "#00E5FF", "#0000FF", "#8A00FF", "#FF00C8", "#FFFFFF"];
 
     [ObservableProperty] public partial Option<int>? Effect { get; set; }
@@ -186,7 +187,7 @@ public sealed partial class KeyboardViewModel(Peripheral device, IEvisionKeyboar
         ColorHex = $"#{color.R:X2}{color.G:X2}{color.B:X2}";
     }
 
-    static (byte R, byte G, byte B)? TryParseColor(string? hex)
+    internal static (byte R, byte G, byte B)? TryParseColor(string? hex)
     {
         if (hex is null) return null;
         var s = hex.Trim().TrimStart('#');

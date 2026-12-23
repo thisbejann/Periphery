@@ -180,8 +180,12 @@ keyboard (`Jx.sendMsg`). Battery is then reported as 100 %.
 | 0xF1 | (dongle id) | `[1..2]` dongle id (u16 LE). Akko Cloud asks only the boot dongles 3151:5016/501A. This **Dongle** doesn't answer it. |
 
 The matching writes are `cmd & 0x7F` with the same layout: 0x03 polling (code in `[2]`), 0x07
-lighting, 0x11 sleep, 0x04 profile, 0x09 options. They are listed only to show the pairing. The
-Diag probe sends none of them.
+lighting, 0x11 sleep, 0x04 profile, 0x09 options. Periphery sends 0x07 (lighting).
+
+**Writes.** A write goes through the same handshake as a read, up to step 3; the keyboard doesn't confirm
+it. Akko Cloud assumes it landed. Periphery reads the block back and reports the write as failed when it
+differs. Writes are guaranteed only with Akko Cloud closed: it polls the same **Dongle**, and a write it
+interrupts is lost without a trace. `Periphery.Diag --rewrite keyboard` writes the current values back.
 
 **Identification.** The keyboard's 0x8F device id (not the USB PID) is the key into Akko Cloud's
 model table, the `Ct` array in `index.*.js`: `{id, vid, pid, name, displayName, lightLayout, other}`.
@@ -201,6 +205,13 @@ effect's option (direction or pattern). The mode values depend on the model clas
 (`J8` → `i`) 8 is a fixed colour from `[5..7]`, 7 is "dazzle" (rainbow), and 0–6 pick a preset
 colour (red, green, blue, orange `FF5500`, purple `7700FF`, yellow, white). Akko Cloud writes white as
 `FAFFFA` and reads `FAFFFA` back as white.
+
+Akko Cloud's `setLightSetting` sends 0x07 as `[1]` effect, `[2]` 4 − speed, `[3]` brightness,
+`[4]` option << 4 | colour mode, `[5..7]` RGB and the "Bit8" checksum in `[8]`. The options per effect in
+`ge` are: Snake 0–1 (zigzag, spiral), Wave 2–3 (down, up), Kaleidoscope 0–1 (outward, inward), Circle wave
+0–1 (counter-clockwise, clockwise), Fireworks 0–1 (right, left); every other effect sends 0. Always on
+has no speed, and Neon has neither colour nor rainbow. Periphery doesn't offer User picture, Music 2 and
+Screen colour, which need Akko Cloud to draw or stream them.
 
 **Wired USB (#68).** The command set and frame are the same (`Jx` sends the framed command as a
 feature report). Only the dongle handshake drops out.
@@ -229,5 +240,5 @@ retry read it. A driver should expect the odd timeout while Akko Cloud polls and
   `38EE:0001` with a vendor `MI_02` like the dongle's, not the table's 3151:5030; nothing was sent to it.
 - Akko: the Bluetooth path (`55`-prefixed output reports, battery in input report `77`). It is out of
   scope and was only read.
-- Akko: the writes (0x03, 0x07, 0x11, 0x04, 0x09). They come from the code only, and nothing has
-  sent them yet.
+- Akko: the writes 0x03, 0x11, 0x04 and 0x09. They come from the code only. 0x07 was sent to the real
+  keyboard with its current values, which read back unchanged.
