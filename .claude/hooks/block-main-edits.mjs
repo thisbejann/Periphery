@@ -43,8 +43,10 @@ const block = (what) => {
 
 if (!file) block("git commit");
 
+// Folders where even new, untracked files count as shipping code.
+const CODE_DIRS = "src,tests,tools,.claude".split(",").map((d) => d.trim()).filter(Boolean);
 const rel = prefix + path.relative(dir, file).split(path.sep).join("/");
-if (!/^(src|tests|tools|\.claude)\//.test(rel)) {
+if (!CODE_DIRS.some((d) => rel.startsWith(`${d}/`))) {
   try {
     git("ls-files", "--error-unmatch", "--", file);
   } catch {
